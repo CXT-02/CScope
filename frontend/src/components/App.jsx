@@ -175,7 +175,7 @@ export default function App() {
             {route.kind === 'exam' && <span className="crumb-current">408 专项测评</span>}
             {route.kind === 'mistakes' && <span className="crumb-current">靶向错题本与消错实验</span>}
             {route.kind === 'cheatsheet' && <span className="crumb-current">408 必考速查宝典与公式库</span>}
-            {route.kind === 'aitutor' && <span className="crumb-current">AI 计算机私教 (DeepSeek-R1)</span>}
+            {route.kind === 'aitutor' && <span className="crumb-current">AI 计算机私教</span>}
             {route.kind === 'profile' && <span className="crumb-current">个人中心与资料安全管理</span>}
             {route.kind === 'analytics' && <span className="crumb-current">学情数据画像与能力雷达</span>}
             {route.kind === 'community' && <span className="crumb-current">极客学术社区广场</span>}

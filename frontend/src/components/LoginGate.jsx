@@ -191,7 +191,7 @@ export default function LoginGate({ onLoginSuccess }) {
                 </div>
                 <div className="feature-text">
                   <strong>{practiceQuestions.length} 道可组卷练习</strong>
-                  <p>覆盖计组、操作系统、计网、数据结构，做错题目直接一键唤醒实验验证</p>
+                  <p>覆盖 408 四科和扩展练习，可从错题本进入相关实验</p>
                 </div>
               </div>
 
@@ -203,7 +203,7 @@ export default function LoginGate({ onLoginSuccess }) {
                 </div>
                 <div className="feature-text">
                   <strong>个性化考研目标与专属研学方案</strong>
-                  <p>智能定制考情画像、目标院校专属提分路线、AI 私教 DeepSeek-R1 深度伴学</p>
+                  <p>智能定制考情画像、目标院校专属提分路线、AI 私教支持选配在线模型</p>
                 </div>
               </div>
             </div>

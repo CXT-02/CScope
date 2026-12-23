@@ -1,3 +1,4 @@
+import { useLearningProfile } from './LearningProfileContext'
 import React, { useState, useEffect, useRef } from 'react'
 import {
   LLM_PROVIDERS,
@@ -36,16 +37,18 @@ const PRESET_PROMPTS = [
 ]
 
 export default function AiTutorAgent({ onOpenExperiment }) {
+  const { user } = useLearningProfile()
+  const userId = user.id
   // ====== 会话存档状态管理 ======
-  const [sessions, setSessions] = useState(() => loadChatSessions())
+  const [sessions, setSessions] = useState(() => loadChatSessions(userId))
   const [activeSessionId, setActiveSessionId] = useState(() => {
     try {
-      const savedId = localStorage.getItem(STORAGE_KEYS.ACTIVE_SESSION)
+      const savedId = localStorage.getItem(STORAGE_KEYS.ACTIVE_SESSION + ':' + userId)
       if (savedId) return savedId
     } catch (e) {
       console.error(e)
     }
-    const list = loadChatSessions()
+    const list = loadChatSessions(userId)
     return list[0]?.id || ''
   })
   const [showHistoryDrawer, setShowHistoryDrawer] = useState(false)
@@ -57,7 +60,7 @@ export default function AiTutorAgent({ onOpenExperiment }) {
   const messages = currentSession.messages || []
 
   // ====== 大模型配置与弹窗 ======
-  const [llmConfig, setLlmConfig] = useState(() => getLlmConfig())
+  const [llmConfig, setLlmConfig] = useState(() => getLlmConfig(userId))
   const [showConfigModal, setShowConfigModal] = useState(false)
   const [configForm, setConfigForm] = useState(llmConfig)
   const [showApiKey, setShowApiKey] = useState(false)
@@ -79,7 +82,7 @@ export default function AiTutorAgent({ onOpenExperiment }) {
   useEffect(() => {
     if (activeSessionId) {
       try {
-        localStorage.setItem(STORAGE_KEYS.ACTIVE_SESSION, activeSessionId)
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_SESSION + ':' + userId, activeSessionId)
       } catch (e) {
         console.error(e)
       }
@@ -89,7 +92,7 @@ export default function AiTutorAgent({ onOpenExperiment }) {
   // 当会话变化时自动持久化到 localStorage
   useEffect(() => {
     if (sessions && sessions.length > 0) {
-      saveChatSessions(sessions)
+      saveChatSessions(sessions, userId)
     }
   }, [sessions])
 
@@ -113,10 +116,8 @@ export default function AiTutorAgent({ onOpenExperiment }) {
           sender: 'ai',
           time: '刚刚',
           timestamp: Date.now(),
-          modelTag: llmConfig.model.includes('reasoner') || llmConfig.model.includes('R1')
-            ? 'DeepSeek-R1 (深度思考)'
-            : llmConfig.model,
-          thought: '已开启新对话，等待输入考研专业课或底层时序疑难问题。',
+          modelTag: '使用提示',
+          thought: '',
           content: '新研学研讨已开启。同学请提出你在 408 备考中遇到的硬件时钟、协议状态机、并发算法或具体真题问题！',
           labJump: null
         }
@@ -165,7 +166,7 @@ export default function AiTutorAgent({ onOpenExperiment }) {
       const fresh = [createInitialSession()]
       setSessions(fresh)
       setActiveSessionId(fresh[0].id)
-      saveChatSessions(fresh)
+      saveChatSessions(fresh, userId)
     }
   }
 
@@ -212,7 +213,7 @@ export default function AiTutorAgent({ onOpenExperiment }) {
   }
 
   const handleSaveConfig = () => {
-    saveLlmConfig(configForm)
+    saveLlmConfig(configForm, userId)
     setLlmConfig(configForm)
     setShowConfigModal(false)
   }
@@ -254,11 +255,6 @@ export default function AiTutorAgent({ onOpenExperiment }) {
     const abortCtrl = new AbortController()
     abortControllerRef.current = abortCtrl
 
-    const isDeepSeekReasoner =
-      llmConfig.model.includes('reasoner') ||
-      llmConfig.model.includes('R1') ||
-      llmConfig.model.includes('r1')
-
     try {
       const historyForApi = updatedMessages.map((m) => ({
         role: m.sender === 'user' ? 'user' : 'assistant',
@@ -288,11 +284,7 @@ export default function AiTutorAgent({ onOpenExperiment }) {
         sender: 'ai',
         time: '刚刚',
         timestamp: Date.now(),
-        modelTag: result.isLocalFallback
-          ? '408 内置精编知识图谱 (离线)'
-          : isDeepSeekReasoner
-          ? 'DeepSeek-R1 (深度思考)'
-          : llmConfig.model,
+        modelTag: result.isLocalFallback ? '内置知识 · 离线' : llmConfig.model,
         thought: accThought || result.thought || '',
         content: accContent || result.content || '未返回有效内容',
         labJump: result.labJump || null
@@ -375,8 +367,8 @@ export default function AiTutorAgent({ onOpenExperiment }) {
             <span className="live-dot" />
             <span>
               {llmConfig.apiKey || llmConfig.provider === 'ollama'
-                ? `大模型已接入：${llmConfig.model} [全时多轮对话开启]`
-                : '离线 408 知识图谱引擎 [推荐接入 DeepSeek 获取无限大模型问答]'}
+                ? `已配置模型：${llmConfig.model}`
+                : '内置知识 · 离线模式'}
             </span>
           </div>
           <h1>AI 计算机私教 · 考研与原理全天候伴学</h1>
@@ -610,10 +602,10 @@ export default function AiTutorAgent({ onOpenExperiment }) {
                         className="thought-title"
                         onClick={() => handleToggleThought(msg.id)}
                         style={{ cursor: 'pointer' }}
-                        title="点击展开/折叠深度推理链"
+                        title="展开或折叠说明"
                       >
-                        <span className="thought-tag">DEEPSEEK REASONING</span>
-                        <span>深度思维推理链</span>
+                        <span className="thought-tag">解题提示</span>
+                        <span>说明</span>
                         <span className="thought-toggle-indicator">
                           {isThoughtCollapsed ? '▶ 展开思考' : '▼ 折叠思考'}
                         </span>
@@ -675,9 +667,7 @@ export default function AiTutorAgent({ onOpenExperiment }) {
                 <div className="msg-header-line">
                   <span className="msg-sender-name">CScope 私教导师</span>
                   <span className="msg-model-tag">
-                    {llmConfig.model.includes('reasoner') || llmConfig.model.includes('R1')
-                      ? 'DeepSeek-R1 (流式推理)'
-                      : 'AI 实时流式响应'}
+                    {llmConfig.apiKey || llmConfig.provider === 'ollama' ? llmConfig.model : '内置知识 · 离线'}
                   </span>
                   <span className="msg-time">生成中...</span>
                 </div>
@@ -685,8 +675,8 @@ export default function AiTutorAgent({ onOpenExperiment }) {
                 {streamingThought && (
                   <div className="tutor-thought-block streaming-thought">
                     <div className="thought-title">
-                      <span className="thought-tag pulse-tag">DEEPSEEK REASONING</span>
-                      <span>正在深度推理底层机理与考点拓扑...</span>
+                      <span className="thought-tag pulse-tag">解题提示</span>
+                      <span>正在整理回答…</span>
                     </div>
                     <p>{streamingThought}</p>
                   </div>
@@ -770,7 +760,7 @@ export default function AiTutorAgent({ onOpenExperiment }) {
           </div>
           <div className="note-right">
             <span>
-              已接入 408 统考真题库与 25 门时钟仿真沙盘 · 支持代码与公式解析 · 聊天记录全自动存档
+              支持关联课程实验 · 对话保存在本机当前账号下
             </span>
           </div>
         </div>

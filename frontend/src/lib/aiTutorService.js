@@ -9,7 +9,7 @@
  * 5. 零配置离线兜底知识库，保障无网络/无 Key 状态下的可用性
  */
 
-import { experiments } from './experimentRegistry'
+import { experiments } from './experimentRegistry.js'
 
 export const STORAGE_KEYS = {
   SESSIONS: 'cscope_ai_tutor_sessions_v2',
@@ -116,9 +116,9 @@ export const CSCOPE_SYSTEM_PROMPT = `你是由 CScope 计算机微观计算架�
 语气要求：客观、严谨、循序渐进、充满启发性，公式使用标准 LaTeX 格式（如 $T = H \\times T_c + (1-H) \\times T_m$）。`
 
 // 获取本地存储的大模型配置
-export function getLlmConfig() {
+export function getLlmConfig(userId) {
   try {
-    const raw = localStorage.getItem(STORAGE_KEYS.CONFIG)
+    const raw = localStorage.getItem(STORAGE_KEYS.CONFIG + ':' + userId)
     if (raw) {
       return JSON.parse(raw)
     }
@@ -137,9 +137,9 @@ export function getLlmConfig() {
 }
 
 // 保存大模型配置
-export function saveLlmConfig(config) {
+export function saveLlmConfig(config, userId) {
   try {
-    localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(config))
+    localStorage.setItem(STORAGE_KEYS.CONFIG + ':' + userId, JSON.stringify(config))
   } catch (e) {
     console.error('Failed to save LLM config:', e)
   }
@@ -192,6 +192,9 @@ export async function testLlmConnection(config) {
 // 智能匹配对应的微观仿真实验（高精度多维权重算法：优先匹配提问核心考点，避免通用词盲目抢占）
 export function detectRecommendedExperiment(question = '', content = '') {
   const qLower = (question || '').toLowerCase()
+  const matches = key => /^[a-z]+$/.test(key)
+    ? new RegExp('(^|[^a-z])' + key + '([^a-z]|$)').test(qLower)
+    : qLower.includes(key)
   const cLower = (content || '').toLowerCase()
 
   // 1. 25门实验高精度专属规则（区分强特征专有词与辅助加分词）
@@ -199,7 +202,7 @@ export function detectRecommendedExperiment(question = '', content = '') {
     {
       id: 'deadlock',
       name: '死锁：预防、避免与解除（银行家算法）',
-      strongKeys: ['死锁', '银行家', '安全序列', '资源分配图', 'rag', '死锁避免', '死锁预防', '死锁解除', '破除死锁'],
+      strongKeys: ['死锁', '银行家', '安全序列', '资源分配图', '死锁避免', '死锁预防', '死锁解除', '破除死锁'],
       keys: ['循环等待', '不可剥夺', '互斥条件', '请求与保持', '银行家算法']
     },
     {
@@ -217,7 +220,7 @@ export function detectRecommendedExperiment(question = '', content = '') {
     {
       id: 'tcp-connection',
       name: 'TCP 三次握手与四次挥手状态机',
-      strongKeys: ['三次握手', '四次挥手', '2msl', 'time_wait', 'tcp连接', 'tcp状态机', 'syn+ack'],
+      strongKeys: ['握手', '挥手', '三次握手', '四次挥手', '2msl', 'time_wait', 'tcp连接', 'tcp状态机', 'syn+ack'],
       keys: ['tcp', 'syn', 'fin', 'rst', '序号同步', 'isn']
     },
     {
@@ -277,25 +280,25 @@ export function detectRecommendedExperiment(question = '', content = '') {
     {
       id: 'tree-traversal',
       name: '二叉树遍历',
-      strongKeys: ['二叉树', '先序遍历', '中序遍历', '后序遍历', '层序遍历', '线索二叉树', '二叉搜索树', '平衡二叉树', 'avl树'],
+      strongKeys: ['二叉树', '先序遍历', '前序遍历', '中序遍历', '后序遍历', '层序遍历', '线索二叉树', '二叉搜索树', '平衡二叉树', 'avl树'],
       keys: ['树遍历', '前序', '中序', '后序']
     },
     {
       id: 'sorting',
       name: '排序算法对比（快速/堆/归并）',
-      strongKeys: ['快速排序', '堆排序', '归并排序', '冒泡排序', '插入排序', '希尔排序', '基数排序', '排序稳定性'],
+      strongKeys: ['快速排序', '选择排序', '冒泡排序', '插入排序',  '排序稳定性'],
       keys: ['快排', '大顶堆', '小顶堆', '排序算法']
     },
     {
       id: 'dijkstra',
       name: 'Dijkstra 最短路径',
-      strongKeys: ['dijkstra', '最短路径', '松弛操作', 'floyd', 'prim', 'kruskal'],
-      keys: ['带权图', '单源最短路', '最小生成树']
+      strongKeys: ['dijkstra', '最短路径', '松弛操作', '迪杰斯特拉'],
+      keys: ['带权图', '单源最短路']
     },
     {
       id: 'stack-queue',
       name: '栈与队列',
-      strongKeys: ['栈与队列', '括号匹配', '表达式求值', '循环队列', '双端队列', '入栈出栈'],
+      strongKeys: ['栈与队列', '括号匹配', '表达式求值', '循环队列', '双端队列', '入栈', '出栈', '入队', '出队'],
       keys: ['lifo', 'fifo', '栈顶', '队头']
     },
     {
@@ -353,32 +356,26 @@ export function detectRecommendedExperiment(question = '', content = '') {
 
   for (const rule of rules) {
     let score = 0
+    let longestMatch = 0
 
     // 1. 用户提问命中强特征词：给最高权重 (+100)
     for (const sk of rule.strongKeys) {
-      if (qLower.includes(sk)) {
+      if (matches(sk)) {
+        longestMatch = Math.max(longestMatch, sk.length)
         score += 100
       }
     }
     // 2. 用户提问命中普通关键词 (+40)
     for (const k of rule.keys) {
-      if (qLower.includes(k)) {
+      if (matches(k)) {
         score += 40
       }
     }
-    // 3. 回答正文命中强特征词 (+20)
-    for (const sk of rule.strongKeys) {
-      if (cLower.includes(sk)) {
-        score += 20
-      }
+    // 先按提问选实验。正文只在没有问题关键词时提供线索。
+    if (score === 0 && !question.trim()) {
+      score = rule.strongKeys.filter(key => cLower.includes(key)).length * 20
     }
-    // 4. 回答正文命中普通关键词 (+4)
-    for (const k of rule.keys) {
-      if (cLower.includes(k)) {
-        score += 4
-      }
-    }
-
+    score += Math.min(longestMatch, 10)
     if (score > maxScore) {
       maxScore = score
       bestRule = rule
@@ -400,10 +397,12 @@ export function detectRecommendedExperiment(question = '', content = '') {
 // 离线知识库高阶解答生成器（当未填入 Key 或完全离线时自动接管，保障核心考点完整体验）
 export function generateLocalFallbackResponse(question) {
   const q = question.toLowerCase()
-  let thought = '已检索 408 统考离线核心知识库，正在提取底层物理时序与状态机模型...'
+  const labJump = detectRecommendedExperiment(question)
+  const topic = labJump?.id
+  let thought = ''
   let content = ''
 
-  if (q.includes('load-use') || q.includes('流水线') || q.includes('冒险')) {
+  if (topic === 'cpu-pipeline' && /load|冒险|前递|停顿/.test(q)) {
     thought = '分析 CPU 5 级时钟节拍：IF, ID, EX, MEM, WB。识别 RAW 读后写依赖。Load 指令的数据直到 MEM 阶段结束后才由主存/Cache 读出，后继指令在 EX 阶段就需要该数据。因果律导致无法通过前递消除，必须硬件阻塞 1 拍。'
     content = `### 深度剖析：Load-Use 数据冒险的物理与时序限制
 
@@ -416,7 +415,7 @@ export function generateLocalFallbackResponse(question) {
 #### 2. 硬件控制与编译器优化
 1. **硬件冒险检测单元（Hazard Detection Unit）**：在 ID 阶段检测到 Load-Use 冒险时，将 PC 和 IF/ID 寄存器保持不变，并将 ID/EX 控制信号清零，插入一个空操作（Bubble）。
 2. **编译器指令重排（Instruction Scheduling）**：优秀编译器会在 Load 与 Use 指令之间填入一条无关的独立指令，从而完全消除这 1 个周期的空泡浪费！`
-  } else if (q.includes('cache') || q.includes('颠簸') || q.includes('直接映射')) {
+  } else if (topic === 'cache-mapping' && /颠簸|直接映射|冲突/.test(q)) {
     thought = '分析 Cache 直接映射地址映射函数：行号 = 块号 mod Cache行数。当两个频繁访问的块拥有相同行号时，发生冲突颠簸（Thrashing）。相联度增加可显著降低冲突缺失。'
     content = `### 深度剖析：Cache 直接映射的命中颠簸现象
 
@@ -435,7 +434,7 @@ export function generateLocalFallbackResponse(question) {
 
 #### 2. 解决方案：组相联映射（Set-Associative）
 通过将 Cache 划分为组（如 2 路、4 路组相联），同一组内允许存放多个块。只要冲突的块数不超过相联度（Way），就不会发生颠簸替换！`
-  } else if (q.includes('tcp') || q.includes('握手') || q.includes('两次')) {
+  } else if (topic === 'tcp-connection' && /握手|两次/.test(q)) {
     thought = '剖析全双工传输信道建立逻辑、旧 SYN 重复报文（RFC 793 核心考虑）及序列号同步机理。'
     content = `### 深度剖析：为什么 TCP 必须三次握手？
 
@@ -448,7 +447,7 @@ export function generateLocalFallbackResponse(question) {
 
 #### 2. 核心原因二：双方初始序号（ISN）的可靠同步
 TCP 是全双工双向传输协议，两端都必须发送自己的随机初始序号，并明确收到对方对自己序号的确认（ACK）。前两次只能确认一端的发送能力，第三次握手才完成了对服务端发送能力与初始序号的完整确认。`
-  } else if (q.includes('死锁') || q.includes('环路') || q.includes('银行家')) {
+  } else if (topic === 'deadlock') {
     thought = '剖析资源分配图 RAG、死锁四必要条件、环路充分必要性判定、银行家算法安全性检查向量推导。'
     content = `### 深度剖析：死锁与环路的数学逻辑
 
@@ -464,28 +463,20 @@ TCP 是全双工双向传输协议，两端都必须发送自己的随机初始�
 3. 若存在，假设其执行完毕并释放全部已有资源：\`Available += Allocation[i]\`；
 4. 递归检查是否所有进程均能完成。若能找到至少一条这样的排列，即为 **安全序列（Safe Sequence）**，系统处于安全状态，绝无死锁危险！`
   } else {
-    thought = `解析提问：“${question}”，正在检索 408 统考知识图谱与计算题命题规则...`
-    content = `### 针对【${question}】的底层架构深度剖析
-
-在 408 统考与计算机核心体系中，此类问题通常贯穿**硬件物理约束**与**系统软件调度**的双重视角：
-
-1. **底层物理/时序模型**：
-   - 关注该机制的时钟周期开销（Cycle Count）、内存访问惩罚（Miss Penalty）或网络往返时延（RTT）。
-   - 例如在微架构中关注时钟边沿触发（Clock Edge）、在操作系统中关注上下文切换的寄存器保护开销。
-
-2. **核心真题命题避坑要点**：
-   - 统考大题往往在**边界条件**设陷阱（如空链表、满队列、Cache 地址对齐、TCP 序号回绕、虚存缺页合并 Cache 访问）。
-   - 计算时务必注意区分**字节（Byte）**与**位（Bit）**、$2^{10}=1024$ 与 $10^3=1000$ 的应用场景。
-
-3. **建议行动**：
-   - 您可以直接在上方点击「⚙️ 模型配置」接入 DeepSeek-R1 等大模型，获取无限制、针对性更强的多轮追问解答！`
+    const guides = {
+      'tree-traversal': '前序先访问根，中序在左子树之后访问根，后序最后访问根。若 A 的左右孩子为 B、C，三种输出分别是 ABC、BAC、BCA。层序用队列按层取出节点。',
+      'sliding-window': '发送方可在途的数据量受接收窗口 rwnd 和拥塞窗口 cwnd 中较小者限制。例如两者分别是 8 和 5 个报文段，已有 3 段在途，最多还能发 2 段。试着改变丢包位置，观察 cwnd。',
+      'stack-queue': '依次放入 A、B、C。栈从栈顶弹出 C，队列从队首取出 A。切换两种结构，执行一次删除就能比较。',
+      'cache-mapping': '先用字节地址除以块大小并向下取整得到块号，再用块号对组数取余定位组。有效位为 1 且标签相同才命中。实验每块 4 字节，地址 16 对应块 4。',
+      'sorting': '比较相邻元素并交换是冒泡排序的基本操作。选择排序每一轮先找出剩余元素中的最小值，再把它放到未排序区的开头。可以对同一输入比较交换次数。',
+      'tcp-connection': '关闭连接时，收到 FIN 只表示对方发完了。接收方先确认，等自己的数据也发完再发 FIN。若确认和 FIN 合并，实际报文数会减少。'
+    }
+    const experiment = experiments.find(e => e.id === topic)
+    content = guides[topic] ? '相关知识点（离线参考）\n' + guides[topic]
+      : experiment ? '当前离线模式提供相关实验导读。' + experiment.description
+      : '内置资料暂时没有匹配这道问题。请补充具体考点，例如“银行家算法如何判断安全序列”，或在设置中接入在线模型。'
   }
-
-  return {
-    thought,
-    content,
-    labJump: detectRecommendedExperiment(question, content)
-  }
+  return { thought, content, labJump }
 }
 
 // 核心流式大模型调用函数 (支持 DeepSeek-R1 深度思考推理链 + 打字机流式回传)
@@ -634,9 +625,9 @@ export async function streamChatWithLlm({
 
 // ====== 会话存档管理 (Chat History Session Manager) ======
 
-export function loadChatSessions() {
+export function loadChatSessions(userId) {
   try {
-    const raw = localStorage.getItem(STORAGE_KEYS.SESSIONS)
+    const raw = localStorage.getItem(STORAGE_KEYS.SESSIONS + ':' + userId)
     if (raw) {
       const list = JSON.parse(raw)
       if (Array.isArray(list) && list.length > 0) {
@@ -649,13 +640,13 @@ export function loadChatSessions() {
 
   // 默认初始会话
   const defaultSession = createInitialSession()
-  saveChatSessions([defaultSession])
+  saveChatSessions([defaultSession], userId)
   return [defaultSession]
 }
 
-export function saveChatSessions(sessions) {
+export function saveChatSessions(sessions, userId) {
   try {
-    localStorage.setItem(STORAGE_KEYS.SESSIONS, JSON.stringify(sessions))
+    localStorage.setItem(STORAGE_KEYS.SESSIONS + ':' + userId, JSON.stringify(sessions))
   } catch (e) {
     console.error('Failed to save chat sessions:', e)
   }
@@ -673,16 +664,9 @@ export function createInitialSession() {
         sender: 'ai',
         time: '刚刚',
         timestamp: Date.now(),
-        modelTag: 'DeepSeek-R1 (深度思考)',
-        thought: '已挂载 408 计算机考研全套大纲、统考真题拓扑及 25 门底层微观仿真机床知识图谱。',
-        content: `同学你好！我是你的 **CScope 计算机全能私教 AI Agent**。
-我已原生接入历年 408 统考真题库与底层 25 门可交互微观时序仿真沙盘：
-- **微架构硬件时序**（流水线 RAW 冒险/前递、Cache 命中率/组相联/颠簸、浮点规格化）
-- **操作系统并发与虚存**（银行家算法安全序列、TLB+Page+Cache 联合访问时序）
-- **网络协议状态机**（三次握手四次挥手、滑动窗口拥塞控制、CIDR 子网划分）
-- **算法与数据结构**（红黑树旋转、Dijkstra/Floyd 复杂度、KMP next 数组）
-
-你可以直接向我提问！我会为你拆解推导过程，并给出对应微观实验的直达验证建议。点击右上角「⚙️ 接入大模型」可随时切换 DeepSeek / 硅基流动 / 本地 Ollama！`,
+        modelTag: '使用提示',
+        thought: '',
+        content: '可以问我“直接映射为什么会反复缺失？”或“如何判断安全序列？”。内置模式提供知识点和实验建议。需要开放式问答时，可在右上角配置模型。',
         labJump: null
       }
     ]
