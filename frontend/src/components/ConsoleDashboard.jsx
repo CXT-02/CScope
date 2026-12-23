@@ -1,4 +1,4 @@
-import { practiceQuestions, examKey } from '../lib/examRegistry'
+import { practiceQuestions, examKey, subjectResults } from '../lib/examRegistry'
 import React, { useState, useMemo } from 'react'
 import { useLearningProfile, calculateStreak } from './LearningProfileContext'
 import { courses, experiments } from '../lib/experimentRegistry'
@@ -25,7 +25,7 @@ export default function ConsoleDashboard({
     } catch {
       return []
     }
-  }, [refreshSeed])
+  }, [refreshSeed, user.id])
 
   // 计算模考与错题统计
   const examStats = useMemo(() => {
@@ -64,19 +64,15 @@ export default function ConsoleDashboard({
     }
   }, [records, refreshSeed])
 
-  // 最近一次学习的实验或推荐首个核心实验
-  const lastActiveExperiment = useMemo(() => {
-    const expEntries = records?.experiments || {}
-    const keys = Object.keys(expEntries)
-    if (keys.length > 0) {
-      // 找访问次数最多的或者最近的
-      const mostVisited = keys.sort((a, b) => (expEntries[b]?.visits || 0) - (expEntries[a]?.visits || 0))[0]
-      const found = experiments.find(e => e.id === mostVisited)
-      if (found) return found
-    }
-    // 默认推荐经典压轴
-    return experiments.find(e => e.id === 'cpu-pipeline') || experiments[0]
+  const recent = useMemo(() => {
+    const visits = records?.experiments || {}
+    return experiments.filter(e => visits[e.id]?.lastVisitAt)
+      .sort((a, b) => Date.parse(visits[b.id].lastVisitAt) - Date.parse(visits[a.id].lastVisitAt))[0]
   }, [records])
+  const lastActiveExperiment = recent || experiments.find(e => e.id === 'cpu-pipeline')
+  const subjects = useMemo(() => subjectResults(examRecords), [examRecords])
+  const weakest = subjects.filter(s => s.total && s.correct < s.total)
+    .sort((a, b) => a.correct / a.total - b.correct / b.total)[0]
 
   // 408 四大微观体系结构领域拓扑数据
   const architectureDomains = [
@@ -246,7 +242,7 @@ export default function ConsoleDashboard({
               <strong className="telemetry-num">{practiceQuestions.length}</strong>
               <span className="telemetry-unit">道练习题</span>
             </div>
-            <span className="telemetry-desc">已测 {examStats.count} 轮 · 均分 {examStats.avgScore || '--'} 分</span>
+            <span className="telemetry-desc">已测 {examStats.count} 轮 · 均分 {examStats.count ? examStats.avgScore : '--'} 分</span>
           </div>
           <div className="telemetry-cell">
             <span className="telemetry-label">实机实操学时</span>
@@ -267,7 +263,7 @@ export default function ConsoleDashboard({
             <span>LEARNING CONTINUATION // 智能学习续航</span>
           </div>
           <h2 className="banner-title">
-            {user?.name || '同学'}，准备好继续推演 <strong>【{lastActiveExperiment.title}】</strong> 了吗？
+            {user?.name || '同学'}，{recent ? '继续上次的实验' : '试试第一个实验'} <strong>【{lastActiveExperiment.title}】</strong> 了吗？
           </h2>
           <p className="banner-desc">
             {lastActiveExperiment.description} · 可视化单步观察硬件状态机，改变参数完成练习考点验证。
@@ -279,7 +275,7 @@ export default function ConsoleDashboard({
             className="banner-resume-btn"
             onClick={() => onOpenExperiment(lastActiveExperiment.id)}
           >
-            ▶ 继续该实验推演
+            ▶ {recent ? '继续该实验推演' : '开始实验'}
           </button>
           <button
             type="button"
@@ -445,58 +441,30 @@ export default function ConsoleDashboard({
           <div className="wb-card-header">
             <div>
               <span className="wb-code-tag">[MASTERY DIAGNOSTICS]</span>
-              <h3 className="wb-title">408 学科掌握度实时画像</h3>
+              <h3 className="wb-title">408 四科答题正确率</h3>
             </div>
-            <span className="wb-badge-pill">系统实测推演</span>
+            <span className="wb-badge-pill">每题取最近作答</span>
           </div>
 
           <div className="wb-mastery-list">
-            <div className="mastery-item">
-              <div className="mastery-info-row">
-                <span className="mastery-name">计算机组成原理</span>
-                <span className="mastery-stat">29题 · 掌握度 84%</span>
+            {subjects.map(({ code, name, total, correct }) => {
+              const rate = total ? Math.round(100 * correct / total) : 0
+              return <div className="mastery-item" key={code}>
+                <div className="mastery-info-row">
+                  <span className="mastery-name">{name}</span>
+                  <span className="mastery-stat">{total ? correct + '/' + total + ' 题 · ' + rate + '%' : '尚未作答'}</span>
+                </div>
+                <div className="mastery-progress-track">
+                  <div className={'mastery-progress-bar bar-' + code} style={{ width: rate + '%' }} />
+                </div>
               </div>
-              <div className="mastery-progress-track">
-                <div className="mastery-progress-bar bar-co" style={{ width: '84%' }} />
-              </div>
-            </div>
-
-            <div className="mastery-item">
-              <div className="mastery-info-row">
-                <span className="mastery-name">操作系统</span>
-                <span className="mastery-stat">27题 · 掌握度 76%</span>
-              </div>
-              <div className="mastery-progress-track">
-                <div className="mastery-progress-bar bar-os" style={{ width: '76%' }} />
-              </div>
-            </div>
-
-            <div className="mastery-item">
-              <div className="mastery-info-row">
-                <span className="mastery-name">计算机网络</span>
-                <span className="mastery-stat">25题 · 掌握度 80%</span>
-              </div>
-              <div className="mastery-progress-track">
-                <div className="mastery-progress-bar bar-net" style={{ width: '80%' }} />
-              </div>
-            </div>
-
-            <div className="mastery-item">
-              <div className="mastery-info-row">
-                <span className="mastery-name">数据结构与算法</span>
-                <span className="mastery-stat">24题 · 掌握度 88%</span>
-              </div>
-              <div className="mastery-progress-track">
-                <div className="mastery-progress-bar bar-ds" style={{ width: '88%' }} />
-              </div>
-            </div>
+            })}
           </div>
-
           <div className="wb-target-advice">
-            <span className="advice-tag">靶向提分建议</span>
-            <p>
-              重点突破：<strong>【Cache 映射直接冲突】</strong>与<strong>【虚拟存储 TLB+页表访存时序】</strong>，做错练习可直接在微观工坊沙盘中单步复盘！
-            </p>
+            <span className="advice-tag">复习建议</span>
+            <p>{weakest ? '优先复习' + weakest.name + '，最近作答仍有 ' + (weakest.total - weakest.correct) + ' 道错题。'
+              : subjects.some(s => s.total) ? '已作答的四科练习目前全部正确，可以换一组题再试。'
+                : '完成一次四科练习后，这里会根据你的作答给出建议。'}</p>
           </div>
         </section>
 

@@ -6338,3 +6338,29 @@ export const EXAM_QUESTIONS = rawQuestions.map(q => {
 export const practiceQuestions = EXAM_QUESTIONS.filter(q => !q.pending)
 export const examKey = id => '408_exam_records_v2:' + id
 export const cacheQuestion = 'q-cache-01'
+
+// 测评历史按时间倒序排列。跳过未答、已撤下和答案已更正的旧题。
+export function subjectResults(records) {
+  const subjects = [
+    ['co', 'computer-organization', '计算机组成原理'],
+    ['os', 'operating-systems', '操作系统'],
+    ['net', 'networks', '计算机网络'],
+    ['ds', 'data-structures', '数据结构与算法']
+  ].map(([code, id, name]) => ({ code, id, name, total: 0, correct: 0 }))
+  const pool = new Map(practiceQuestions.map(q => [q.id, q]))
+  const seen = new Set()
+  for (const record of records) {
+    if (!Array.isArray(record?.questions)) continue
+    for (const q of record.questions) {
+      const current = pool.get(q?.id)
+      if (!current || seen.has(q.id) || current.answer !== q.answer ||
+          !Number.isInteger(q.userAnswer) || !current.options[q.userAnswer]) continue
+      seen.add(q.id)
+      const subject = subjects.find(s => s.id === current.courseId)
+      if (!subject) continue
+      subject.total++
+      if (current.answer === q.userAnswer) subject.correct++
+    }
+  }
+  return subjects
+}
