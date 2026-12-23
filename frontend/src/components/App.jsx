@@ -1,5 +1,6 @@
+import './StudyViews.css'
 import { canonicalLab, cacheQuestion } from '../lib/examRegistry'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useState } from 'react'
 import AttentionExperiment from './AttentionExperiment'
 import ConvolutionExperiment from './ConvolutionExperiment'
 import DijkstraExperiment from './DijkstraExperiment'
@@ -78,6 +79,17 @@ export default function App() {
   const { theme } = useTheme()
   const [route, setRoute] = useState(readRouteFromHash)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const [narrow, setNarrow] = useState(() => window.matchMedia('(max-width: 900px)').matches)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const compact = narrow && ['console', 'courses', 'course', 'workshop', 'checkin'].includes(route.kind)
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 900px)')
+    const update = () => { setNarrow(mq.matches); setMenuOpen(false) }
+    mq.addEventListener('change', update)
+    return () => mq.removeEventListener('change', update)
+  }, [])
+  useEffect(() => { setMenuOpen(false) }, [route])
+  const collapsed = compact ? !menuOpen : sidebarCollapsed
   const { user, logout, recordVisit } = useLearningProfile()
   const activeExperiment = route.kind === 'lab' ? route.id : null
   const activeCourseId = route.kind === 'course' ? route.id : null
@@ -94,6 +106,34 @@ export default function App() {
 
   useEffect(() => {
     if (experiment) recordVisit(experiment.id, experiment.courseId)
+  }, [experiment?.id, user?.id])
+
+  useLayoutEffect(() => {
+    if (!user || !experiment) return
+    const key = 'cscope-hours:' + user.id
+    let start = document.hidden ? null : Date.now()
+    function flush() {
+      const now = Date.now()
+      if (start !== null && now > start && now - start < 60000) {
+        try {
+          const log = JSON.parse(localStorage.getItem(key) || '{}')
+          const day = new Date(start).toLocaleDateString('en-CA')
+          log[day] ||= {}
+          log[day][experiment.id] = (log[day][experiment.id] || 0) + now - start
+          localStorage.setItem(key, JSON.stringify(log))
+        } catch { /* Storage may be unavailable in private mode. */ }
+      }
+      start = document.hidden ? null : now
+    }
+    const timer = setInterval(flush, 15000)
+    document.addEventListener('visibilitychange', flush)
+    window.addEventListener('pagehide', flush)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', flush)
+      window.removeEventListener('pagehide', flush)
+      flush()
+    }
   }, [experiment?.id, user?.id])
 
   function navigate(nextHash) {
@@ -120,13 +160,14 @@ export default function App() {
 
   // 2. 登录后进入现代化控制台工作台（左侧常驻功能侧边栏 + 右侧主工作区）
   return (
-    <div className={`cscope-workspace-layout ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`} data-theme={theme}>
+    <div className={`cscope-workspace-layout ${collapsed ? 'sidebar-collapsed' : ''} ${compact ? 'study-narrow' : ''}`} data-theme={theme}>
       {/* 最左侧展示全部功能入口：切换其他功能无需返回首页 */}
       <SidebarNav
         activeKey={route.kind}
-        collapsed={sidebarCollapsed}
-        onToggleCollapse={() => setSidebarCollapsed((v) => !v)}
+        collapsed={collapsed}
+        onToggleCollapse={() => compact ? setMenuOpen(v => !v) : setSidebarCollapsed((v) => !v)}
         onSelectNav={(key) => {
+          setMenuOpen(false)
           if (key === 'console') goConsole()
           else if (key === 'galaxy') navigate('#/galaxy')
           else if (key === 'checkin') navigate('#/checkin')
@@ -251,7 +292,7 @@ export default function App() {
             />
           ) : route.kind === 'checkin' ? (
             /* 3. 实机学时度量档案 */
-            <DailyCheckin
+            <DailyCheckin onOpenExam={openExam}
               onOpenExperiment={openExperiment}
               onOpenCourses={openCourses}
             />
