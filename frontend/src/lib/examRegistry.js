@@ -1,17 +1,15 @@
-// 全国计算机考研统考 408 历年真题库 (2009-2026年 权威全真题集)
-// 每道题目均深度锚定微观仿真实验与学科考点，支持全真年份模考与错题联动消错
-
+// 课程练习数据。来源为录入标签，不能据此认定为原卷。
 export const EXAM_YEARS = ["2026", "2024", "2023", "2022", "2021", "2020", "2019", "2018", "2017", "2016", "2015", "2014", "2013", "2012", "2011", "2010", "2009"];
 
 export const EXAM_COURSES = [
   { id: 'all', name: '全部考查科目 (408 全科综合)', badge: '全真模拟' },
-  { id: 'data-structure', name: '数据结构与算法', badge: '代码与渐近' },
+  { id: 'data-structures', name: '数据结构与算法', badge: '代码与渐近' },
   { id: 'computer-organization', name: '计算机组成原理', badge: '硬件微架构' },
-  { id: 'operating-system', name: '操作系统', badge: '内核与调度' },
-  { id: 'computer-network', name: '计算机网络', badge: '协议分层栈' }
+  { id: 'operating-systems', name: '操作系统', badge: '内核与调度' },
+  { id: 'networks', name: '计算机网络', badge: '协议分层栈' }
 ];
 
-export const EXAM_QUESTIONS = [
+const rawQuestions = [
   {
     "id": "q-cache-01",
     "courseId": "computer-organization",
@@ -29,7 +27,7 @@ export const EXAM_QUESTIONS = [
     ],
     "answer": 3,
     "explanation": "由于采用直接映射且 Cache 仅有 4 行，块号 0、4、8 对 4 取模的结果均为 0，全部被映射到 Cache 行 0！访问 0 缺失装入行0；访问 4 缺失替换行0；访问 0 再次缺失替换行0；访问 4 缺失替换行0；访问 8 缺失替换行0；访问 4 再次缺失。每次访问都发生严重的“冲突颠簸 (Conflict Miss Thrashing)”，6 次访问全部缺失！",
-    "labTip": "你可以在 Cache 实验中选择“直接映射”，输入该序列观察行 0 的反复颠簸淘汰动画。",
+    "labTip": "实验每块 4 字节，块号乘 4 得到字节地址。点击验证后逐步观察第 0 行的替换。",
     "year": 2020
   },
   {
@@ -2128,8 +2126,8 @@ export const EXAM_QUESTIONS = [
       "Ⅱ、Ⅳ",
       "Ⅲ、Ⅳ"
     ],
-    "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
+    "answer": 0,
+    "explanation": "顺序表在表头插入或删除时，需要移动后续元素以保持连续和有序。空间足够时，表尾插入或删除无需搬移原有元素。",
     "labTip": "可在对应微观实验中单步推演验证。"
   },
   {
@@ -6313,3 +6311,30 @@ export const EXAM_QUESTIONS = [
     "labTip": "可在对应微观实验中进行单步推演以加深理解。"
   }
 ];
+
+const courseAliases = {
+  'operating-system': 'operating-systems',
+  'computer-network': 'networks',
+  'data-structure': 'data-structures'
+}
+export const canonicalCourse = id => courseAliases[id] || id
+export const canonicalLab = id => id === 'process-sync' ? 'sync' : id
+const sources = new Map()
+for (const q of rawQuestions) sources.set(q.source, (sources.get(q.source) || 0) + 1)
+
+export const EXAM_QUESTIONS = rawQuestions.map(q => {
+  const pending = (/^20[0-9]{2}/.test(q.source) && sources.get(q.source) > 1) || q.explanation.includes('统考真题标准官方解析')
+  const extension = !/^20[0-9]{2}/.test(q.source)
+  const ai = q.id.startsWith('q-ai-')
+  return {
+    ...q, pending,
+    courseId: ai ? 'ai' : canonicalCourse(q.courseId),
+    courseName: ai ? '人工智能' : q.courseName,
+    experimentId: q.id === 'q-2026-01' ? null : canonicalLab(q.experimentId),
+    source: pending ? '待核验练习' : extension ? '扩展练习 · ' + q.source : q.year + ' 年考点练习',
+    explanation: pending ? '来源或解析待核验，暂不参与组卷。' : q.explanation
+  }
+})
+export const practiceQuestions = EXAM_QUESTIONS.filter(q => !q.pending)
+export const examKey = id => '408_exam_records_v2:' + id
+export const cacheQuestion = 'q-cache-01'

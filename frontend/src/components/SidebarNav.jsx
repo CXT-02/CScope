@@ -1,3 +1,4 @@
+import { practiceQuestions } from '../lib/examRegistry'
 import React from 'react'
 
 export default function SidebarNav({
@@ -92,7 +93,7 @@ export default function SidebarNav({
         {
           key: 'exam',
           label: '408 智能测评',
-          sub: '105题历年真题抽测',
+          sub: practiceQuestions.length + '题专项抽测',
           badge: 'HOT',
           badgeClass: 'red-badge',
           icon: (

@@ -1,3 +1,4 @@
+import { practiceQuestions } from '../lib/examRegistry'
 import React, { useState, useRef } from 'react'
 import { useLearningProfile } from './LearningProfileContext'
 import { useTheme } from './ThemeContext'
@@ -189,7 +190,7 @@ export default function LoginGate({ onLoginSuccess }) {
                   </svg>
                 </div>
                 <div className="feature-text">
-                  <strong>105 道 408 统考全真题库</strong>
+                  <strong>{practiceQuestions.length} 道可组卷练习</strong>
                   <p>覆盖计组、操作系统、计网、数据结构，做错题目直接一键唤醒实验验证</p>
                 </div>
               </div>
