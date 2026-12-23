@@ -1,68 +1,41 @@
 import React, { useState, useMemo } from 'react'
-import { EXAM_QUESTIONS } from '../lib/examRegistry'
+import { useLearningProfile } from './LearningProfileContext'
+import { canonicalCourse, canonicalLab, examKey, cacheQuestion, EXAM_QUESTIONS } from '../lib/examRegistry'
+import { experiments } from '../lib/experimentRegistry'
 
-const DEFAULT_MISTAKES = [
-  {
-    id: 'm_preset_1',
-    subject: '计算机组成原理',
-    courseId: 'arch',
-    year: '2023 统考真题',
-    title: '设某 Cache 采用 4 路组相联映射，Cache 容量为 64KB，主存块大小为 64B。若主存地址为 32 位，则该主存地址中的 Tag（主存字块标记）位数为多少位？',
-    options: ['16 位', '18 位', '20 位', '22 位'],
-    userAnswer: 2,
-    correctAnswer: 1,
-    analysis: 'Cache 块数 = 64KB / 64B = 1024 块；因为是 4 路组相联，所以组数 = 1024 / 4 = 256 组，组内块数占 8 位（2^8 = 256）。主存块大小 64B，块内偏移占 6 位（2^6 = 64）。主存总地址为 32 位，则 Tag 位数 = 32 - 8 - 6 = 18 位。',
-    labId: 'cache-mapping',
-    labTitle: 'Cache 映射与命中颠簸实验',
-    isMastered: false,
-    isStarred: true
-  },
-  {
-    id: 'm_preset_2',
-    subject: '计算机组成原理',
-    courseId: 'arch',
-    year: '2022 统考真题',
-    title: '在一条 5 段指令流水线（IF、ID、EX、MEM、WB）中，假设不存在分支跳转，只有相邻指令发生写后读（RAW）数据相关。若无数据旁路转发，需要插入几个时钟周期的停顿气泡？',
-    options: ['1 个时钟周期', '2 个时钟周期', '3 个时钟周期', '4 个时钟周期'],
-    userAnswer: 0,
-    correctAnswer: 1,
-    analysis: '在无数据旁路转发（Forwarding）的标准流水线中，前一条指令在 WB 阶段写回寄存器，后一条指令在 ID 阶段读取寄存器。两者相隔 EX、MEM 两个完整阶段，因此必须插入 2 个时钟周期的空泡（Stall）才能确保读到最新计算值。',
-    labId: 'cpu-pipeline',
-    labTitle: 'CPU 五级时钟流水线实验',
-    isMastered: false,
-    isStarred: false
-  },
-  {
-    id: 'm_preset_3',
-    subject: '计算机网络',
-    courseId: 'net',
-    year: '2021 统考真题',
-    title: '主机甲向主机乙发送数据，双方建立了 TCP 连接。若初始拥塞窗口 cwnd = 1 MSS，慢开始门限 ssthresh = 16 MSS。在不发生丢包和超时的理想情况下，经过几个 RTT 后 cwnd 达到 16 MSS？',
-    options: ['3 个 RTT', '4 个 RTT', '5 个 RTT', '6 个 RTT'],
-    userAnswer: 2,
-    correctAnswer: 1,
-    analysis: '在慢开始阶段，每经过一个往返时间 RTT，拥塞窗口 cwnd 翻倍增长：第 0 轮 cwnd = 1，第 1 轮 cwnd = 2，第 2 轮 cwnd = 4，第 3 轮 cwnd = 8，第 4 轮 cwnd = 16 MSS，恰好达到慢开始门限 ssthresh。因此共经历 4 个 RTT。',
-    labId: 'tcp-connection',
-    labTitle: 'TCP 全双工连接与滑动窗口实验',
-    isMastered: false,
-    isStarred: true
-  },
-  {
-    id: 'm_preset_4',
-    subject: '操作系统',
-    courseId: 'os',
-    year: '2020 统考真题',
-    title: '某系统中有 3 个并发进程分别需要 3、4、5 台同类打印机资源。为保证系统绝对不会发生死锁，系统至少需要提供多少台该类打印机？',
-    options: ['9 台', '10 台', '11 台', '12 台'],
-    userAnswer: 0,
-    correctAnswer: 1,
-    analysis: '极端死锁临界条件是所有进程都拿到各自最大需求减 1 台资源：(3-1) + (4-1) + (5-1) = 2 + 3 + 4 = 9 台。此时系统处于死锁边缘；只要再多提供 1 台资源（即 9 + 1 = 10 台），就必然至少能满足一个进程顺利执行完毕并释放全部资源，打破循环等待，保证绝不死锁。',
-    labId: 'deadlock',
-    labTitle: '死锁避免与银行家算法实验',
-    isMastered: false,
-    isStarred: false
+function readSaved(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback }
+  catch { return fallback }
+}
+
+function collectMistakes(records, flags) {
+  const latest = new Map()
+  if (!Array.isArray(records)) return []
+  for (const rec of records) {
+    if (!Array.isArray(rec?.questions)) continue
+    for (const q of rec.questions) {
+      if (!q?.id || q.isCorrect || latest.has(q.id) || !Array.isArray(q.options)) continue
+      const current = EXAM_QUESTIONS.find(entry => entry.id === q.id)
+      if (current?.pending || (current && current.answer !== q.answer)) continue
+      const labId = current ? current.experimentId : canonicalLab(q.experimentId || q.labId)
+      const lab = experiments.find(entry => entry.id === labId)
+      const state = flags[q.id]
+      latest.set(q.id, {
+        id: q.id, recordId: rec.id,
+        subject: current?.courseName || q.courseName || '课程练习',
+        courseId: current?.courseId || canonicalCourse(q.courseId),
+        year: current?.source || q.source || '历史练习',
+        title: q.question || q.title || '历史题目',
+        options: q.options, userAnswer: q.userAnswer, correctAnswer: q.answer,
+        analysis: current?.explanation || q.explanation || q.analysis || '暂未提供解析',
+        labId: lab?.id, labTitle: lab?.title,
+        isMastered: state?.recordId === rec.id && !!state?.isMastered,
+        isStarred: !!state?.isStarred
+      })
+    }
   }
-]
+  return [...latest.values()]
+}
 
 export default function MistakeNotebook({ onOpenExperiment }) {
   const [subjectFilter, setSubjectFilter] = useState('all') // 'all' | 'arch' | 'os' | 'net' | 'ds'
@@ -70,53 +43,24 @@ export default function MistakeNotebook({ onOpenExperiment }) {
   const [searchWord, setSearchWord] = useState('')
 
   // 本地持久化错题状态（标记已掌握/收藏）
-  const [items, setItems] = useState(() => {
-    // 从考试记录合并真实错题
-    try {
-      const examSaved = localStorage.getItem('408_exam_records_v1')
-      const records = examSaved ? JSON.parse(examSaved) : []
-      const realMistakes = []
-
-      records.forEach(rec => {
-        if (rec.questions) {
-          rec.questions.forEach(q => {
-            if (!q.isCorrect && !realMistakes.some(m => m.title === q.title)) {
-              realMistakes.push({
-                id: `real_${q.id}`,
-                subject: q.courseName || '408 统考真题',
-                courseId: q.courseId || 'arch',
-                year: q.year || '历年真题',
-                title: q.title,
-                options: q.options,
-                userAnswer: q.userAnswer ?? 0,
-                correctAnswer: q.answer,
-                analysis: q.analysis || '暂无详细解析',
-                labId: q.labId || 'cpu-pipeline',
-                labTitle: q.labTitle || '微观仿真实验',
-                isMastered: false,
-                isStarred: false
-              })
-            }
-          })
-        }
-      })
-
-      if (realMistakes.length > 0) {
-        return [...realMistakes, ...DEFAULT_MISTAKES]
-      }
-    } catch {}
-    return DEFAULT_MISTAKES
-  })
-
-  // 切换掌握状态
-  const toggleMaster = (id) => {
-    setItems(items.map(it => it.id === id ? { ...it, isMastered: !it.isMastered } : it))
+  const { user } = useLearningProfile()
+  const key = examKey(user.id)
+  const flagsKey = key + ':review'
+  const [flags, setFlags] = useState(() => readSaved(flagsKey, {}))
+  const [error, setError] = useState('')
+  const items = useMemo(() => collectMistakes(readSaved(key, []), flags), [key, flags])
+  function toggle(id, field) {
+    const item = items.find(entry => entry.id === id)
+    const next = { ...flags, [id]: {
+      recordId: item.recordId, isMastered: item.isMastered, isStarred: item.isStarred,
+      [field]: !item[field]
+    }}
+    setFlags(next)
+    try { localStorage.setItem(flagsKey, JSON.stringify(next)); setError('') }
+    catch { setError('浏览器无法保存，本次修改仅在当前页面有效。') }
   }
-
-  // 切换收藏状态
-  const toggleStar = (id) => {
-    setItems(items.map(it => it.id === id ? { ...it, isStarred: !it.isStarred } : it))
-  }
+  const toggleMaster = id => toggle(id, 'isMastered')
+  const toggleStar = id => toggle(id, 'isStarred')
 
   // 过滤错题列表
   const filteredList = useMemo(() => {
@@ -152,7 +96,7 @@ export default function MistakeNotebook({ onOpenExperiment }) {
           <div className="mistake-badge-pill">408 ADAPTIVE MISTAKE REPOSITORY</div>
           <h1>靶向错题本 · 实验联动消错</h1>
           <p className="mistake-subtitle">
-            不仅仅是背诵标准答案。错题直接与 <strong>微观交互仿真实验</strong> 绑定，通过可观测的单步推演彻底根除盲区。
+            最近 30 次测评中每题保留最近一次错误。再次答错后会自动回到待复盘。{error}
           </p>
         </div>
 
@@ -181,10 +125,12 @@ export default function MistakeNotebook({ onOpenExperiment }) {
         <div className="subject-filter-group">
           {[
             { key: 'all', label: '全部学科' },
-            { key: 'arch', label: '计算机组成原理' },
-            { key: 'os', label: '操作系统' },
-            { key: 'net', label: '计算机网络' },
-            { key: 'ds', label: '数据结构与算法' }
+            { key: 'computer-organization', label: '计算机组成原理' },
+            { key: 'operating-systems', label: '操作系统' },
+            { key: 'networks', label: '计算机网络' },
+            { key: 'data-structures', label: '数据结构与算法' },
+            { key: 'databases', label: '数据库系统' },
+            { key: 'ai', label: '人工智能' }
           ].map(sub => (
             <button
               key={sub.key}
@@ -266,7 +212,7 @@ export default function MistakeNotebook({ onOpenExperiment }) {
 
               {/* 题干 */}
               <h3 className="mistake-question-title">
-                <span className="idx-num">{idx + 1}.</span> {item.title}
+                <span className="idx-num">{idx + 1}.</span> {item.userAnswer == null && '【未作答】'}{item.title}
               </h3>
 
               {/* 选项比对 */}
@@ -299,22 +245,22 @@ export default function MistakeNotebook({ onOpenExperiment }) {
               </div>
 
               {/* 核心亮点：直达微观仿真实验推演 */}
-              <div className="mistake-lab-dock">
+              {item.labId && <div className="mistake-lab-dock">
                 <div className="dock-left">
                   <span className="dock-lab-badge">微观仿真</span>
                   <div>
-                    <strong>推演该考点对应的计算机物理时序：</strong>
+                    <strong>相关实验</strong>
                     <span>【{item.labTitle}】</span>
                   </div>
                 </div>
                 <button
                   type="button"
                   className="jump-lab-btn"
-                  onClick={() => onOpenExperiment(item.labId)}
+                  onClick={() => onOpenExperiment(item.labId, item.id)}
                 >
-                  立即启动仿真实验推演 →
+                  {item.id === cacheQuestion ? '带入题目地址验证 →' : '进入相关实验 →'}
                 </button>
-              </div>
+              </div>}
             </div>
           ))
         ) : (

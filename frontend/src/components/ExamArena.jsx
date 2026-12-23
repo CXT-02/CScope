@@ -1,7 +1,8 @@
+import { practiceQuestions, examKey, cacheQuestion } from '../lib/examRegistry'
 import React, { useState, useEffect, useMemo } from 'react'
-import { EXAM_QUESTIONS } from '../lib/examRegistry'
+import { useLearningProfile } from './LearningProfileContext'
 
-const STORAGE_KEY = '408_exam_records_v1'
+
 
 // Fisher-Yates 洗牌算法
 function shuffleArray(array) {
@@ -14,6 +15,8 @@ function shuffleArray(array) {
 }
 
 export default function ExamArena({ onOpenExperiment, onBackHome }) {
+  const { user } = useLearningProfile()
+  const STORAGE_KEY = examKey(user.id)
   // 视图模式: 'config' (组卷配置) | 'testing' (答题中) | 'result' (成绩结果) | 'history' (历史档案)
   const [viewState, setViewState] = useState('config')
 
@@ -41,6 +44,21 @@ export default function ExamArena({ onOpenExperiment, onBackHome }) {
       return []
     }
   })
+  // 旧版记录没有账号归属，只有用户明确选择后才导入。
+  const [legacy, setLegacy] = useState(() => {
+    try { return !!localStorage.getItem('408_exam_records_v1') && !localStorage.getItem('408_exam_legacy_imported') } catch { return false }
+  })
+  function importLegacy() {
+    if (!window.confirm('旧记录可能来自这台设备上的其他账号。确认这些记录属于你，并导入当前账号？')) return
+    try {
+      const old = JSON.parse(localStorage.getItem('408_exam_records_v1'))
+      const merged = [...examHistory, ...old.filter(r => r?.id && Array.isArray(r.questions) && !examHistory.some(x => x.id === r.id))].slice(0, 30)
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(merged))
+      setExamHistory(merged)
+      localStorage.setItem('408_exam_legacy_imported', '1')
+      setLegacy(false)
+    } catch { window.alert('导入失败，原记录未修改。') }
+  }
   const [viewingRecord, setViewingRecord] = useState(null) // 正在复盘的历史记录
 
   // 当题数变化且开启自动时长时，自动推算考试时长（按每题 2 分钟计算，最少 3 分钟）
@@ -52,8 +70,8 @@ export default function ExamArena({ onOpenExperiment, onBackHome }) {
 
   // 可选的最大题目数（根据选定学科）
   const availableQuestionCount = useMemo(() => {
-    if (configCourse === 'all') return EXAM_QUESTIONS.length
-    return EXAM_QUESTIONS.filter(q => q.courseId === configCourse).length
+    if (configCourse === 'all') return practiceQuestions.length
+    return practiceQuestions.filter(q => q.courseId === configCourse).length
   }, [configCourse])
 
   // 保证选中的题数不超过当前学科可用最大题数
@@ -63,21 +81,19 @@ export default function ExamArena({ onOpenExperiment, onBackHome }) {
     }
   }, [availableQuestionCount, questionCount])
 
-  // 考试计时器
+  // 到期后在当前渲染中交卷，避免计时器捕获开考时的空答案。
   useEffect(() => {
     if (viewState !== 'testing') return
     const timer = setInterval(() => {
-      setTimeLeft(t => {
-        if (t <= 1) {
-          clearInterval(timer)
-          handleAutoSubmit()
-          return 0
-        }
-        return t - 1
-      })
+      const elapsed = Math.floor((Date.now() - examStartTime) / 1000)
+      setTimeLeft(Math.max(0, totalTimeSec - elapsed))
     }, 1000)
     return () => clearInterval(timer)
-  }, [viewState])
+  }, [viewState, examStartTime, totalTimeSec])
+
+  useEffect(() => {
+    if (viewState === 'testing' && timeLeft === 0) finishExam(true)
+  }, [viewState, timeLeft])
 
   // 格式化时间为 mm:ss
   const formatTime = (secs) => {
@@ -88,7 +104,7 @@ export default function ExamArena({ onOpenExperiment, onBackHome }) {
 
   // ====== 开始生成试卷并进入测试 ======
   const handleStartExam = () => {
-    let pool = EXAM_QUESTIONS
+    let pool = practiceQuestions
     if (configCourse !== 'all') {
       pool = pool.filter(q => q.courseId === configCourse)
     }
@@ -117,11 +133,6 @@ export default function ExamArena({ onOpenExperiment, onBackHome }) {
       ...prev,
       [currentQ.id]: optionIdx
     }))
-  }
-
-  // 超时自动交卷
-  const handleAutoSubmit = () => {
-    finishExam(true)
   }
 
   // 用户主动提交试卷
@@ -155,7 +166,7 @@ export default function ExamArena({ onOpenExperiment, onBackHome }) {
     const score = Math.round((correctCount / quizQuestions.length) * 100)
 
     const courseScopeName = configCourse === 'all'
-      ? '全科综合 408'
+      ? '全科综合（含扩展练习）'
       : (quizQuestions[0]?.courseName || '专项测评')
 
     const newRecord = {
@@ -198,12 +209,13 @@ export default function ExamArena({ onOpenExperiment, onBackHome }) {
 
   // 学科选项列表
   const courseOptions = [
-    { id: 'all', label: '全科综合 408 (多学科融合)' },
+    { id: 'all', label: '全科综合（含扩展练习）' },
     { id: 'computer-organization', label: '计算机组成原理 408' },
     { id: 'operating-systems', label: '操作系统 408' },
     { id: 'networks', label: '计算机网络 408' },
     { id: 'data-structures', label: '数据结构与算法 408' },
-    { id: 'databases', label: '数据库系统' }
+    { id: 'databases', label: '数据库系统' },
+    { id: 'ai', label: '人工智能' }
   ]
 
   // 历史统计总览数据
@@ -235,12 +247,12 @@ export default function ExamArena({ onOpenExperiment, onBackHome }) {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
             <span style={{ background: '#4f46e5', color: '#fff', padding: '3px 10px', borderRadius: '6px', fontSize: '0.8rem', fontWeight: 800 }}>
-              408 考研真题与智能专项测评中心
+              计算机课程专项测评中心
             </span>
             <span style={{ color: '#94a3b8', fontSize: '0.85rem' }}>自适应自由组卷 · 动态随机抽题 · 测评成长档案</span>
           </div>
           <h1 style={{ margin: 0, fontSize: '1.6rem', color: '#f8fafc', fontWeight: 900 }}>
-            做真题 · 自适应组卷 · 一键直达仿真实验推演
+            做练习 · 按科目组卷 · 一键直达仿真实验推演
           </h1>
           <p style={{ margin: '6px 0 0', color: '#cbd5e1', fontSize: '0.9rem' }}>
             自由定制测试题数与时长，每次随机抽题绝不重样。错题支持一键跳转到微架构/协议实验室仿真推演！
@@ -292,7 +304,7 @@ export default function ExamArena({ onOpenExperiment, onBackHome }) {
               🛠 自定义组卷与考场规则配置
             </h2>
             <p className="arena-panel-desc">
-              请根据您的当前复习进度选择评测学科、题量与考试时长，系统将从 408 经典真题库中随机抽取组合试卷。
+              请根据您的当前复习进度选择评测学科、题量与考试时长，系统将从 课程练习库中随机抽取组合试卷。
             </p>
           </div>
 
@@ -335,11 +347,11 @@ export default function ExamArena({ onOpenExperiment, onBackHome }) {
                   { count: 5, label: '5 题 (快速自测)' },
                   { count: 10, label: '10 题 (标准模考 · 推荐)' },
                   { count: 15, label: '15 题 (专项突破)' },
-                  { count: 20, label: '20 题 (全真大模拟)' },
+                  { count: 20, label: '20 题 (综合模拟)' },
                   { count: availableQuestionCount, label: `全部题库 (${availableQuestionCount} 题)` }
                 ].filter(item => item.count <= availableQuestionCount).map(item => (
                   <button
-                    key={item.count}
+                    key={item.label}
                     onClick={() => setQuestionCount(item.count)}
                     className={`exam-chip-btn ${questionCount === item.count ? 'selected' : ''}`}
                   >
@@ -671,7 +683,7 @@ export default function ExamArena({ onOpenExperiment, onBackHome }) {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h3 className="exam-review-heading">
-                试卷真题深度剖析与实验推演验证
+                试题解析与实验验证
               </h3>
               <span style={{ fontSize: '0.85rem', color: '#64748b' }}>
                 错题率：<strong style={{ color: '#ef4444' }}>{Math.round(((viewingRecord.questionCount - viewingRecord.correctCount) / viewingRecord.questionCount) * 100)}%</strong>
@@ -722,17 +734,17 @@ export default function ExamArena({ onOpenExperiment, onBackHome }) {
                   </div>
 
                   {/* 核心联动：一键直达可视化仿真 */}
-                  <div className="exam-review-lab-dock">
+                  {q.experimentId && <div className="exam-review-lab-dock">
                     <div className="dock-tip">
                       💡 <strong>仍有疑惑？</strong>{q.labTip}
                     </div>
                     <button
-                      onClick={() => onOpenExperiment(q.experimentId)}
+                      onClick={() => onOpenExperiment(q.experimentId, q.id)}
                       className="dock-launch-btn"
                     >
-                      🔬 打开【{q.courseName}】仿真实验验证 ➔
+                      {q.id === cacheQuestion ? '带入题目地址验证 →' : '打开相关实验 →'}
                     </button>
-                  </div>
+                  </div>}
                 </div>
               )
             })}
@@ -743,13 +755,14 @@ export default function ExamArena({ onOpenExperiment, onBackHome }) {
       {/* ================= 视图 4: 历次模考档案与成长轨迹 ================= */}
       {viewState === 'history' && (
         <div className="arena-history-panel arena-panel">
+          {legacy && <button type="button" className="exam-chip-btn" onClick={importLegacy}>导入本机旧版记录（保留最近 30 次）</button>}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #f1f5f9', paddingBottom: '16px', marginBottom: '20px' }}>
             <div>
               <h2 className="arena-panel-title">
                 📜 408 测评历史档案与成长轨迹
               </h2>
               <p className="arena-panel-desc">
-                系统自动持久化记录您的每一次真题模拟测试，支持随时重查错题与复盘。
+                本机保留当前账号最近 30 次测评。历史成绩按交卷时的答案保存。
               </p>
             </div>
             <div style={{ display: 'flex', gap: '10px' }}>

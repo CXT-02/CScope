@@ -1,3 +1,4 @@
+import { practiceQuestions, examKey } from '../lib/examRegistry'
 import React, { useState, useMemo } from 'react'
 import { useLearningProfile, calculateStreak } from './LearningProfileContext'
 import { courses, experiments } from '../lib/experimentRegistry'
@@ -19,7 +20,7 @@ export default function ConsoleDashboard({
   // 读取 408 模考记录
   const examRecords = useMemo(() => {
     try {
-      const saved = localStorage.getItem('408_exam_records_v1')
+      const saved = localStorage.getItem(examKey(user.id))
       return saved ? JSON.parse(saved) : []
     } catch {
       return []
@@ -106,7 +107,7 @@ export default function ConsoleDashboard({
       clockFreq: '时间片轮转 10ms',
       hazardStatus: '银行家安全序列判定引擎就绪',
       experiments: [
-        { id: 'process-sync', name: '生产者消费者 PV 信号量', tag: '并发' },
+        { id: 'sync', name: '生产者消费者 PV 信号量', tag: '并发' },
         { id: 'scheduling', name: 'RR 时间片与优先级调度', tag: '调度' },
         { id: 'deadlock', name: '银行家算法资源拓扑图', tag: '死锁' },
         { id: 'page-replacement', name: 'OPT/FIFO/LRU 缺页置换', tag: '虚存' }
@@ -164,7 +165,7 @@ export default function ConsoleDashboard({
           <div>
             <h1 className="nexus-main-title">计算机核心课微观可视化教学平台 · 控制台总览</h1>
             <p className="nexus-subtitle">
-              穿透教科书的抽象枯燥文字 · 从晶体管时序节拍、CPU 五级流水线到 TCP 状态机 · 25 门微观仿真实验与 105 题 408 统考真题双向对齐
+              穿透教科书的抽象枯燥文字 · 从晶体管时序节拍、CPU 五级流水线到 TCP 状态机 · 25 门微观仿真实验与 {practiceQuestions.length} 道可组卷练习
             </p>
           </div>
           {/* 全局核心四大功能支柱直达快捷操作条 */}
@@ -197,7 +198,7 @@ export default function ConsoleDashboard({
               type="button"
               className="cscope-btn cscope-btn-primary"
               onClick={onOpenExam}
-              title="开启 408 历年统考真题智能计时抽测"
+              title="开启 课程练习智能计时抽测"
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <circle cx="12" cy="12" r="10" />
@@ -240,10 +241,10 @@ export default function ConsoleDashboard({
             <span className="telemetry-desc">已探索 {expStats.visitedExpCount} 门 · 完成 {expStats.completedCount} 项验证</span>
           </div>
           <div className="telemetry-cell">
-            <span className="telemetry-label">408 统考真题库</span>
+            <span className="telemetry-label">课程练习库</span>
             <div className="telemetry-val-group">
-              <strong className="telemetry-num">105</strong>
-              <span className="telemetry-unit">道全真试题</span>
+              <strong className="telemetry-num">{practiceQuestions.length}</strong>
+              <span className="telemetry-unit">道练习题</span>
             </div>
             <span className="telemetry-desc">已测 {examStats.count} 轮 · 均分 {examStats.avgScore || '--'} 分</span>
           </div>
@@ -269,7 +270,7 @@ export default function ConsoleDashboard({
             {user?.name || '同学'}，准备好继续推演 <strong>【{lastActiveExperiment.title}】</strong> 了吗？
           </h2>
           <p className="banner-desc">
-            {lastActiveExperiment.description} · 可视化单步观察硬件状态机，改变参数完成真题考点验证。
+            {lastActiveExperiment.description} · 可视化单步观察硬件状态机，改变参数完成练习考点验证。
           </p>
         </div>
         <div className="banner-actions">
@@ -377,7 +378,7 @@ export default function ConsoleDashboard({
                 </li>
                 <li>
                   <span className="focus-dot" />
-                  <span><strong>双向验证：</strong>做错真题直接单步唤醒沙盘定位微指令</span>
+                  <span><strong>双向验证：</strong>从错题进入相关实验，逐步核对计算过程</span>
                 </li>
               </ul>
               <button
@@ -385,14 +386,14 @@ export default function ConsoleDashboard({
                 className="domain-enter-exam-btn"
                 onClick={onOpenExam}
               >
-                开始本域真题专项测评 →
+                开始本域练习专项测评 →
               </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 核心第二板块：三柱鼎立 (真题测评轨迹 + 408学科掌握度 + 3D知识星图跃迁) */}
+      {/* 核心第二板块：三柱鼎立 (练习测评轨迹 + 408学科掌握度 + 3D知识星图跃迁) */}
       <div className="cscope-lower-workbench-grid">
         {/* 左柱：最近 408 测评轨迹 */}
         <section className="workbench-card">
@@ -402,7 +403,7 @@ export default function ConsoleDashboard({
               <h3 className="wb-title">最近 408 测评实测记录</h3>
             </div>
             <button type="button" className="wb-link-btn" onClick={onOpenExam}>
-              全真模考大厅 →
+              专项测评大厅 →
             </button>
           </div>
 
@@ -417,7 +418,7 @@ export default function ConsoleDashboard({
                     <div className="test-row-main">
                       <strong className="test-scope-title">{scopeTitle}</strong>
                       <span className="test-meta-line">
-                        {rec.dateStr || '近期'} · {count} 道全真试题 · 耗时 {timeMin} 分钟
+                        {rec.dateStr || '近期'} · {count} 道练习题 · 耗时 {timeMin} 分钟
                       </span>
                     </div>
                     <div className={`test-score-pill ${
@@ -430,7 +431,7 @@ export default function ConsoleDashboard({
               })
             ) : (
               <div className="wb-empty-state">
-                <p>当前尚未进行 408 统考真题摸底测试</p>
+                <p>当前尚未进行 408 统考练习摸底测试</p>
                 <button type="button" className="wb-start-eval-btn" onClick={onOpenExam}>
                   立即开启 10 题快速自测
                 </button>
@@ -494,7 +495,7 @@ export default function ConsoleDashboard({
           <div className="wb-target-advice">
             <span className="advice-tag">靶向提分建议</span>
             <p>
-              重点突破：<strong>【Cache 映射直接冲突】</strong>与<strong>【虚拟存储 TLB+页表访存时序】</strong>，做错真题可直接在微观工坊沙盘中单步复盘！
+              重点突破：<strong>【Cache 映射直接冲突】</strong>与<strong>【虚拟存储 TLB+页表访存时序】</strong>，做错练习可直接在微观工坊沙盘中单步复盘！
             </p>
           </div>
         </section>

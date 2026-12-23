@@ -1,3 +1,4 @@
+import { examKey } from '../lib/examRegistry'
 import React, { useState, useEffect, useMemo } from 'react'
 import { useLearningProfile } from './LearningProfileContext'
 
@@ -45,7 +46,7 @@ export default function DailyCheckin({ onOpenExperiment, onOpenCourses, onOpenEx
   // 1. 读取 408 模考真实用时记录
   const examRecords = useMemo(() => {
     try {
-      const saved = localStorage.getItem('408_exam_records_v1')
+      const saved = localStorage.getItem(examKey(user.id))
       return saved ? JSON.parse(saved) : []
     } catch {
       return []
