@@ -33,7 +33,7 @@ function Resolve-NodePath {
         }
     }
 
-    throw 'Node.js was not found. Install Node.js or restore the Doubao runtime.'
+    throw 'Node.js was not found. Install Node.js with npm and reopen the launcher.'
 }
 
 function Test-LocalPort {
@@ -101,10 +101,10 @@ function New-ProcessRecord {
 }
 
 if (-not (Test-Path -LiteralPath $pythonPath)) {
-    throw "Backend virtual environment was not found: $pythonPath"
+    Write-Warning "Optional Python environment missing. Starting frontend only."
 }
 if (-not (Test-Path -LiteralPath $vitePath)) {
-    throw "Frontend dependencies were not found: $vitePath. Install dependencies in frontend first."
+    throw "Frontend dependencies were not found: $vitePath. Run npm.cmd ci in the frontend folder first."
 }
 
 $nodePath = Resolve-NodePath
@@ -136,11 +136,13 @@ if (Test-Path -LiteralPath $pidFile) {
     }
 }
 
-if (Test-LocalPort -Port 8000) {
+if (-not (Test-Path -LiteralPath $pythonPath)) {
+    Write-Host 'Using frontend only.'
+} elseif (Test-LocalPort -Port 8000) {
     if (-not (Test-UrlContent -Url 'http://127.0.0.1:8000/api/v1/health' -ExpectedText 'cscope-backend')) {
-        throw 'Port 8000 is occupied by another application. Close it and retry.'
+        Write-Warning 'Port 8000 unavailable. Continuing without the optional backend.'
     }
-    Write-Host 'Backend is already running on port 8000.' -ForegroundColor Yellow
+
 }
 else {
     $backendProcess = Start-Process -FilePath $pythonPath `
@@ -179,9 +181,9 @@ if (-not $frontendReady) {
     throw "Frontend startup timed out. Check logs in: $runtimeRoot"
 }
 
-$backendReady = Wait-ForUrl -Url 'http://127.0.0.1:8000/api/v1/health' -TimeoutSeconds 8
+$backendReady = Test-UrlContent -Url 'http://127.0.0.1:8000/api/v1/health' -ExpectedText 'cscope-backend'
 if ($backendReady) {
-    Write-Host 'Backend online: real Transformer weights are enabled.' -ForegroundColor Green
+    Write-Host 'Backend online: model availability is checked on first use.' -ForegroundColor Green
 }
 else {
     Write-Host 'Backend is not ready. The site will use local simulated data.' -ForegroundColor Yellow
