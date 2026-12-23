@@ -12,15 +12,17 @@ const STORY = [
   ['命中与替换', '命中直接读取，缺失则调入并可能淘汰旧块', '访问序列决定命中率，LRU 等策略决定满组时淘汰谁。'],
 ]
 const PRESETS = {
+  exam: { label: '测评 · 直接映射', values: [0, 4, 0, 4, 8, 4].map(block => block * 4) },
   locality: { label: '局部性序列', values: [0, 4, 0, 4, 8, 0, 4, 8] },
   conflict: { label: '冲突序列', values: [0, 16, 32, 0, 16, 32, 0, 16] },
 }
 
-export default function CacheMappingExperiment({ experiment }) {
+export default function CacheMappingExperiment({ experiment, fromQuestion }) {
   const [mode, setMode] = useState('direct')
-  const [preset, setPreset] = useState('conflict')
-  const [sequenceText, setSequenceText] = useState(PRESETS.conflict.values.join(', '))
+  const [preset, setPreset] = useState(fromQuestion ? 'exam' : 'conflict')
+  const [sequenceText, setSequenceText] = useState(PRESETS[preset].values.join(', '))
   const sequence = useMemo(() => parseSequence(sequenceText), [sequenceText])
+  const inputCount = sequenceText.trim().split(/[，,\s]+/).filter(Boolean).length
   const simulation = useMemo(() => simulate(sequence, mode), [sequence, mode])
   const [step, setStep] = useState(0)
   const [playing, setPlaying] = useState(false)
@@ -43,8 +45,10 @@ export default function CacheMappingExperiment({ experiment }) {
       <div className="panel-title"><span>Cache 控制台</span><i>{modeLabel(mode)}</i></div>
       <label className="field-block"><span>映射方式</span><select value={mode} onChange={(e) => setMode(e.target.value)}><option value="direct">直接映射</option><option value="fully">全相联映射</option><option value="set">二路组相联</option></select></label>
       <div className="mapping-help"><strong>{modeLabel(mode)}</strong><p>{mode === 'direct' ? '主存块号 mod 4 得到唯一 Cache 行。' : mode === 'fully' ? '四行均可存放，缺失时优先空行，否则淘汰最久未使用行。' : '块号 mod 2 定位组，再在两路之间选择。'}</p></div>
-      <div className="cache-presets"><span>示例访问序列</span>{Object.entries(PRESETS).map(([key, item]) => <button className={preset === key ? 'active' : ''} key={key} onClick={() => { setPreset(key); setSequenceText(item.values.join(', ')) }}>{item.label}</button>)}</div>
+      <div className="cache-presets"><span>示例访问序列</span>{Object.entries(PRESETS).map(([key, item]) => <button className={preset === key ? 'active' : ''} key={key} onClick={() => { setStep(0); setPlaying(false); if (key === 'exam') setMode('direct'); setPreset(key); setSequenceText(item.values.join(', ')) }}>{item.label}</button>)}</div>
+      {preset === 'exam' && <p>题中块号为 0、4、0、4、8、4。每块 4 字节，下方已换算为首字节地址。直接映射时，六次访问均落在第 0 行。</p>}
       <label className="field-block"><span>字节地址（0～255，逗号分隔）</span><textarea rows="3" value={sequenceText} onChange={(e) => { setPreset(''); setSequenceText(e.target.value) }} /></label>
+      {(!sequence.length || inputCount !== sequence.length) && <p role="status">请输入 0～255 的整数字节地址。仅处理前 20 个有效地址，当前采用 {sequence.length} 个。</p>}
       {!sequence.length && <p className="input-warning">请输入至少一个 0～255 的整数地址。</p>}
       <div className="step-counter"><span>当前访问</span><strong>{simulation.length ? step + 1 : 0}/{simulation.length}</strong></div>
       <input className="step-slider" type="range" min="0" max={Math.max(0, simulation.length - 1)} value={Math.min(step, Math.max(0, simulation.length - 1))} onChange={(e) => { setStep(Number(e.target.value)); setPlaying(false) }} />
