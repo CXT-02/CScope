@@ -1,5 +1,15 @@
 import React, { createContext, useContext, useMemo, useState } from 'react'
 
+// Values generated with the same cscope-local- prefix as hashText.
+const demoDefaults = {
+  pinHash: 'e3f1d45f0c7615d3cb08ec577703caa788379f2a2267429600ad13cab15b84cd',
+  securityAnswerHash: 'aedd39c5fd64878090617f14a9f8365b02a8839e59fbf4f954d9579ed3c514b3'
+}
+const invalidDemoDefaults = {
+  pinHash: '38a7c2966144e39665651ab36b5676751e18ec332463e2714fa4f86d8b96574f',
+  securityAnswerHash: 'b52044813589b27464010a30b05b8a6a68393e8e2fa516089bbbf8c2576b2e35',
+}
+
 const USERS_KEY = 'cscope-users-v1'
 const SESSION_KEY = 'cscope-session-v1'
 const RECORDS_KEY = 'cscope-learning-records-v1'
@@ -15,6 +25,12 @@ export function LearningProfileProvider({ children }) {
       const seenNames = new Set()
       for (const rawUser of saved) {
         const u = { ...rawUser }
+        // Only repair known broken seed values. Preserve individually changed credentials.
+        if (u.id === 'u_demo_ming') {
+          for (const field of Object.keys(invalidDemoDefaults)) {
+            if (u[field] === invalidDemoDefaults[field]) u[field] = demoDefaults[field]
+          }
+        }
         if (!u.avatar || u.avatar.includes('images.unsplash.com')) {
           u.avatar = '/avatars/avatar_boy_geek.svg'
         }
@@ -44,11 +60,11 @@ export function LearningProfileProvider({ children }) {
       bio: '热爱微观计算底层，构建学-练-测-诊一体化能力！',
       avatar: '/avatars/avatar_boy_geek.svg',
       securityQuestion: '我最喜欢的计算机先驱是谁？',
-      securityAnswerHash: 'b52044813589b27464010a30b05b8a6a68393e8e2fa516089bbbf8c2576b2e35', // 图灵
+      securityAnswerHash: demoDefaults.securityAnswerHash, // 图灵
       studyGoal: '408 统考 125+ 冲刺',
       dailyGoalMinutes: 60,
       aiPreference: '严谨推导型 (深入微架构硬件细节与状态机)',
-      pinHash: '38a7c2966144e39665651ab36b5676751e18ec332463e2714fa4f86d8b96574f', // 123456
+      pinHash: demoDefaults.pinHash, // 123456
       createdAt: new Date().toISOString()
     }
     writeJson(USERS_KEY, [initialDemoUser])
