@@ -5,7 +5,7 @@
  * 数据来源三级降级链：
  *  1. backend 在线      → 实时请求真实 attention 权重（source: 'live'）
  *  2. backend 离线      → 加载预计算权重 JSON（source: 'precomputed'）
- *  3. 预计算也缺失      → 使用内置示例权重（source: 'sample'），UI 明确标注
+ *  3. 预计算也缺失      → 使用本地动态模拟（source: 'simulated'），UI 明确标注
  *
  * 所有对外接口统一返回 { status, data, source } 结构（见 ARCHITECTURE.md §5）。
  */
@@ -117,7 +117,7 @@ function createSimulatedAttention({ text, layer, head, temperature }) {
     return softmax(scores)
   })
   const weights = scaleTemperature(rawWeights, temperature)
-  return { tokens, weights, shape: [1, tokens.length, tokens.length], layer, head, temperature }
+  return { tokens, weights, shape: [tokens.length, tokens.length], layer, head, temperature }
 }
 
 function tokenizeForPreview(text) {

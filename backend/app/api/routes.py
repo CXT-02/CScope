@@ -70,4 +70,4 @@ def _sample_response(req: AttentionRequest):
         powered = [math.exp((score - max(scores)) / req.temperature) for score in scores]
         total = sum(powered)
         weights.append([round(value / total, 6) for value in powered])
-    return {"tokens": tokens, "weights": weights, "shape": [1, n, n], "layer": req.layer, "head": req.head, "temperature": req.temperature}
+    return {"tokens": tokens, "weights": weights, "shape": [n, n], "layer": req.layer, "head": req.head, "temperature": req.temperature}
