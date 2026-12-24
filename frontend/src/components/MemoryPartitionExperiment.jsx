@@ -1,3 +1,4 @@
+import { Frames, Scene } from './StoryFrames'
 import React, { useEffect, useMemo, useState, useRef } from 'react'
 import { ExperimentHeader } from './AttentionExperiment'
 import LearningCycle from './LearningCycle'
@@ -106,335 +107,23 @@ const STORY_STAGES = [
 
 // 动画导学右侧高动态可视化组件
 function MemoryStoryVisual({ stageIndex }) {
-  const [ffStep, setFfStep] = useState(0)
-  const [bfStep, setBfStep] = useState(0)
-  const [wfStep, setWfStep] = useState(0)
-  const [isCompacted, setIsCompacted] = useState(false)
-
-  useEffect(() => {
-    setFfStep(0)
-    setBfStep(0)
-    setWfStep(0)
-    setIsCompacted(false)
-
-    if (stageIndex === 1) {
-      const t1 = setTimeout(() => setFfStep(1), 1200)
-      const t2 = setTimeout(() => setFfStep(2), 2400)
-      return () => { clearTimeout(t1); clearTimeout(t2) }
-    } else if (stageIndex === 3) {
-      const t1 = setTimeout(() => setBfStep(1), 1500)
-      return () => clearTimeout(t1)
-    } else if (stageIndex === 4) {
-      const t1 = setTimeout(() => setWfStep(1), 1500)
-      return () => clearTimeout(t1)
-    } else if (stageIndex === 5) {
-      const t1 = setTimeout(() => setIsCompacted(true), 1800)
-      return () => clearTimeout(t1)
-    }
-  }, [stageIndex])
-
-  return (
-    <div className="story-right-stage" style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', gap: '14px', justifyContent: 'center' }}>
-      {/* 阶段 1: 内存分区演进 (固定分区内部碎片 vs 动态分区外部碎片) */}
-      {stageIndex === 0 && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          <div style={{ background: '#0f172a', border: '1px solid #334155', borderRadius: '10px', padding: '14px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-              <span style={{ color: '#f59e0b', fontWeight: 'bold', fontSize: '0.95rem' }}>固定分区 (Fixed Partitioning) · 产生内部碎片</span>
-              <span style={{ color: '#94a3b8', fontSize: '0.85rem' }}>预先切好固定格槽 (如 32MB)</span>
-            </div>
-            <div style={{ height: '48px', background: '#1e293b', borderRadius: '6px', display: 'flex', border: '2px solid #475569', overflow: 'hidden' }}>
-              <div style={{ width: '50%', background: '#3b82f6', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '0.9rem' }}>
-                进程 P1 (16 MB)
-              </div>
-              <div style={{ width: '50%', background: 'repeating-linear-gradient(45deg, #334155, #334155 10px, #475569 10px, #475569 20px)', color: '#fca5a5', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.85rem', fontWeight: 'bold' }}>
-                ⚠️ 内部碎片 16 MB (槽位多余空间)
-              </div>
-            </div>
-            <div style={{ fontSize: '0.85rem', color: '#94a3b8', marginTop: '6px' }}>
-              分区过大导致进程占用后留下浪费空间，不可分给别人。
-            </div>
-          </div>
-
-          <div style={{ background: '#0f172a', border: '1px solid #334155', borderRadius: '10px', padding: '14px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-              <span style={{ color: '#10b981', fontWeight: 'bold', fontSize: '0.95rem' }}>动态分区 (Dynamic Partitioning) · 产生外部碎片</span>
-              <span style={{ color: '#94a3b8', fontSize: '0.85rem' }}>作业装入时按需切分</span>
-            </div>
-            <div style={{ height: '48px', background: '#1e293b', borderRadius: '6px', display: 'flex', border: '2px solid #10b981', overflow: 'hidden' }}>
-              <div style={{ width: '25%', background: '#10b981', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.85rem', fontWeight: 'bold', borderRight: '1px solid #fff' }}>
-                P1 (16MB)
-              </div>
-              <div style={{ width: '15%', background: '#1e293b', color: '#94a3b8', border: '1px dashed #64748b', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem' }}>
-                空闲 10M
-              </div>
-              <div style={{ width: '35%', background: '#6366f1', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.85rem', fontWeight: 'bold', borderRight: '1px solid #fff' }}>
-                P2 (22MB)
-              </div>
-              <div style={{ width: '25%', background: '#1e293b', color: '#94a3b8', border: '1px dashed #64748b', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem' }}>
-                外部碎片 16M
-              </div>
-            </div>
-            <div style={{ fontSize: '0.85rem', color: '#94a3b8', marginTop: '6px' }}>
-              进程自身紧凑无浪费，但进程释放后在各处留下分散的空隙（外部碎片）。
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 2: 首次适应算法 (First Fit) 动态指针扫描 */}
-      {stageIndex === 1 && (
-        <div style={{ background: '#0f172a', border: '1px solid #334155', borderRadius: '10px', padding: '16px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-            <span style={{ color: '#60a5fa', fontWeight: 'bold', fontSize: '1rem' }}>首次适应 (First Fit) 指针从低地址扫描</span>
-            <span style={{ background: '#1e293b', color: '#f8fafc', padding: '3px 10px', borderRadius: '4px', fontSize: '0.85rem' }}>
-              新作业：<strong>P(12 MB)</strong>
-            </span>
-          </div>
-
-          <div style={{ position: 'relative', height: '64px', background: '#1e293b', borderRadius: '8px', border: '2px solid #475569', display: 'flex', overflow: 'hidden' }}>
-            <div style={{
-              width: '15.6%',
-              background: ffStep === 0 ? 'rgba(239, 68, 68, 0.25)' : '#1e293b',
-              border: ffStep === 0 ? '2px solid #ef4444' : '1px dashed #64748b',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              transition: 'all 0.3s'
-            }}>
-              <span style={{ fontSize: '0.85rem', color: '#f8fafc', fontWeight: 'bold' }}>10 MB</span>
-              <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>0~10M</span>
-            </div>
-
-            <div style={{ width: '12.5%', background: '#475569', color: '#cbd5e1', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: 'bold' }}>
-              OS (8M)
-            </div>
-
-            <div style={{
-              width: '34.4%',
-              background: ffStep >= 1 ? 'rgba(16, 185, 129, 0.15)' : '#1e293b',
-              border: ffStep === 1 ? '2px solid #10b981' : '1px dashed #64748b',
-              display: 'flex',
-              transition: 'all 0.4s'
-            }}>
-              {ffStep < 2 ? (
-                <div style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-                  <span style={{ fontSize: '0.9rem', color: '#f8fafc', fontWeight: 'bold' }}>22 MB 空闲</span>
-                  <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>18~40M</span>
-                </div>
-              ) : (
-                <>
-                  <div style={{ width: '54.5%', background: '#3b82f6', color: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '0.85rem', animation: 'fadeIn 0.4s' }}>
-                    <span>P (12M)</span>
-                    <span style={{ fontSize: '0.65rem' }}>已分配</span>
-                  </div>
-                  <div style={{ width: '45.5%', background: '#1e293b', border: '1px dashed #10b981', color: '#34d399', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem' }}>
-                    <span>余 10M</span>
-                    <span style={{ fontSize: '0.65rem' }}>新空闲块</span>
-                  </div>
-                </>
-              )}
-            </div>
-
-            <div style={{ width: '15.6%', background: '#475569', color: '#cbd5e1', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: 'bold' }}>
-              OS (10M)
-            </div>
-
-            <div style={{ width: '21.9%', background: '#1e293b', border: '1px dashed #64748b', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-              <span style={{ fontSize: '0.85rem', color: '#f8fafc', fontWeight: 'bold' }}>14 MB</span>
-              <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>50~64M</span>
-            </div>
-          </div>
-
-          <div style={{ marginTop: '14px', padding: '10px 14px', borderRadius: '6px', background: '#1e293b', border: '1px solid #334155' }}>
-            <div style={{ fontSize: '0.88rem', color: '#f8fafc', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ color: '#60a5fa' }}>🔍 探针状态：</span>
-              {ffStep === 0 && <span style={{ color: '#f87171' }}>比对 [0~10M]: 容量 10MB &lt; 所需 12MB ❌ 放不下，探针向后移动...</span>}
-              {ffStep === 1 && <span style={{ color: '#34d399' }}>比对 [18~40M]: 容量 22MB &gt;= 12MB ✅ 发现首个可用空闲块！准备切分...</span>}
-              {ffStep >= 2 && <span style={{ color: '#60a5fa' }}>🎉 切分成功！P(12MB) 入驻 [18~30M]，切出剩余 [30~40M] (10MB) 重归空闲链！</span>}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 3: 循环首次 / 邻近适应 (Next Fit) */}
-      {stageIndex === 2 && (
-        <div style={{ background: '#0f172a', border: '1px solid #334155', borderRadius: '10px', padding: '16px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-            <span style={{ color: '#a78bfa', fontWeight: 'bold', fontSize: '1rem' }}>循环首次适应 (Next Fit) 从上次位置顺延</span>
-            <span style={{ background: '#1e293b', color: '#f8fafc', padding: '3px 10px', borderRadius: '4px', fontSize: '0.85rem' }}>
-              新作业：<strong>P_new(8 MB)</strong>
-            </span>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px', background: '#1e293b', borderRadius: '8px', border: '1px solid #475569' }}>
-            <div style={{ padding: '8px 12px', background: '#334155', borderRadius: '6px', textAlign: 'center', opacity: 0.6 }}>
-              <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>低地址区 [0~10M]</div>
-              <div style={{ color: '#f8fafc' }}>10 MB (空闲)</div>
-              <div style={{ fontSize: '0.7rem', color: '#fca5a5' }}>跳过 (上次已过)</div>
-            </div>
-
-            <div style={{ color: '#a78bfa', fontSize: '1.4rem' }}>➔</div>
-
-            <div style={{ padding: '8px 14px', background: 'rgba(167, 139, 250, 0.15)', border: '2px solid #a78bfa', borderRadius: '6px', textAlign: 'center' }}>
-              <div style={{ fontSize: '0.75rem', color: '#c4b5fd' }}>📍 上次分配结束位置</div>
-              <div style={{ color: '#f8fafc', fontWeight: 'bold' }}>地址 30 MB 处</div>
-              <div style={{ fontSize: '0.75rem', color: '#34d399' }}>本次直接从此处往下搜寻</div>
-            </div>
-
-            <div style={{ color: '#a78bfa', fontSize: '1.4rem' }}>➔</div>
-
-            <div style={{ padding: '8px 14px', background: 'rgba(16, 185, 129, 0.15)', border: '2px solid #10b981', borderRadius: '6px', textAlign: 'center' }}>
-              <div style={{ fontSize: '0.75rem', color: '#86efac' }}>命中高地址区 [50~64M]</div>
-              <div style={{ color: '#fff', fontWeight: 'bold' }}>14 MB (空闲)</div>
-              <div style={{ fontSize: '0.75rem', color: '#86efac' }}>切出 8MB 给新进程</div>
-            </div>
-          </div>
-
-          <div style={{ marginTop: '12px', fontSize: '0.85rem', color: '#94a3b8', lineHeight: '1.6' }}>
-            💡 <strong>特征评价：</strong>指针不再回流到低地址，使得空闲块分配更均匀，循环时间短；但缺点是<strong>高地址的大空闲块也过早被切散</strong>。
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 4: 最佳适应算法 (Best Fit) */}
-      {stageIndex === 3 && (
-        <div style={{ background: '#0f172a', border: '1px solid #334155', borderRadius: '10px', padding: '16px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-            <span style={{ color: '#34d399', fontWeight: 'bold', fontSize: '1rem' }}>最佳适应 (Best Fit) 容量升序排列，挑最小满足块</span>
-            <span style={{ background: '#1e293b', color: '#f8fafc', padding: '3px 10px', borderRadius: '4px', fontSize: '0.85rem' }}>
-              待分配：<strong>P(9 MB)</strong>
-            </span>
-          </div>
-
-          <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-            <div style={{ flex: 1, padding: '10px', borderRadius: '6px', background: bfStep === 1 ? 'rgba(239, 68, 68, 0.2)' : 'rgba(16, 185, 129, 0.15)', border: `2px solid ${bfStep === 1 ? '#ef4444' : '#10b981'}`, textAlign: 'center' }}>
-              <div style={{ color: '#10b981', fontWeight: 'bold' }}>10 MB (候选 1 · 最小满足)</div>
-              {bfStep === 1 ? (
-                <div style={{ fontSize: '0.8rem', color: '#f87171', marginTop: '4px' }}>
-                  放入 9MB ➔ <strong>仅剩 1MB 微小碎片！</strong>
-                </div>
-              ) : (
-                <div style={{ fontSize: '0.75rem', color: '#cbd5e1', marginTop: '4px' }}>能容纳 9MB 且差值最小 (余1MB)</div>
-              )}
-            </div>
-
-            <div style={{ flex: 1, padding: '10px', borderRadius: '6px', background: '#1e293b', border: '1px solid #475569', textAlign: 'center', opacity: 0.6 }}>
-              <div style={{ color: '#f8fafc', fontWeight: 'bold' }}>14 MB (候选 2)</div>
-              <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '4px' }}>较大，暂保留</div>
-            </div>
-
-            <div style={{ flex: 1, padding: '10px', borderRadius: '6px', background: '#1e293b', border: '1px solid #475569', textAlign: 'center', opacity: 0.6 }}>
-              <div style={{ color: '#f8fafc', fontWeight: 'bold' }}>22 MB (候选 3)</div>
-              <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '4px' }}>最大块，保留给大作业</div>
-            </div>
-          </div>
-
-          <div style={{ marginTop: '14px', padding: '10px 14px', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid #ef4444', borderRadius: '6px' }}>
-            <span style={{ color: '#f87171', fontWeight: 'bold', fontSize: '0.88rem' }}>⚠️ 外部碎片陷阱：</span>
-            <span style={{ color: '#fca5a5', fontSize: '0.84rem', marginLeft: '6px' }}>
-              虽然保留了 14MB 和 22MB 大块，但切出的 1MB 碎片太小，几乎无法分配给任何作业，成为长期占据内存表的“无效垃圾碎片”！
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 5: 最坏适应算法 (Worst Fit) */}
-      {stageIndex === 4 && (
-        <div style={{ background: '#0f172a', border: '1px solid #334155', borderRadius: '10px', padding: '16px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-            <span style={{ color: '#f59e0b', fontWeight: 'bold', fontSize: '1rem' }}>最坏适应 (Worst Fit) 容量降序排列，总是切分最大块</span>
-            <span style={{ background: '#1e293b', color: '#f8fafc', padding: '3px 10px', borderRadius: '4px', fontSize: '0.85rem' }}>
-              待分配：<strong>P(12 MB)</strong>
-            </span>
-          </div>
-
-          <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-            <div style={{ flex: 1.2, padding: '10px', borderRadius: '6px', background: 'rgba(245, 158, 11, 0.15)', border: '2px solid #f59e0b', textAlign: 'center' }}>
-              <div style={{ color: '#fbbf24', fontWeight: 'bold' }}>22 MB (当前最大块 · 首选)</div>
-              <div style={{ fontSize: '0.8rem', color: '#fde68a', marginTop: '4px' }}>
-                切出 12MB ➔ <strong>剩余 10MB 仍然很大！</strong>
-              </div>
-            </div>
-
-            <div style={{ flex: 1, padding: '10px', borderRadius: '6px', background: '#1e293b', border: '1px solid #475569', textAlign: 'center', opacity: 0.6 }}>
-              <div style={{ color: '#f8fafc' }}>14 MB (次大块)</div>
-              <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>不选</div>
-            </div>
-
-            <div style={{ flex: 1, padding: '10px', borderRadius: '6px', background: '#1e293b', border: '1px solid #475569', textAlign: 'center', opacity: 0.6 }}>
-              <div style={{ color: '#f8fafc' }}>10 MB (最小块)</div>
-              <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>不选</div>
-            </div>
-          </div>
-
-          <div style={{ marginTop: '14px', padding: '10px 14px', background: '#1e293b', border: '1px solid #334155', borderRadius: '6px' }}>
-            <span style={{ color: '#fbbf24', fontWeight: 'bold', fontSize: '0.88rem' }}>💡 考点分析：</span>
-            <span style={{ color: '#cbd5e1', fontSize: '0.84rem', marginLeft: '6px' }}>
-              优点是剩下的块不至于太小，碎片率低；但致命缺点是<strong>系统里再也没有超大连续块了</strong>，若下一秒来一个 18MB 的大进程将直接无法装入！
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 6: 外部碎片与内存紧凑 (Compaction) */}
-      {stageIndex === 5 && (
-        <div style={{ background: '#0f172a', border: '1px solid #334155', borderRadius: '10px', padding: '16px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-            <span style={{ color: '#38bdf8', fontWeight: 'bold', fontSize: '1rem' }}>内存紧凑技术 (Compaction) 动态拼合碎片</span>
-            <button
-              onClick={() => setIsCompacted(v => !v)}
-              style={{ background: isCompacted ? '#10b981' : '#3b82f6', color: '#fff', border: 'none', padding: '4px 12px', borderRadius: '4px', fontSize: '0.82rem', cursor: 'pointer' }}
-            >
-              {isCompacted ? '↩ 还原分散状态' : '⚡ 立即执行内存紧凑'}
-            </button>
-          </div>
-
-          <div style={{ fontSize: '0.85rem', color: '#cbd5e1', marginBottom: '8px' }}>
-            当前系统空闲总和：<strong>10MB + 10MB + 14MB = 34 MB</strong>！新作业 <strong>P_Large(24MB)</strong> 进场：
-          </div>
-
-          <div style={{ position: 'relative', height: '60px', background: '#1e293b', borderRadius: '8px', border: '2px solid #38bdf8', display: 'flex', overflow: 'hidden', transition: 'all 0.5s ease' }}>
-            {!isCompacted ? (
-              <>
-                <div style={{ width: '15.6%', border: '1px dashed #ef4444', color: '#f87171', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem' }}>
-                  碎片 10M
-                </div>
-                <div style={{ width: '12.5%', background: '#3b82f6', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 'bold' }}>
-                  已占 8M
-                </div>
-                <div style={{ width: '34.4%', border: '1px dashed #ef4444', color: '#f87171', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem' }}>
-                  碎片 10M
-                </div>
-                <div style={{ width: '15.6%', background: '#6366f1', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 'bold' }}>
-                  已占 10M
-                </div>
-                <div style={{ width: '21.9%', border: '1px dashed #ef4444', color: '#f87171', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem' }}>
-                  碎片 14M
-                </div>
-              </>
-            ) : (
-              <>
-                <div style={{ width: '28.1%', background: '#3b82f6', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.85rem', fontWeight: 'bold', borderRight: '2px solid #fff' }}>
-                  所有已占用分区 (靠左重定位 18M)
-                </div>
-                <div style={{ width: '71.9%', background: 'rgba(16, 185, 129, 0.25)', border: '2px solid #10b981', color: '#34d399', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.9rem', fontWeight: 'bold', animation: 'fadeIn 0.5s' }}>
-                  🎉 紧凑拼接完成：连续大空闲块 34 MB（可容纳 24MB 大作业！）
-                </div>
-              </>
-            )}
-          </div>
-
-          <div style={{ marginTop: '12px', fontSize: '0.84rem', color: isCompacted ? '#34d399' : '#f87171' }}>
-            {isCompacted
-              ? '✅ 紧凑成功：将所有作业平移推挤到低地址一端，零散的外部碎片汇聚成连续大空间，24MB 大作业成功分配！'
-              : '❌ 未紧凑时：由于空间分散，即使总空闲量有 34MB，最大的单个空闲块仅 14MB，24MB 作业分配失败！'}
-          </div>
-        </div>
-      )}
-    </div>
-  )
+  const [compact,setCompact] = useState(false)
+  const size=[9,12,12,9,12,24][stageIndex]
+  const choices=[[10],[10,22],[14],[10],[22],[10,10,14]][stageIndex]
+  const final=stageIndex===5
+  const blocks=final?(compact?[30,34]:[10,8,10,22,14]):[10,8,22,10,14]
+  const target = [0,2,4,0,2,1][stageIndex]
+  return <Frames key={stageIndex} count={choices.length+1} delay={1500}>{i=>{
+    const assigned=i===choices.length && (!final || compact)
+    const pos=final ? (compact ? 1 : [0,2,4,4][i]) : (stageIndex===1 && !i ? 0 : target)
+    return <Scene title={size+' MB 作业'} value={assigned ? '余下 '+(blocks[target]-size)+' MB' : final&&!compact?'最大连续空间 14 MB':'检查 '+blocks[pos]+' MB'}
+      note={['固定分区中有 1 MB 未用，仍由这个作业占用。','从低地址开始，跳过 10 MB 空间。','假设上次分配后指针指向最后的 14 MB 空间。','最小的合适空间为 10 MB。','最大的空间为 22 MB。','空闲总量为 34 MB，紧凑后可以容纳 24 MB 作业。'][stageIndex]}>
+      <span>物理内存 · 64 MB</span>
+      <div className="memory-strip">{blocks.map((n,j)=><div key={j} style={{flex:n}} className={j===pos?'lit':(compact&&final?j===0:j%2===1)?'occupied':''}>{assigned&&j===target&&<i style={{height:size/n*100+'%'}}/>}<b>{n}</b></div>)}</div>
+      <span>灰色为已占用 · 橙框为当前区域</span>
+      {final&&<button type="button" onClick={()=>setCompact(v=>!v)}>{compact?'恢复分散布局':'执行紧凑'}</button>}
+    </Scene>
+  }}</Frames>
 }
 
 // 导学组件
@@ -453,7 +142,7 @@ function MemoryStory() {
           }
           return prev + 1
         })
-      }, 4200)
+      }, 6500)
     } else {
       clearInterval(timerRef.current)
     }
@@ -494,7 +183,7 @@ function MemoryStory() {
       </nav>
 
       {/* 导学主体布局：左侧文字说明(35%)，右侧大画幅动画(65%) */}
-      <div className="story-stage" style={{ display: 'grid', gridTemplateColumns: '35% 65%', gap: '20px', minHeight: '340px' }}>
+      <div className="story-stage" key={step}>
         <div className="story-copy" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <div>
             <span style={{ fontSize: '0.85rem', color: '#f59e0b', fontWeight: 'bold' }}>{cur.kicker}</span>
@@ -508,7 +197,7 @@ function MemoryStory() {
         </div>
 
         {/* 右侧专属动态可视化 */}
-        <div className="story-visual" style={{ background: '#0a101d', borderRadius: '12px', padding: '16px', border: '1px solid #1e293b', display: 'flex', alignItems: 'center' }}>
+        <div className="story-visual">
           <MemoryStoryVisual stageIndex={step} />
         </div>
       </div>

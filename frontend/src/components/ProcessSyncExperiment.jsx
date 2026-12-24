@@ -1,3 +1,4 @@
+import { Exchange } from './StoryFrames'
 import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { ExperimentHeader } from './AttentionExperiment'
 import LearningCycle from './LearningCycle'
@@ -49,6 +50,18 @@ const STORY_STEPS = [
   }
 ]
 
+function SyncStoryVisual({ stageIndex }) {
+  if (stageIndex===5) return null
+  const phases = [
+    [['P1','申请 mutex','临界区','执行 P 操作，互斥量从 1 变为 0。'],['P2','等待','临界区','P1 正在写入共享数据。'],['P1','释放 mutex','临界区','执行 V 操作，允许等待者继续。']],
+    [['P1','空闲让进','临界区','空闲时允许申请者进入。'],['P2','忙则等待','等待队列','不允许两个写者同时进入。'],['P2','让权等待','等待队列','阻塞等待者，让出处理器。'],['P2','有限等待','临界区','按公平顺序唤醒，防止一直等不到。']],
+    [['P1','P · 1 → 0','信号量','取得唯一许可。'],['P2','P · 0 → −1','信号量','以负值表示等待人数的实现为例，P2 阻塞。'],['P1','V · −1 → 0','信号量','唤醒 P2，许可交给等待者。']],
+    [['生产者','P(empty)','空槽','先预留一个空槽。'],['生产者','P(mutex) · 写入','缓冲区','取得互斥权后放入数据。'],['生产者','V(mutex) · V(full)','消费者','释放互斥权，通知有数据可取。'],['消费者','取出数据','缓冲区','先申请 full 与 mutex，取出后释放 mutex 和 empty。',true]],
+    [['生产者','先锁住 mutex','满缓冲区','错误顺序，生产者持锁时没有可用空位。'],['生产者','等待 empty','消费者','需要消费者先腾出空位。'],['生产者','等待 mutex','消费者','消费者无法取得互斥权，双方循环等待。',true]]
+  ]
+  return <Exchange key={stageIndex} frames={phases[stageIndex]} />
+}
+
 function SyncStory({ onSelectModel }) {
   const [step, setStep] = useState(0)
   const [isPlaying, setIsPlaying] = useState(false)
@@ -64,7 +77,7 @@ function SyncStory({ onSelectModel }) {
           }
           return prev + 1
         })
-      }, 4000)
+      }, 5900)
     } else {
       clearInterval(timerRef.current)
     }
@@ -105,7 +118,7 @@ function SyncStory({ onSelectModel }) {
       </nav>
 
       {/* 导学主体布局：左侧文字说明(35%)，右侧图形化演示(65%) */}
-      <div className="story-stage" style={{ display: 'grid', gridTemplateColumns: '35% 65%', gap: '20px', minHeight: '340px' }}>
+      <div className="story-stage" key={step}>
         <div className="story-copy" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <div>
             <span style={{ fontSize: '0.85rem', color: '#ee6c4d', fontWeight: 'bold' }}>{cur.kicker}</span>
@@ -119,115 +132,10 @@ function SyncStory({ onSelectModel }) {
         </div>
 
         {/* 右侧专属动态可视化 (学术工程风，无多余 emoji) */}
-        <div className="story-visual" style={{ background: '#0a101d', borderRadius: '12px', padding: '18px', border: '1px solid #1e293b', display: 'flex', alignItems: 'center' }}>
-          {cur.visual === 'critical_section' && (
-            <div style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-around' }}>
-              <div style={{ padding: '14px 18px', background: '#1e293b', border: '1.5px dashed #64748b', borderRadius: '8px', textAlign: 'center' }}>
-                <div style={{ color: '#94a3b8', fontSize: '0.85rem' }}>进入区 (Entry)</div>
-                <div style={{ color: '#f8fafc', fontWeight: 'bold', marginTop: '4px' }}>P(mutex) 申请访问权</div>
-              </div>
-              <div style={{ color: '#ee6c4d', fontSize: '1.4rem', fontWeight: 'bold' }}>➔</div>
-              <div style={{ padding: '16px 24px', background: 'rgba(238, 108, 77, 0.15)', border: '2px solid #ee6c4d', borderRadius: '8px', textAlign: 'center' }}>
-                <div style={{ color: '#ee6c4d', fontSize: '0.88rem', fontWeight: 'bold' }}>临界区 (Critical Section)</div>
-                <div style={{ color: '#fca5a5', marginTop: '4px', fontSize: '0.85rem' }}>同一时刻仅允许单进程执行</div>
-                <div style={{ fontSize: '0.82rem', color: '#fef08a', marginTop: '4px' }}>状态: 当前进程执行操作</div>
-              </div>
-              <div style={{ color: '#ee6c4d', fontSize: '1.4rem', fontWeight: 'bold' }}>➔</div>
-              <div style={{ padding: '14px 18px', background: '#1e293b', border: '1.5px dashed #64748b', borderRadius: '8px', textAlign: 'center' }}>
-                <div style={{ color: '#94a3b8', fontSize: '0.85rem' }}>退出区 (Exit)</div>
-                <div style={{ color: '#10b981', fontWeight: 'bold', marginTop: '4px' }}>V(mutex) 释放访问权</div>
-              </div>
-            </div>
-          )}
-
-          {cur.visual === 'four_principles' && (
-            <div style={{ width: '100%', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px' }}>
-              <div style={{ background: '#1e293b', padding: '12px 10px', borderRadius: '6px', textAlign: 'center', borderTop: '3px solid #10b981' }}>
-                <div style={{ color: '#34d399', fontWeight: 'bold', fontSize: '0.92rem' }}>1. 空闲让进</div>
-                <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '6px', lineHeight: '1.5' }}>临界区无进程时，允许就绪进程立即进入</div>
-              </div>
-              <div style={{ background: '#1e293b', padding: '12px 10px', borderRadius: '6px', textAlign: 'center', borderTop: '3px solid #ef4444' }}>
-                <div style={{ color: '#f87171', fontWeight: 'bold', fontSize: '0.92rem' }}>2. 忙则等待</div>
-                <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '6px', lineHeight: '1.5' }}>已有进程在内时，其他进程必须排队等待</div>
-              </div>
-              <div style={{ background: '#1e293b', padding: '12px 10px', borderRadius: '6px', textAlign: 'center', borderTop: '3px solid #f59e0b' }}>
-                <div style={{ color: '#fbbf24', fontWeight: 'bold', fontSize: '0.92rem' }}>3. 有限等待</div>
-                <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '6px', lineHeight: '1.5' }}>等待时间有限，杜绝进程陷入永久饥饿</div>
-              </div>
-              <div style={{ background: '#1e293b', padding: '12px 10px', borderRadius: '6px', textAlign: 'center', borderTop: '3px solid #3b82f6' }}>
-                <div style={{ color: '#60a5fa', fontWeight: 'bold', fontSize: '0.92rem' }}>4. 让权等待</div>
-                <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '6px', lineHeight: '1.5' }}>无法进入临界区时应释放 CPU 阻塞自己</div>
-              </div>
-            </div>
-          )}
-
-          {cur.visual === 'pv_primitive' && (
-            <div style={{ width: '100%', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
-              <div style={{ background: '#1e293b', padding: '14px', borderRadius: '6px', fontFamily: 'monospace' }}>
-                <div style={{ color: '#f59e0b', fontWeight: 'bold', marginBottom: '6px', fontSize: '0.92rem' }}>P(S) 操作 (Wait / 申请)</div>
-                <div style={{ color: '#cbd5e1', fontSize: '0.85rem' }}>S = S - 1;</div>
-                <div style={{ color: '#cbd5e1', fontSize: '0.85rem' }}>if (S &lt; 0) {'{'}</div>
-                <div style={{ color: '#f87171', fontSize: '0.85rem', paddingLeft: '14px' }}>block(process); // 阻塞并加入等待队列</div>
-                <div style={{ color: '#cbd5e1', fontSize: '0.85rem' }}>{'}'}</div>
-              </div>
-              <div style={{ background: '#1e293b', padding: '14px', borderRadius: '6px', fontFamily: 'monospace' }}>
-                <div style={{ color: '#10b981', fontWeight: 'bold', marginBottom: '6px', fontSize: '0.92rem' }}>V(S) 操作 (Signal / 释放)</div>
-                <div style={{ color: '#cbd5e1', fontSize: '0.85rem' }}>S = S + 1;</div>
-                <div style={{ color: '#cbd5e1', fontSize: '0.85rem' }}>if (S &lt;= 0) {'{'}</div>
-                <div style={{ color: '#34d399', fontSize: '0.85rem', paddingLeft: '14px' }}>wakeup(process); // 唤醒等待队列队首</div>
-                <div style={{ color: '#cbd5e1', fontSize: '0.85rem' }}>{'}'}</div>
-              </div>
-            </div>
-          )}
-
-          {cur.visual === 'producer_consumer' && (
-            <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <div style={{ background: '#1e293b', padding: '10px 16px', borderRadius: '6px', textAlign: 'center', border: '1px solid #3b82f6' }}>
-                  <div style={{ color: '#60a5fa', fontWeight: 'bold', fontSize: '0.9rem' }}>生产者进程 (Producer)</div>
-                  <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '2px' }}>P(empty) ➔ P(mutex)</div>
-                </div>
-
-                <div style={{ flex: 1, margin: '0 16px', display: 'flex', gap: '8px', justifyContent: 'center' }}>
-                  {[0, 1, 2, 3, 4].map(idx => (
-                    <div key={idx} style={{ width: '42px', height: '42px', border: '1.5px solid #475569', borderRadius: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: idx < 2 ? 'rgba(59, 130, 246, 0.25)' : 'transparent', color: idx < 2 ? '#93c5fd' : '#64748b', fontSize: '0.82rem', fontWeight: 'bold' }}>
-                      {idx < 2 ? `D${idx + 1}` : '空'}
-                    </div>
-                  ))}
-                </div>
-
-                <div style={{ background: '#1e293b', padding: '10px 16px', borderRadius: '6px', textAlign: 'center', border: '1px solid #10b981' }}>
-                  <div style={{ color: '#34d399', fontWeight: 'bold', fontSize: '0.9rem' }}>消费者进程 (Consumer)</div>
-                  <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '2px' }}>P(full) ➔ P(mutex)</div>
-                </div>
-              </div>
-              <div style={{ textAlign: 'center', fontSize: '0.85rem', color: '#94a3b8' }}>
-                当前信号量状态：mutex = 1（可用），empty = 3（剩余空位），full = 2（已有产品）
-              </div>
-            </div>
-          )}
-
-          {cur.visual === 'order_danger' && (
-            <div style={{ width: '100%', background: 'rgba(239, 68, 68, 0.08)', border: '1px solid #ef4444', borderRadius: '8px', padding: '14px' }}>
-              <div style={{ color: '#f87171', fontWeight: 'bold', fontSize: '0.92rem' }}>
-                错误顺序引发死锁演练：
-              </div>
-              <div style={{ fontFamily: 'monospace', fontSize: '0.85rem', color: '#fca5a5', marginTop: '8px', lineHeight: '1.6' }}>
-                <div>生产者: P(mutex); P(empty); // 当 empty=0 时占有互斥锁进入阻塞</div>
-                <div>消费者: P(mutex); P(full);  // 想唤醒生产者却因拿不到互斥锁同样阻塞！</div>
-              </div>
-              <div style={{ color: '#34d399', fontWeight: 'bold', marginTop: '10px', fontSize: '0.92rem' }}>
-                正确规则：先申请资源信号量，再申请互斥锁
-              </div>
-              <div style={{ fontFamily: 'monospace', fontSize: '0.85rem', color: '#86efac', marginTop: '4px' }}>
-                <div>生产者: P(empty); P(mutex); [放入缓冲]; V(mutex); V(full);</div>
-                <div>消费者: P(full);  P(mutex); [取出缓冲]; V(mutex); V(empty);</div>
-              </div>
-            </div>
-          )}
-
+        <div className="story-visual">
+          <SyncStoryVisual stageIndex={step} />
           {cur.visual === 'summary' && (
-            <div style={{ width: '100%', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
+            <div style={{ width: '100%', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(160px,100%),1fr))', gap: '10px' }}>
               <div
                 onClick={() => onSelectModel && onSelectModel('producer-consumer')}
                 style={{ background: '#1e293b', padding: '14px', borderRadius: '8px', borderTop: '3px solid #60a5fa', cursor: 'pointer', transition: 'all 0.2s' }}

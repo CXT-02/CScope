@@ -1,3 +1,4 @@
+import { Exchange } from './StoryFrames'
 import React, { useEffect, useMemo, useState, useRef } from 'react'
 import { ExperimentHeader } from './AttentionExperiment'
 import LearningCycle from './LearningCycle'
@@ -69,221 +70,17 @@ const STORY_STEPS = [
 
 // 动画导学右侧高动态可视化组件 (大字号、分层节点信令穿梭、高质感)
 function DnsStoryVisual({ stageIndex }) {
-  const [activeNode, setActiveNode] = useState(0)
-
-  useEffect(() => {
-    setActiveNode(stageIndex)
-  }, [stageIndex])
-
-  const nodes = [
-    { title: '终端浏览器', desc: '发起解析请求', role: 'client' },
-    { title: '本地递归解析器', desc: '包办代理查询', role: 'resolver' },
-    { title: '根域名服务器 (.)', desc: '指引 TLD 后缀', role: 'root' },
-    { title: '.com 顶级域 (TLD)', desc: '指引权威服务器', role: 'tld' },
-    { title: '权威服务器 (example.com)', desc: '保存正式 A 记录', role: 'auth' }
+  const ip = '203.0.113.10'
+  const phases = [
+    [['浏览器','www.example.com','解析器','查询主机的 IPv4 地址。'],['浏览器',ip,'解析器','示例 A 记录返回给浏览器。',true]],
+    [['浏览器','检查本地记录','缓存','先检查域名和过期时间。'],['浏览器','命中 · '+ip,'缓存','记录未过期，无需继续向外查询。',true]],
+    [['客户端','递归查询','解析器','客户端只发出一次委托。'],['客户端','返回最终答案','解析器','解析器完成必要的查询，再答复客户端。',true]],
+    [['解析器','查询 www.example.com','根服务器','从 DNS 层次结构的根开始。'],['解析器','转介至 .com','根服务器','返回顶级域服务器的名称及可用的地址信息。',true]],
+    [['解析器','查找 example.com','.com','向顶级域请求下一跳。'],['解析器','转介至权威服务器','.com','拿到负责 example.com 的服务器信息。',true]],
+    [['解析器','查询 A 记录','权威服务器','询问具体的主机名。'],['解析器',ip,'权威服务器','返回最终地址与缓存有效期。',true]],
+    [['解析器','写入 · TTL 60 s','缓存','假设记录有效期为 60 秒。'],['解析器','剩余 30 s','缓存','此时仍可复用结果。',true],['解析器','到期 · 重新查询','权威服务器','缓存过期后，需重新获取有效记录。']]
   ]
-
-  return (
-    <div className="dns-story-visual-canvas" style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-      {/* 顶部树状层次链路 */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '0 10px 24px', position: 'relative' }}>
-        {nodes.map((n, i) => {
-          const isCurrent = activeNode === i || (stageIndex >= 2 && i === Math.min(stageIndex - 1, 4))
-          return (
-            <React.Fragment key={i}>
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', zIndex: 2 }}>
-                <div
-                  style={{
-                    width: '56px',
-                    height: '56px',
-                    borderRadius: '50%',
-                    background: isCurrent ? '#2563eb' : '#1e293b',
-                    border: `2.5px solid ${isCurrent ? '#60a5fa' : '#475569'}`,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: '#fff',
-                    fontWeight: 'bold',
-                    fontSize: '1rem',
-                    boxShadow: isCurrent ? '0 0 16px rgba(37,99,235,0.6)' : 'none',
-                    transition: 'all 0.3s ease'
-                  }}
-                >
-                  {i + 1}
-                </div>
-                <span style={{ fontSize: '0.78rem', color: isCurrent ? '#93c5fd' : '#94a3b8', marginTop: '6px', fontWeight: isCurrent ? 'bold' : 'normal', textAlign: 'center', maxWidth: '80px' }}>
-                  {n.title.split(' ')[0]}
-                </span>
-              </div>
-              {i < nodes.length - 1 && (
-                <div style={{ flex: 1, height: '2px', background: isCurrent ? '#2563eb' : '#334155', margin: '0 4px', transition: 'all 0.3s' }} />
-              )}
-            </React.Fragment>
-          )
-        })}
-      </div>
-
-      {/* 阶段 1: 域名到 IP 映射 */}
-      {stageIndex === 0 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '18px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-            <span style={{ color: '#38bdf8', fontSize: '1rem', fontWeight: 'bold' }}>应用层域名 ➔ 传输层/网络层 IP 映射</span>
-            <span style={{ background: '#1e293b', color: '#cbd5e1', padding: '3px 10px', borderRadius: '4px', fontSize: '0.85rem' }}>
-              端口 53 (UDP / TCP)
-            </span>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-around', padding: '16px', background: '#1e293b', borderRadius: '8px' }}>
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ color: '#94a3b8', fontSize: '0.8rem' }}>用户输入域名</div>
-              <div style={{ color: '#60a5fa', fontSize: '1.25rem', fontWeight: 'bold', marginTop: '4px' }}>www.example.com</div>
-            </div>
-
-            <div style={{ fontSize: '1.5rem', color: '#38bdf8', fontWeight: 'bold' }}>➔ DNS 解析 ➔</div>
-
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ color: '#94a3b8', fontSize: '0.8rem' }}>物理网络目标 IP</div>
-              <div style={{ color: '#10b981', fontSize: '1.25rem', fontWeight: 'bold', marginTop: '4px' }}>203.0.113.10</div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 2: 本地缓存快速命中 */}
-      {stageIndex === 1 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '18px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '14px' }}>
-            <span style={{ color: '#10b981', fontSize: '1rem', fontWeight: 'bold' }}>多级本地缓存首道防线 (毫秒级响应)</span>
-            <span style={{ background: '#10b981', color: '#fff', padding: '3px 10px', borderRadius: '4px', fontSize: '0.85rem', fontWeight: 'bold' }}>
-              Cache Hit (命中)
-            </span>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', margin: '14px 0' }}>
-            <div style={{ background: '#1e293b', padding: '12px', borderRadius: '6px', textAlign: 'center', borderTop: '3px solid #3b82f6' }}>
-              <div style={{ color: '#93c5fd', fontSize: '0.88rem', fontWeight: 'bold' }}>1. 浏览器缓存</div>
-              <div style={{ fontSize: '0.78rem', color: '#cbd5e1', marginTop: '4px' }}>检查 Chrome/Safari 自带内存记录</div>
-            </div>
-
-            <div style={{ background: '#1e293b', padding: '12px', borderRadius: '6px', textAlign: 'center', borderTop: '3px solid #10b981' }}>
-              <div style={{ color: '#86efac', fontSize: '0.88rem', fontWeight: 'bold' }}>2. 操作系统缓存</div>
-              <div style={{ fontSize: '0.78rem', color: '#cbd5e1', marginTop: '4px' }}>OS DNS Client 服务与 hosts 文件</div>
-            </div>
-
-            <div style={{ background: '#1e293b', padding: '12px', borderRadius: '6px', textAlign: 'center', borderTop: '3px solid #f59e0b' }}>
-              <div style={{ color: '#fde68a', fontSize: '0.88rem', fontWeight: 'bold' }}>3. 路由器缓存</div>
-              <div style={{ fontSize: '0.78rem', color: '#cbd5e1', marginTop: '4px' }}>家庭宽带网关内置 DNS 缓存池</div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 3: 递归查询 */}
-      {stageIndex === 2 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '18px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '14px' }}>
-            <span style={{ color: '#38bdf8', fontSize: '1rem', fontWeight: 'bold' }}>客户端向本地解析器发起递归查询 (Recursive)</span>
-            <span style={{ background: '#2563eb', color: '#fff', padding: '3px 10px', borderRadius: '4px', fontSize: '0.85rem' }}>
-              一次请求 · 终极答复
-            </span>
-          </div>
-
-          <div style={{ background: '#1e293b', padding: '14px', borderRadius: '8px', borderLeft: '4px solid #2563eb' }}>
-            <div style={{ fontSize: '0.95rem', color: '#f8fafc', fontWeight: 'bold' }}>客户端承诺：“我只问你一次，请帮我找到最终 IP”</div>
-            <div style={{ fontSize: '0.85rem', color: '#cbd5e1', marginTop: '6px', lineHeight: '1.5' }}>
-              递归解析器（如运营商 DNS 或 8.8.8.8）接单，随后代表客户端向全球根、顶级域发起多次“迭代查询”。
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 4: 根服务器查询 */}
-      {stageIndex === 3 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '18px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '14px' }}>
-            <span style={{ color: '#f59e0b', fontSize: '1rem', fontWeight: 'bold' }}>迭代查询第 1 站：全球 13 组根服务器 (.)</span>
-            <span style={{ background: '#f59e0b', color: '#1e293b', padding: '3px 10px', borderRadius: '4px', fontSize: '0.85rem', fontWeight: 'bold' }}>
-              Root Hints
-            </span>
-          </div>
-
-          <div style={{ background: '#1e293b', padding: '14px', borderRadius: '8px', borderLeft: '4px solid #f59e0b' }}>
-            <div style={{ color: '#fde68a', fontWeight: 'bold', fontSize: '0.92rem' }}>根服务器应答：</div>
-            <div style={{ color: '#fff', fontSize: '0.9rem', marginTop: '4px', lineHeight: '1.6' }}>
-              “我不知道 www.example.com 的 IP，但根据后缀 <strong>.com</strong>，我为你推荐 <strong>.com TLD 顶级域名服务器</strong>的 IP 地址列表。”
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 5: TLD 顶级域名服务器 */}
-      {stageIndex === 4 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '18px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '14px' }}>
-            <span style={{ color: '#a855f7', fontSize: '1rem', fontWeight: 'bold' }}>迭代查询第 2 站：.com 顶级域名服务器 (TLD)</span>
-            <span style={{ background: '#a855f7', color: '#fff', padding: '3px 10px', borderRadius: '4px', fontSize: '0.85rem' }}>
-              TLD Registry
-            </span>
-          </div>
-
-          <div style={{ background: '#1e293b', padding: '14px', borderRadius: '8px', borderLeft: '4px solid #a855f7' }}>
-            <div style={{ color: '#e9d5ff', fontWeight: 'bold', fontSize: '0.92rem' }}>.com TLD 服务器应答：</div>
-            <div style={{ color: '#fff', fontSize: '0.9rem', marginTop: '4px', lineHeight: '1.6' }}>
-              “我查到了 example.com 的注册委派信息（NS 记录），负责它的是 <strong>ns1.example.com 权威域名服务器</strong>，地址是 198.51.100.2。”
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 6: 权威域名服务器 */}
-      {stageIndex === 5 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '18px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '14px' }}>
-            <span style={{ color: '#10b981', fontSize: '1rem', fontWeight: 'bold' }}>迭代查询终点站：权威域名服务器 (Authoritative)</span>
-            <span style={{ background: '#10b981', color: '#fff', padding: '3px 10px', borderRadius: '4px', fontSize: '0.85rem', fontWeight: 'bold' }}>
-              最终官方答案
-            </span>
-          </div>
-
-          <div style={{ background: '#1e293b', padding: '14px', borderRadius: '8px', borderLeft: '4px solid #10b981' }}>
-            <div style={{ color: '#86efac', fontWeight: 'bold', fontSize: '0.92rem' }}>权威服务器返回正式 A 记录：</div>
-            <div style={{ fontFamily: 'monospace', color: '#fff', fontSize: '1.1rem', fontWeight: 'bold', margin: '6px 0' }}>
-              www.example.com. &nbsp;300 &nbsp;IN &nbsp;A &nbsp;203.0.113.10
-            </div>
-            <div style={{ fontSize: '0.82rem', color: '#94a3b8' }}>解析完成！目标主机的真实物理 IP 成功获得。</div>
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 7: TTL 缓存写入 */}
-      {stageIndex === 6 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '18px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '14px' }}>
-            <span style={{ color: '#38bdf8', fontSize: '1rem', fontWeight: 'bold' }}>结果回传与写入缓存 (TTL 倒计时)</span>
-            <span style={{ background: '#2563eb', color: '#fff', padding: '3px 10px', borderRadius: '4px', fontSize: '0.85rem' }}>
-              TTL = 300 秒
-            </span>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-            <div style={{ background: '#1e293b', padding: '12px', borderRadius: '6px' }}>
-              <div style={{ color: '#38bdf8', fontWeight: 'bold', fontSize: '0.88rem' }}>递归解析器动作</div>
-              <div style={{ fontSize: '0.8rem', color: '#cbd5e1', marginTop: '4px' }}>
-                将 203.0.113.10 返回给客户端浏览器，并存入自己内存缓存中 300 秒。
-              </div>
-            </div>
-
-            <div style={{ background: '#1e293b', padding: '12px', borderRadius: '6px' }}>
-              <div style={{ color: '#10b981', fontWeight: 'bold', fontSize: '0.88rem' }}>后续用户访问</div>
-              <div style={{ fontSize: '0.8rem', color: '#cbd5e1', marginTop: '4px' }}>
-                在 300 秒以内再次访问该域名，直接由解析器缓存秒回，无需再跑一趟根和 TLD！
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  )
+  return <Exchange key={stageIndex} frames={phases[stageIndex]} />
 }
 
 function DnsStory() {
@@ -301,7 +98,7 @@ function DnsStory() {
           }
           return prev + 1
         })
-      }, 4200)
+      }, 5200)
     } else {
       clearInterval(timerRef.current)
     }
@@ -338,7 +135,7 @@ function DnsStory() {
         ))}
       </nav>
 
-      <div className="story-stage" style={{ display: 'grid', gridTemplateColumns: '35% 65%', gap: '20px', minHeight: '340px' }}>
+      <div className="story-stage" key={step}>
         <div className="story-copy" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <div>
             <span style={{ fontSize: '0.85rem', color: '#2f8fe3', fontWeight: 'bold' }}>{cur.kicker}</span>
@@ -351,7 +148,7 @@ function DnsStory() {
           </aside>
         </div>
 
-        <div className="story-visual" style={{ background: '#0a101d', borderRadius: '12px', padding: '18px', border: '1px solid #1e293b', display: 'flex', alignItems: 'center' }}>
+        <div className="story-visual">
           <DnsStoryVisual stageIndex={step} />
         </div>
       </div>

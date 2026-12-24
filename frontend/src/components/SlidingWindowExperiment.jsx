@@ -1,3 +1,4 @@
+import { Frames, Scene } from './StoryFrames'
 import React, { useEffect, useMemo, useState, useRef } from 'react'
 import { ExperimentHeader } from './AttentionExperiment'
 import LearningCycle from './LearningCycle'
@@ -65,312 +66,16 @@ const STORY_STEPS = [
 
 // 动画导学右侧高动态可视化组件 (大字号、鲜艳高对比度、高质感动画)
 function WindowStoryVisual({ stageIndex }) {
-  const [slideOffset, setSlideOffset] = useState(0) // 窗口滑动位移
-  const [cwndVal, setCwndVal] = useState(1)
-
-  useEffect(() => {
-    setSlideOffset(0)
-    setCwndVal(1)
-
-    if (stageIndex === 1) { // 窗口滑动
-      const t = setTimeout(() => setSlideOffset(2), 1200)
-      return () => clearTimeout(t)
-    } else if (stageIndex === 4) { // 慢启动 1 -> 2 -> 4 -> 8
-      const t1 = setTimeout(() => setCwndVal(2), 700)
-      const t2 = setTimeout(() => setCwndVal(4), 1400)
-      const t3 = setTimeout(() => setCwndVal(8), 2100)
-      return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3) }
-    } else if (stageIndex === 5) { // 拥塞避免 8 -> 9 -> 10 -> 11
-      const t1 = setTimeout(() => setCwndVal(9), 800)
-      const t2 = setTimeout(() => setCwndVal(10), 1600)
-      const t3 = setTimeout(() => setCwndVal(11), 2400)
-      return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3) }
-    }
-  }, [stageIndex])
-
-  return (
-    <div className="window-story-visual-canvas" style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-      {/* 阶段 1: 窗口结构与四大状态 */}
-      {stageIndex === 0 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '18px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-            <span style={{ color: '#38bdf8', fontSize: '1rem', fontWeight: 'bold' }}>发送方报文序列与当前发送窗口 (窗口大小 = 4)</span>
-            <span style={{ background: '#1e293b', color: '#f8fafc', padding: '4px 12px', borderRadius: '4px', fontSize: '0.85rem' }}>
-              Base = 3
-            </span>
-          </div>
-
-          {/* 报文槽位长条 */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(8, 1fr)', gap: '8px', padding: '14px 6px', position: 'relative' }}>
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((num) => {
-              const isAcked = num <= 2
-              const inFlight = num >= 3 && num <= 4
-              const canSend = num >= 5 && num <= 6
-              const waitWindow = num >= 7
-
-              const bg = isAcked ? '#10b981' : inFlight ? '#3b82f6' : canSend ? '#f59e0b' : '#334155'
-              const statusText = isAcked ? '已确认' : inFlight ? '在途中' : canSend ? '可发送' : '未授权'
-
-              return (
-                <div
-                  key={num}
-                  style={{
-                    height: '80px',
-                    borderRadius: '8px',
-                    background: bg,
-                    color: '#fff',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    border: canSend ? '2px dashed #fbbf24' : 'none',
-                    boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
-                    transition: 'all 0.3s ease'
-                  }}
-                >
-                  <span style={{ fontSize: '1.25rem', fontWeight: '900' }}>{num}</span>
-                  <span style={{ fontSize: '0.78rem', marginTop: '4px', opacity: 0.95 }}>{statusText}</span>
-                </div>
-              )
-            })}
-          </div>
-
-          {/* 窗口框架示意 */}
-          <div style={{ marginTop: '14px', display: 'flex', justifyContent: 'space-between', padding: '10px 14px', background: '#1e293b', borderRadius: '6px' }}>
-            <span style={{ color: '#10b981', fontSize: '0.85rem' }}>绿色：已确认 (越过窗口)</span>
-            <span style={{ color: '#60a5fa', fontSize: '0.85rem' }}>蓝色：在途 (已发未确认)</span>
-            <span style={{ color: '#fbbf24', fontSize: '0.85rem' }}>橙色：可用配额 (立即能发)</span>
-            <span style={{ color: '#94a3b8', fontSize: '0.85rem' }}>灰色：超出窗口禁止发送</span>
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 2: 收到 ACK 窗口向右滑动 */}
-      {stageIndex === 1 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '18px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-            <span style={{ color: '#10b981', fontSize: '1rem', fontWeight: 'bold' }}>
-              {slideOffset > 0 ? '收到 ACK=3：窗口向右平移 2 格' : '等待接收方返回 ACK...'}
-            </span>
-            <span style={{ background: slideOffset > 0 ? '#10b981' : '#1e293b', color: '#fff', padding: '4px 12px', borderRadius: '4px', fontSize: '0.85rem', fontWeight: 'bold' }}>
-              {slideOffset > 0 ? 'Base 推进至 3' : 'Base = 1'}
-            </span>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(8, 1fr)', gap: '8px', padding: '14px 6px' }}>
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((num) => {
-              const isAcked = slideOffset > 0 ? num <= 2 : false
-              const inWindow = slideOffset > 0 ? num >= 3 && num <= 6 : num >= 1 && num <= 4
-
-              return (
-                <div
-                  key={num}
-                  style={{
-                    height: '80px',
-                    borderRadius: '8px',
-                    background: isAcked ? '#10b981' : inWindow ? '#3b82f6' : '#334155',
-                    color: '#fff',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    border: inWindow ? '2.5px solid #60a5fa' : 'none',
-                    transform: inWindow ? 'scale(1.03)' : 'scale(1)',
-                    transition: 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)'
-                  }}
-                >
-                  <span style={{ fontSize: '1.25rem', fontWeight: '900' }}>{num}</span>
-                  <span style={{ fontSize: '0.78rem', marginTop: '4px' }}>
-                    {isAcked ? '已确认' : inWindow ? '窗口内' : '等待中'}
-                  </span>
-                </div>
-              )
-            })}
-          </div>
-
-          <div style={{ marginTop: '12px', fontSize: '0.88rem', color: slideOffset > 0 ? '#34d399' : '#cbd5e1', lineHeight: '1.5' }}>
-            {slideOffset > 0
-              ? '右侧新空位释放：原本不可发送的 [5] 和 [6] 随着窗口向右推进，自动纳入发送窗口并获得发送配额！'
-              : '发送方已发出 [1] 和 [2]，此时正等待接收方返回累计确认 ACK...'}
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 3: 流量控制 rwnd 机制 */}
-      {stageIndex === 2 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '18px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-            <span style={{ color: '#f59e0b', fontSize: '1rem', fontWeight: 'bold' }}>接收方缓存容量限制：流量控制 (Flow Control)</span>
-            <span style={{ background: '#f59e0b', color: '#1e293b', padding: '4px 10px', borderRadius: '4px', fontSize: '0.85rem', fontWeight: 'bold' }}>
-              rwnd = 3 (缓存剩余容量)
-            </span>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', margin: '14px 0' }}>
-            <div style={{ background: '#1e293b', padding: '14px', borderRadius: '8px', borderLeft: '4px solid #3b82f6' }}>
-              <div style={{ color: '#93c5fd', fontSize: '0.9rem', fontWeight: 'bold' }}>发送方强约束</div>
-              <div style={{ color: '#f8fafc', fontSize: '1.2rem', fontWeight: 'bold', margin: '6px 0' }}>发送窗口 ≤ 3 个报文</div>
-              <div style={{ color: '#94a3b8', fontSize: '0.82rem' }}>即便网络非常通畅，也不允许超出接收端承载能力。</div>
-            </div>
-
-            <div style={{ background: '#1e293b', padding: '14px', borderRadius: '8px', borderLeft: '4px solid #f59e0b' }}>
-              <div style={{ color: '#fde68a', fontSize: '0.9rem', fontWeight: 'bold' }}>接收端缓存状态</div>
-              <div style={{ color: '#f8fafc', fontSize: '1.2rem', fontWeight: 'bold', margin: '6px 0' }}>已占用 5 / 剩余 3</div>
-              <div style={{ color: '#94a3b8', fontSize: '0.82rem' }}>通过 TCP 首部中的 Window 字段动态通告 rwnd。</div>
-            </div>
-          </div>
-
-          <div style={{ fontSize: '0.85rem', color: '#cbd5e1' }}>
-            若应用程序停止读取导致 rwnd = 0，发送方将停止发送并启动持续计时器（Persistence Timer）定期探测。
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 4: 双限法则 min(rwnd, cwnd) */}
-      {stageIndex === 3 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '18px' }}>
-          <div style={{ textAlign: 'center', marginBottom: '14px' }}>
-            <span style={{ color: '#38bdf8', fontSize: '1.15rem', fontWeight: 'bold' }}>
-              有效发送窗口 W = min(rwnd, cwnd)
-            </span>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', gap: '12px', alignItems: 'center' }}>
-            <div style={{ background: '#1e293b', border: '2px solid #10b981', borderRadius: '8px', padding: '14px', textAlign: 'center' }}>
-              <div style={{ fontSize: '0.85rem', color: '#6ee7b7' }}>接收方通告窗口 (rwnd)</div>
-              <div style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#10b981', margin: '4px 0' }}>6</div>
-              <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>保护对端接收缓冲区</div>
-            </div>
-
-            <div style={{ fontSize: '1.6rem', color: '#94a3b8', fontWeight: 'bold' }}>∩</div>
-
-            <div style={{ background: '#1e293b', border: '2px solid #ef4444', borderRadius: '8px', padding: '14px', textAlign: 'center' }}>
-              <div style={{ fontSize: '0.85rem', color: '#fca5a5' }}>网络拥塞窗口 (cwnd)</div>
-              <div style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#ef4444', margin: '4px 0' }}>4</div>
-              <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>保护整个网络路由信道</div>
-            </div>
-          </div>
-
-          <div style={{ marginTop: '16px', padding: '10px 14px', background: 'rgba(56, 189, 248, 0.12)', border: '1px solid #38bdf8', borderRadius: '6px', textAlign: 'center' }}>
-            <span style={{ color: '#38bdf8', fontWeight: 'bold', fontSize: '0.95rem' }}>
-              木桶短板决定：当前实际有效发送配额为 4 个报文段（受网络拥塞约束）
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 5: 慢启动指数翻倍动画 */}
-      {stageIndex === 4 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '18px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-            <span style={{ color: '#f59e0b', fontSize: '1rem', fontWeight: 'bold' }}>慢启动阶段 (Slow Start) · 动态探测可用带宽</span>
-            <span style={{ background: '#f59e0b', color: '#1e293b', padding: '4px 12px', borderRadius: '4px', fontSize: '0.9rem', fontWeight: '900' }}>
-              当前 cwnd = {cwndVal}
-            </span>
-          </div>
-
-          {/* 指数柱状图对比 */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', alignItems: 'flex-end', height: '120px', padding: '10px 0', borderBottom: '1px solid #334155' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-              <div style={{ width: '48px', height: '20px', background: '#3b82f6', borderRadius: '4px 4px 0 0', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 'bold', fontSize: '0.85rem' }}>1</div>
-              <span style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '6px' }}>第 1 轮</span>
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-              <div style={{ width: '48px', height: cwndVal >= 2 ? '40px' : '0px', background: '#3b82f6', borderRadius: '4px 4px 0 0', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 'bold', fontSize: '0.85rem', transition: 'all 0.4s' }}>{cwndVal >= 2 ? '2' : ''}</div>
-              <span style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '6px' }}>第 2 轮</span>
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-              <div style={{ width: '48px', height: cwndVal >= 4 ? '70px' : '0px', background: '#3b82f6', borderRadius: '4px 4px 0 0', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 'bold', fontSize: '0.85rem', transition: 'all 0.4s' }}>{cwndVal >= 4 ? '4' : ''}</div>
-              <span style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '6px' }}>第 3 轮</span>
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-              <div style={{ width: '48px', height: cwndVal >= 8 ? '100px' : '0px', background: '#10b981', borderRadius: '4px 4px 0 0', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 'bold', fontSize: '0.85rem', transition: 'all 0.4s' }}>{cwndVal >= 8 ? '8' : ''}</div>
-              <span style={{ fontSize: '0.75rem', color: '#34d399', marginTop: '6px', fontWeight: 'bold' }}>触及 ssthresh</span>
-            </div>
-          </div>
-
-          <div style={{ marginTop: '12px', fontSize: '0.85rem', color: '#cbd5e1' }}>
-            规律：每经过 1 个 RTT，拥塞窗口翻倍增长（$2^0 \rightarrow 2^1 \rightarrow 2^2 \rightarrow 2^3$）。
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 6: 拥塞避免线性加法增加 */}
-      {stageIndex === 5 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '18px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-            <span style={{ color: '#10b981', fontSize: '1rem', fontWeight: 'bold' }}>拥塞避免阶段 (Congestion Avoidance) · 线性缓慢逼近</span>
-            <span style={{ background: '#10b981', color: '#fff', padding: '4px 12px', borderRadius: '4px', fontSize: '0.9rem', fontWeight: '900' }}>
-              cwnd = {cwndVal} (加法增大 +1)
-            </span>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-around', padding: '16px', background: '#1e293b', borderRadius: '8px' }}>
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: '1.4rem', fontWeight: 'bold', color: '#f59e0b' }}>8</div>
-              <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>ssthresh 阈值</span>
-            </div>
-            <div style={{ fontSize: '1.3rem', color: '#10b981', fontWeight: 'bold' }}>➔ +1 ➔</div>
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: '1.4rem', fontWeight: 'bold', color: '#3b82f6' }}>9</div>
-              <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>第 1 轮增加</span>
-            </div>
-            <div style={{ fontSize: '1.3rem', color: '#10b981', fontWeight: 'bold' }}>➔ +1 ➔</div>
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: '1.4rem', fontWeight: 'bold', color: '#3b82f6' }}>10</div>
-              <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>第 2 轮增加</span>
-            </div>
-            <div style={{ fontSize: '1.3rem', color: '#10b981', fontWeight: 'bold' }}>➔ +1 ➔</div>
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: '1.4rem', fontWeight: 'bold', color: '#34d399' }}>11</div>
-              <span style={{ fontSize: '0.75rem', color: '#34d399' }}>平稳逼近容量</span>
-            </div>
-          </div>
-
-          <div style={{ marginTop: '14px', fontSize: '0.85rem', color: '#cbd5e1' }}>
-            转入线性增长后，不再盲目翻倍，降低了网络排队丢包的概率。
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 7: 丢包与乘法减小 */}
-      {stageIndex === 6 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '18px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-            <span style={{ color: '#ef4444', fontSize: '1rem', fontWeight: 'bold' }}>丢包断崖回退：乘法减小 (Multiplicative Decrease)</span>
-            <span style={{ background: '#ef4444', color: '#fff', padding: '4px 10px', borderRadius: '4px', fontSize: '0.85rem', fontWeight: 'bold' }}>
-              超时警报：丢包发生
-            </span>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', margin: '10px 0' }}>
-            <div style={{ background: '#1e293b', borderLeft: '4px solid #ef4444', padding: '14px', borderRadius: '6px' }}>
-              <div style={{ color: '#fca5a5', fontSize: '0.88rem', fontWeight: 'bold' }}>新慢启动阈值折半</div>
-              <div style={{ color: '#fff', fontSize: '1.3rem', fontWeight: 'bold', margin: '4px 0' }}>
-                ssthresh = cwnd / 2 = 5
-              </div>
-              <div style={{ color: '#94a3b8', fontSize: '0.8rem' }}>记住发生拥塞的临界点</div>
-            </div>
-
-            <div style={{ background: '#1e293b', borderLeft: '4px solid #f59e0b', padding: '14px', borderRadius: '6px' }}>
-              <div style={{ color: '#fde68a', fontSize: '0.88rem', fontWeight: 'bold' }}>拥塞窗口重置</div>
-              <div style={{ color: '#fff', fontSize: '1.3rem', fontWeight: 'bold', margin: '4px 0' }}>
-                cwnd 断崖回退至 1
-              </div>
-              <div style={{ color: '#94a3b8', fontSize: '0.8rem' }}>给网络让出缓冲排空时间</div>
-            </div>
-          </div>
-
-          <div style={{ marginTop: '12px', fontSize: '0.85rem', color: '#34d399' }}>
-            随后在 1~5 之间重新进行慢启动，达到 5 后再次进入拥塞避免，形成著名的 TCP 锯齿波形。
-          </div>
-        </div>
-      )}
-    </div>
-  )
+  const limits = [[1,2,3,4],[4,4,4,4],[6,4,2,5],[3,5,6,6],[1,2,4,8],[8,9,10,11],[8,1,2,4]][stageIndex]
+  return <Frames key={stageIndex} count={4}>{i => {
+    const size = limits[i], base = stageIndex===1 ? i : 0
+    const notes = ['依次发出报文段，不必每发一段就停下来等待。','以每段一个序号为例。白色为已确认，橙色为窗口右界。','接收端通告的可用空间发生变化，发送上限随之改变。','接收窗口固定为 6，拥塞窗口依次为 3、5、7、9。','理想条件下，每轮收到全部确认，窗口翻倍。','达到门限后，每轮增加一个报文段。','假设在途 8 段时发生超时，门限降至 4，窗口从 1 重新增长。']
+    const titles = ['已发送','ACK ' + (base+1),'rwnd','min(6, '+[3,5,7,9][i]+')','慢启动','拥塞避免','超时恢复']
+    return <Scene title={titles[stageIndex]} value={size + ' 个报文段'} note={notes[stageIndex]}>
+      <div className="window-bars">{Array.from({length:12},(_,k)=><b key={k} className={k<base?'filled':k<base+size?'lit':''}>{k+1}</b>)}</div>
+      <div className="capacity-track"><i style={{width:size/12*100+'%',marginLeft:base/12*100+'%'}} /></div>
+    </Scene>
+  }}</Frames>
 }
 
 function WindowStory() {
@@ -388,7 +93,7 @@ function WindowStory() {
           }
           return prev + 1
         })
-      }, 4200)
+      }, 5900)
     } else {
       clearInterval(timerRef.current)
     }
@@ -427,7 +132,7 @@ function WindowStory() {
       </nav>
 
       {/* 导学主体布局：左侧文字说明(35%)，右侧大画幅动画(65%) */}
-      <div className="story-stage" style={{ display: 'grid', gridTemplateColumns: '35% 65%', gap: '20px', minHeight: '340px' }}>
+      <div className="story-stage" key={step}>
         <div className="story-copy" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <div>
             <span style={{ fontSize: '0.85rem', color: '#2f8fe3', fontWeight: 'bold' }}>{cur.kicker}</span>
@@ -441,7 +146,7 @@ function WindowStory() {
         </div>
 
         {/* 右侧动态可视化 */}
-        <div className="story-visual" style={{ background: '#0a101d', borderRadius: '12px', padding: '18px', border: '1px solid #1e293b', display: 'flex', alignItems: 'center' }}>
+        <div className="story-visual">
           <WindowStoryVisual stageIndex={step} />
         </div>
       </div>

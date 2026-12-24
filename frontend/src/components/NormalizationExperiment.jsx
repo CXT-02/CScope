@@ -1,3 +1,4 @@
+import { Frames, Scene, Cells } from './StoryFrames'
 import React, { useMemo, useState } from 'react'
 import { ExperimentHeader } from './AttentionExperiment'
 import DatabaseStory from './DatabaseStory'
@@ -45,191 +46,26 @@ export default function NormalizationExperiment({ experiment }) {
 }
 
 function NormalizationStoryVisual({ stageIndex }) {
-  return (
-    <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-      {/* 阶段 1: 关系模型与键 */}
-      {stageIndex === 0 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '18px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '14px' }}>
-            <span style={{ color: '#38bdf8', fontSize: '1rem', fontWeight: 'bold' }}>关系模型：元组、属性与约束</span>
-            <span style={{ background: '#3b82f6', color: '#fff', padding: '3px 10px', borderRadius: '4px', fontSize: '0.85rem' }}>
-              二维表语义
-            </span>
-          </div>
-
-          <div style={{ background: '#1e293b', padding: '14px', borderRadius: '8px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-              <div style={{ background: '#0f172a', padding: '8px 12px', borderRadius: '6px', border: '1.5px solid #a855f7' }}>
-                <span style={{ color: '#a855f7', fontWeight: 'bold', fontSize: '0.85rem' }}>主键 PK (Primary Key)</span>
-                <div style={{ fontSize: '0.78rem', color: '#cbd5e1', marginTop: '2px' }}>唯一标识表中一行（如学号 S01）</div>
-              </div>
-              <span style={{ color: '#f59e0b', fontWeight: 'bold' }}>➔ 关联 ➔</span>
-              <div style={{ background: '#0f172a', padding: '8px 12px', borderRadius: '6px', border: '1.5px solid #10b981' }}>
-                <span style={{ color: '#10b981', fontWeight: 'bold', fontSize: '0.85rem' }}>外键 FK (Foreign Key)</span>
-                <div style={{ fontSize: '0.78rem', color: '#cbd5e1', marginTop: '2px' }}>引用另一张表的主键保持参照完整性</div>
-              </div>
-            </div>
-
-            <div style={{ fontSize: '0.82rem', color: '#94a3b8', textAlign: 'center', marginTop: '6px' }}>
-              规范化的核心目标：让每个关系模式只表达“一个实体或一个联系”事实。
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 2: 数据冗余与三大异常 */}
-      {stageIndex === 1 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '18px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '14px' }}>
-            <span style={{ color: '#ef4444', fontSize: '1rem', fontWeight: 'bold' }}>扁平大表的致命代价：三大操作异常</span>
-            <span style={{ background: '#ef4444', color: '#fff', padding: '3px 10px', borderRadius: '4px', fontSize: '0.85rem' }}>
-              冗余危机
-            </span>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', background: '#1e293b', padding: '12px', borderRadius: '8px' }}>
-            <div style={{ background: '#0f172a', padding: '8px 12px', borderRadius: '4px', borderLeft: '4px solid #ef4444' }}>
-              <strong style={{ color: '#f87171', fontSize: '0.85rem' }}>修改异常：</strong>
-              <span style={{ fontSize: '0.8rem', color: '#cbd5e1', marginLeft: '6px' }}>若计算机学院换了电话，必须遍历修改成千上万条选课记录，漏掉一条即发生数据不一致。</span>
-            </div>
-            <div style={{ background: '#0f172a', padding: '8px 12px', borderRadius: '4px', borderLeft: '4px solid #f59e0b' }}>
-              <strong style={{ color: '#f59e0b', fontSize: '0.85rem' }}>插入异常：</strong>
-              <span style={{ fontSize: '0.8rem', color: '#cbd5e1', marginLeft: '6px' }}>新开设了一门《人工智能》课程，若还没有学生选课，就无法插入该课程事实（主键学号为 NULL 违反实体完整性）。</span>
-            </div>
-            <div style={{ background: '#0f172a', padding: '8px 12px', borderRadius: '4px', borderLeft: '4px solid #a855f7' }}>
-              <strong style={{ color: '#a855f7', fontSize: '0.85rem' }}>删除异常：</strong>
-              <span style={{ fontSize: '0.8rem', color: '#cbd5e1', marginLeft: '6px' }}>唯一选修某门课的学生退选，删除该记录的同时将课程名称和授课教师信息也一并抹去。</span>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 3: 函数依赖 */}
-      {stageIndex === 2 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '18px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '14px' }}>
-            <span style={{ color: '#38bdf8', fontSize: '1rem', fontWeight: 'bold' }}>函数依赖 (Functional Dependency, FD)</span>
-            <span style={{ background: '#3b82f6', color: '#fff', padding: '3px 10px', borderRadius: '4px', fontSize: '0.85rem' }}>
-              X ➔ Y
-            </span>
-          </div>
-
-          <div style={{ background: '#1e293b', padding: '14px', borderRadius: '8px' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', background: '#0f172a', padding: '8px 12px', borderRadius: '4px' }}>
-                <span style={{ width: '80px', color: '#38bdf8', fontWeight: 'bold', fontSize: '0.85rem' }}>完全依赖:</span>
-                <code style={{ color: '#10b981', flex: 1 }}>(学号, 课程号) ➔ 成绩</code>
-                <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>必须两者合一才能确定唯一的成绩</span>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', background: '#0f172a', padding: '8px 12px', borderRadius: '4px' }}>
-                <span style={{ width: '80px', color: '#f59e0b', fontWeight: 'bold', fontSize: '0.85rem' }}>部分依赖:</span>
-                <code style={{ color: '#f59e0b', flex: 1 }}>学号 ➔ 姓名、院系</code>
-                <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>只依赖复合主键的一部分（学号）</span>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', background: '#0f172a', padding: '8px 12px', borderRadius: '4px' }}>
-                <span style={{ width: '80px', color: '#ef4444', fontWeight: 'bold', fontSize: '0.85rem' }}>传递依赖:</span>
-                <code style={{ color: '#f87171', flex: 1 }}>学号 ➔ 院系 ➔ 院系电话</code>
-                <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>非主属性间接决定另一个非主属性</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 4: 第二范式 (2NF) */}
-      {stageIndex === 3 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '18px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '14px' }}>
-            <span style={{ color: '#10b981', fontSize: '1rem', fontWeight: 'bold' }}>2NF：消除对主键的“部分函数依赖”</span>
-            <span style={{ background: '#10b981', color: '#fff', padding: '3px 10px', borderRadius: '4px', fontSize: '0.85rem' }}>
-              拆分为单事实表
-            </span>
-          </div>
-
-          <div style={{ background: '#1e293b', padding: '14px', borderRadius: '8px' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', marginBottom: '10px' }}>
-              <div style={{ background: '#0f172a', padding: '8px', borderRadius: '6px', border: '1px solid #10b981', textAlign: 'center' }}>
-                <strong style={{ color: '#10b981', fontSize: '0.85rem' }}>学生表</strong>
-                <div style={{ fontSize: '0.75rem', color: '#cbd5e1', marginTop: '2px' }}>学号 (PK) · 姓名 · 院系</div>
-              </div>
-              <div style={{ background: '#0f172a', padding: '8px', borderRadius: '6px', border: '1px solid #10b981', textAlign: 'center' }}>
-                <strong style={{ color: '#10b981', fontSize: '0.85rem' }}>课程表</strong>
-                <div style={{ fontSize: '0.75rem', color: '#cbd5e1', marginTop: '2px' }}>课程号 (PK) · 课程名 · 教师</div>
-              </div>
-              <div style={{ background: '#0f172a', padding: '8px', borderRadius: '6px', border: '1.5px solid #38bdf8', textAlign: 'center' }}>
-                <strong style={{ color: '#38bdf8', fontSize: '0.85rem' }}>选课关系表</strong>
-                <div style={{ fontSize: '0.75rem', color: '#cbd5e1', marginTop: '2px' }}>(学号, 课程号) · 成绩</div>
-              </div>
-            </div>
-
-            <div style={{ fontSize: '0.8rem', color: '#34d399', textAlign: 'center' }}>
-              学生事实与课程事实独立存放，成功消除插入异常与删除异常！
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 5: 第三范式 (3NF) */}
-      {stageIndex === 4 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '18px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '14px' }}>
-            <span style={{ color: '#a855f7', fontSize: '1rem', fontWeight: 'bold' }}>3NF：消除非主属性间的“传递函数依赖”</span>
-            <span style={{ background: '#a855f7', color: '#fff', padding: '3px 10px', borderRadius: '4px', fontSize: '0.85rem' }}>
-              彻底解耦
-            </span>
-          </div>
-
-          <div style={{ background: '#1e293b', padding: '14px', borderRadius: '8px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-around', marginBottom: '12px' }}>
-              <div style={{ background: '#0f172a', padding: '10px 14px', borderRadius: '6px', border: '1px solid #38bdf8', textAlign: 'center' }}>
-                <strong style={{ color: '#38bdf8', fontSize: '0.9rem' }}>学生表</strong>
-                <div style={{ fontSize: '0.78rem', color: '#cbd5e1', marginTop: '4px' }}>学号 (PK) · 姓名 · 院系 (FK)</div>
-              </div>
-              <span style={{ color: '#a855f7', fontWeight: 'bold', fontSize: '1.2rem' }}>➔ 独立 ➔</span>
-              <div style={{ background: '#0f172a', padding: '10px 14px', borderRadius: '6px', border: '1.5px solid #a855f7', textAlign: 'center' }}>
-                <strong style={{ color: '#a855f7', fontSize: '0.9rem' }}>院系表</strong>
-                <div style={{ fontSize: '0.78rem', color: '#cbd5e1', marginTop: '4px' }}>院系 (PK) · 院系电话</div>
-              </div>
-            </div>
-
-            <div style={{ background: '#0f172a', padding: '8px 12px', borderRadius: '4px', fontSize: '0.8rem', color: '#cbd5e1' }}>
-              院系电话只属于“院系”实体，在院系表中仅保存 1 次！修改电话只需改 1 行，彻底根除修改异常！
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 6: 无损连接与反范式权衡 */}
-      {stageIndex === 5 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '18px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '14px' }}>
-            <span style={{ color: '#f59e0b', fontSize: '1rem', fontWeight: 'bold' }}>无损连接分解与工程反范式权衡</span>
-            <span style={{ background: '#f59e0b', color: '#1e293b', padding: '3px 10px', borderRadius: '4px', fontSize: '0.85rem', fontWeight: 'bold' }}>
-              Lossless Join
-            </span>
-          </div>
-
-          <div style={{ background: '#1e293b', padding: '14px', borderRadius: '8px' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-              <div style={{ background: '#0f172a', padding: '10px', borderRadius: '6px', borderLeft: '4px solid #10b981' }}>
-                <strong style={{ color: '#10b981', fontSize: '0.85rem' }}>无损连接与依赖保持</strong>
-                <div style={{ fontSize: '0.78rem', color: '#cbd5e1', marginTop: '2px' }}>
-                  通过公共主外键进行自然连接，可以 100% 还原原始信息，既不丢失数据也不产生虚假元组。
-                </div>
-              </div>
-
-              <div style={{ background: '#0f172a', padding: '10px', borderRadius: '6px', borderLeft: '4px solid #f59e0b' }}>
-                <strong style={{ color: '#f59e0b', fontSize: '0.85rem' }}>反范式化 (Denormalization)</strong>
-                <div style={{ fontSize: '0.78rem', color: '#cbd5e1', marginTop: '2px' }}>
-                  范式越高拆表越细，查询时的 JOIN 成本越高。互联网高并发读场景常适度容忍冗余以提升读取速度。
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  )
+  if(stageIndex===2) return <Frames count={DEPENDENCIES.length}>{i=>{
+    const dep=DEPENDENCIES[i]
+    return <Scene title="函数依赖" value={dep.type} note="相同的决定因素必须对应相同的依赖属性值。">
+      <Cells items={dep.from} active={0}/><span>↓</span><Cells items={dep.to} done={dep.to.length}/>
+    </Scene>
+  }}</Frames>
+  if(stageIndex===3 || stageIndex===4){
+    const tables = normalizedTables(stageIndex-1)
+    return <Frames key={stageIndex} count={tables.length}>{i=>
+      <Scene title={STORY[stageIndex][0]} value={tables[i].name} note={tables[i].note}>
+        <Cells items={tables.map(t=>t.name)} active={i}/><span>↓</span><Cells items={tables[i].columns} active={0}/>
+      </Scene>
+    }</Frames>
+  }
+  return <Frames key={stageIndex} count={ROWS.length}>{i=>{
+    const r=ROWS[i]
+    return <Scene title={STORY[stageIndex][0]} value={r.姓名+' · '+r.课程名+' · '+r.成绩} note={stageIndex===1?'前两行的院系电话相同。只改其中一行会造成矛盾。':stageIndex===5?'按学号找回姓名，按课程号找回课程名，再与选课成绩组合。':'学号与课程号共同确定一条成绩。'}>
+      {ROWS.map((row,j)=><Cells key={j} items={[row.学号,row.课程号,stageIndex===1?row.院系电话:row.成绩]} active={j===i?2:-1} done={j===i?2:0}/>)}
+    </Scene>
+  }}</Frames>
 }
 
 function SchemaTable({ table, active }) { return <div className="schema-table"><header><strong>{table.name}</strong><span>{table.note}</span></header><div className="schema-columns">{table.columns.map((column) => <div className={`${table.keys.includes(column) ? 'key' : ''} ${active.from.includes(column) ? 'determinant' : ''} ${active.to.includes(column) ? 'dependent' : ''}`} key={column}><b>{table.keys.includes(column) ? 'PK' : '•'}</b><span>{column}</span></div>)}</div>{table.rows && <div className="schema-preview">{table.rows.map((row, index) => <p key={index}>{table.columns.slice(0, 3).map((column) => row[column]).join(' · ')}</p>)}</div>}</div> }

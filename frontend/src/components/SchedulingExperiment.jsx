@@ -1,3 +1,4 @@
+import { Frames, Scene, Cells } from './StoryFrames'
 import React, { useEffect, useMemo, useState } from 'react'
 import { ExperimentHeader } from './AttentionExperiment'
 import LearningCycle from './LearningCycle'
@@ -119,7 +120,7 @@ function scheduleProcesses(processes, algorithm, quantum) {
   const avgTurnaround = processStats.reduce((acc, p) => acc + p.turnaround, 0) / n
   const avgWeightedTurnaround = processStats.reduce((acc, p) => acc + Number(p.weightedTurnaround), 0) / n
   const validBlocks = timeline.filter((b) => !b.isIdle)
-  const contextSwitches = validBlocks.length > 0 ? validBlocks.length - 1 : 0
+  const contextSwitches = validBlocks.filter((block,i) => i > 0 && block.id !== validBlocks[i-1].id).length
 
   const waitSum = processStats.reduce((a, b) => a + b.waiting, 0)
   const turnaroundSum = processStats.reduce((a, b) => a + b.turnaround, 0)
@@ -152,7 +153,7 @@ function schedStoryText(step) {
   return [
     '进程是系统资源分配和调度的基本单位。操作系统用“五状态模型”刻画其生命周期：①创建态(New)：申请并初始化 PCB；②就绪态(Ready)：万事俱备只欠 CPU；③执行态(Running)：独占单核运算；④阻塞态(Blocked)：等待 I/O 或锁资源；⑤终止态(Terminated)：执行完毕回收资源。调度器负责就绪与运行之间的分派与时钟轮转。',
     'FCFS 像超市排队一样按到达先后处理。若排在第一位的是超长作业（如大文件解压），后面只需 0.1 秒的按键响应进程都会被死死堵在就绪队列中，这就是著名的护航效应（Convoy Effect）。',
-    '短作业优先（SJF）依据贪心思想，让短进程先执行并迅速退出。由于短任务在前面早早结束，减少了后续大量任务的连带等待时间，在所有非抢占式算法中具有理论最低的平均等待时间。',
+    '短作业优先（SJF）依据贪心思想，让短进程先执行并迅速退出。由于短任务在前面早早结束，减少了后续大量任务的连带等待时间，当所有作业同时到达且时长已知时，能使平均等待时间最短。',
     '时间片轮转（Round Robin）为分时系统而生。CPU 设定硬件时钟中断，每隔固定的时间片（Quantum）就强行剥夺当前进程的 CPU，将其移回队列尾部并切换下一个，绝不让单个任务霸屏。',
     '时间片绝非越小越好。若时间片设为 1 微秒，CPU 将把大部分精力耗费在保存/恢复寄存器与 PCB 的上下文切换（Context Switch）上；若设为无限大，则退化为迟钝的 FCFS。通常设为 10ms~100ms。',
     '没有绝对完美的单一算法。FCFS 适合后台批处理，SJF 适合已知时长的特定流水线，而现代 Linux/Windows 则采用综合了优先级与多级反馈队列（MLFQ）的混合调度体系。'
@@ -173,7 +174,7 @@ function SchedulingStory() {
         }
         return v + 1
       })
-    }, 4200)
+    }, [8500,5000,5000,16800,7800,7800][step])
     return () => clearTimeout(t)
   }, [playing, step])
 
@@ -240,365 +241,33 @@ function SchedulingStory() {
 }
 
 function SchedulingStoryVisual({ step }) {
-  switch (step) {
-    case 0:
-      return (
-        <div className="sched-sc sched-sc-queue" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          <div className="sched-sc-header">
-            <span className="sched-tag">原理透视 · 01</span>
-            <strong>进程五状态生命周期模型 (Five-State Model)</strong>
-          </div>
-
-          <div style={{ background: '#0a101d', border: '1.5px solid #1e293b', borderRadius: '10px', padding: '16px' }}>
-            {/* 五状态图解架构 */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.2fr 1.2fr 1.2fr 1fr', gap: '8px', alignItems: 'center' }}>
-              {/* 1. 创建态 */}
-              <div style={{ background: '#1e293b', border: '1.5px solid #a855f7', borderRadius: '8px', padding: '12px 8px', textAlign: 'center' }}>
-                <span style={{ fontSize: '0.72rem', color: '#a855f7', fontWeight: 'bold' }}>01. 创建态</span>
-                <strong style={{ display: 'block', fontSize: '1rem', color: '#fff', margin: '4px 0' }}>NEW</strong>
-                <small style={{ fontSize: '0.72rem', color: '#cbd5e1' }}>申请 PCB 结构<br />分配唯一 PID</small>
-              </div>
-
-              {/* 箭头 1: 提交 */}
-              <div style={{ textAlign: 'center' }}>
-                <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>载入/提交</span>
-                <div style={{ color: '#a855f7', fontSize: '1.2rem', fontWeight: 'bold' }}>➔</div>
-              </div>
-
-              {/* 2. 就绪态 与 3. 执行态 与 4. 阻塞态 */}
-              <div style={{ gridColumn: '2 / 5', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                {/* 就绪态 与 执行态 核心循环 */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', gap: '10px', alignItems: 'center' }}>
-                  <div style={{ background: '#1e293b', border: '2px solid #10b981', borderRadius: '8px', padding: '12px 10px', textAlign: 'center' }}>
-                    <span style={{ fontSize: '0.72rem', color: '#10b981', fontWeight: 'bold' }}>02. 就绪态</span>
-                    <strong style={{ display: 'block', fontSize: '1.05rem', color: '#34d399', margin: '3px 0' }}>READY</strong>
-                    <small style={{ fontSize: '0.75rem', color: '#cbd5e1' }}>除 CPU 外已备齐<br />在就绪队列排队</small>
-                  </div>
-
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', textAlign: 'center', minWidth: '95px' }}>
-                    <span style={{ fontSize: '0.72rem', color: '#10b981' }}>调度分派 ➔</span>
-                    <span style={{ fontSize: '0.72rem', color: '#f59e0b' }}>⬅ 时间片用完</span>
-                  </div>
-
-                  <div style={{ background: '#1e293b', border: '2px solid #f59e0b', borderRadius: '8px', padding: '12px 10px', textAlign: 'center' }}>
-                    <span style={{ fontSize: '0.72rem', color: '#f59e0b', fontWeight: 'bold' }}>03. 执行态</span>
-                    <strong style={{ display: 'block', fontSize: '1.05rem', color: '#fbbf24', margin: '3px 0' }}>RUNNING</strong>
-                    <small style={{ fontSize: '0.75rem', color: '#cbd5e1' }}>单核 CPU 独占运算<br />执行机器指令</small>
-                  </div>
-                </div>
-
-                {/* 阻塞态 */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', background: '#0f172a', padding: '10px', borderRadius: '8px', border: '1px dashed #475569' }}>
-                  <div style={{ textAlign: 'left', paddingLeft: '8px' }}>
-                    <span style={{ fontSize: '0.75rem', color: '#34d399' }}>⬅ 事件就绪 / I/O 中断唤醒</span>
-                  </div>
-                  <div style={{ textAlign: 'right', paddingRight: '8px' }}>
-                    <span style={{ fontSize: '0.75rem', color: '#ef4444' }}>等待事件 / 请求 I/O ⬇</span>
-                  </div>
-                  <div style={{ gridColumn: '1 / 3', background: '#1e293b', border: '1.5px solid #ef4444', borderRadius: '6px', padding: '8px', textAlign: 'center' }}>
-                    <span style={{ fontSize: '0.72rem', color: '#f87171', fontWeight: 'bold' }}>04. 阻塞态 (BLOCKED / WAITING)</span>
-                    <small style={{ display: 'block', fontSize: '0.75rem', color: '#cbd5e1', marginTop: '2px' }}>
-                      因等待磁盘 I/O、键盘输入或信号量 P 操作而暂停，即使 CPU 空闲也无法运行
-                    </small>
-                  </div>
-                </div>
-              </div>
-
-              {/* 5. 终止态 */}
-              <div style={{ background: '#1e293b', border: '1.5px solid #64748b', borderRadius: '8px', padding: '12px 8px', textAlign: 'center' }}>
-                <span style={{ fontSize: '0.72rem', color: '#94a3b8', fontWeight: 'bold' }}>05. 终止态</span>
-                <strong style={{ display: 'block', fontSize: '1rem', color: '#94a3b8', margin: '4px 0' }}>TERMINATED</strong>
-                <small style={{ fontSize: '0.72rem', color: '#cbd5e1' }}>exit() 结束退出<br />回收内存与 PCB</small>
-              </div>
-            </div>
-          </div>
-
-          <div className="sched-footer-tip">
-            💡 <strong>状态转换核心准则</strong>：阻塞态<strong>不能直接转入执行态</strong>，必须先被唤醒回到就绪态，等待调度器重新分派 CPU！
-          </div>
-        </div>
-      )
-
-    case 1:
-      return (
-        <div className="sched-sc sched-sc-fcfs">
-          <div className="sched-sc-header">
-            <span className="sched-tag danger">原理透视 · 02</span>
-            <strong>先来先服务 (FCFS) · 护航效应 (Convoy Effect)</strong>
-          </div>
-          <div className="convoy-visual-stage">
-            <div className="convoy-road-track">
-              <div className="road-car-large">
-                <div className="truck-body">
-                  <div className="truck-head">🚛 货车</div>
-                  <div className="truck-cargo">
-                    <strong>P1 (长任务)</strong>
-                    <span>Burst = 24</span>
-                  </div>
-                </div>
-                <span className="car-status-tag">在 CPU 单行道慢吞吞执行 24 秒...</span>
-              </div>
-
-              <div className="convoy-blocked-group">
-                <div className="road-car-small car-p2">
-                  <div className="car-body">🚗 P2</div>
-                  <small>只需 2 秒！</small>
-                  <span className="wait-badge">被堵等了 24 秒 😭</span>
-                </div>
-                <div className="road-car-small car-p3">
-                  <div className="car-body">🚙 P3</div>
-                  <small>只需 3 秒！</small>
-                  <span className="wait-badge">被堵等了 26 秒 😭</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="fcfs-metrics-bar">
-              <div className="metric-col-card">
-                <span>P1 等待时间</span>
-                <strong>0 秒</strong>
-                <small>排第一位立刻执行</small>
-              </div>
-              <div className="metric-col-card bad">
-                <span>P2 等待时间</span>
-                <strong>24 秒</strong>
-                <small>无辜被大卡车堵死</small>
-              </div>
-              <div className="metric-col-card bad">
-                <span>P3 等待时间</span>
-                <strong>26 秒</strong>
-                <small>等待 P1 与 P2 完成</small>
-              </div>
-              <div className="metric-col-card result-card">
-                <span>平均等待时间</span>
-                <strong className="huge-num">16.67 秒</strong>
-                <small>整体效率极低！</small>
-              </div>
-            </div>
-          </div>
-          <div className="sched-footer-tip danger">
-            💡 <strong>护航效应的破坏力</strong>：短作业紧跟在长作业后面时，会被严重拖累。就像在超市排队，你只买一瓶水，前面的人却推了 5 辆大购物车结账！
-          </div>
-        </div>
-      )
-
-    case 2:
-      return (
-        <div className="sched-sc sched-sc-sjf">
-          <div className="sched-sc-header">
-            <span className="sched-tag success">原理透视 · 03</span>
-            <strong>短作业优先 (SJF) · 贪心降等待的数学最优</strong>
-          </div>
-          <div className="sjf-visual-stage">
-            <div className="sjf-reorder-banner">
-              <span>调度器贪心重排</span>
-              <strong>按运行时间从小到大排序：先让短任务瞬间冲刺！</strong>
-            </div>
-
-            <div className="sjf-reorder-flow">
-              <div className="sjf-node fast-one">
-                <div className="sjf-badge">第 1 执行</div>
-                <strong>P2 (耗时 2)</strong>
-                <span className="sjf-state-chip">2秒后立刻完成并释放资源！</span>
-              </div>
-              <div className="sjf-arrow">➔</div>
-              <div className="sjf-node fast-two">
-                <div className="sjf-badge">第 2 执行</div>
-                <strong>P3 (耗时 3)</strong>
-                <span className="sjf-state-chip">第 5 秒顺利完成！</span>
-              </div>
-              <div className="sjf-arrow">➔</div>
-              <div className="sjf-node slow-last">
-                <div className="sjf-badge gray">最后执行</div>
-                <strong>P1 (耗时 24)</strong>
-                <span className="sjf-state-chip">长任务在最后慢慢跑</span>
-              </div>
-            </div>
-
-            <div className="sjf-metrics-bar">
-              <div className="metric-col-card good">
-                <span>P2 等待时间</span>
-                <strong>0 秒</strong>
-                <small>排第一直接跑</small>
-              </div>
-              <div className="metric-col-card good">
-                <span>P3 等待时间</span>
-                <strong>2 秒</strong>
-                <small>仅等 P2 跑完</small>
-              </div>
-              <div className="metric-col-card">
-                <span>P1 等待时间</span>
-                <strong>5 秒</strong>
-                <small>等短任务先冲</small>
-              </div>
-              <div className="metric-col-card result-card good">
-                <span>平均等待时间</span>
-                <strong className="huge-num good">2.33 秒</strong>
-                <small>从 16.67s 骤降至 2.33s！</small>
-              </div>
-            </div>
-          </div>
-          <div className="sched-footer-tip success">
-            💡 <strong>为什么等待时间骤降？</strong> 让短任务先完成，它们就无需再为后续任务承担等待成本。但缺点是：如果源源不断有新短任务到来，长任务将面临<strong>“饥饿 (Starvation)”</strong>永远跑不上！
-          </div>
-        </div>
-      )
-
-    case 3:
-      return (
-        <div className="sched-sc sched-sc-rr">
-          <div className="sched-sc-header">
-            <span className="sched-tag rr">原理透视 · 04</span>
-            <strong>时间片轮转 (RR) · 时钟中断与公平轮流服务</strong>
-          </div>
-          <div className="rr-carousel-stage">
-            <div className="rr-timer-strip">
-              <div className="quantum-badge">时间片 Quantum = 2 单位</div>
-              <div className="clock-tick-box">⏱️ 硬件时钟中断：每次嘀嗒 2 秒强行切换！</div>
-            </div>
-
-            <div className="rr-ring-carousel">
-              <div className="carousel-slot p1-slot active-turn">
-                <span className="turn-label">正在执行</span>
-                <strong>P1 (剩余 24➔22)</strong>
-                <small>跑满 2 秒被时钟中断强制打断！</small>
-              </div>
-              <div className="carousel-arrow">➔ 移到队尾 ➔</div>
-              <div className="carousel-slot p2-slot next-up">
-                <span className="turn-label">下一个</span>
-                <strong>P2 (需求 2)</strong>
-                <small>跑完这轮 2 秒后将完全结束！</small>
-              </div>
-              <div className="carousel-arrow">➔</div>
-              <div className="carousel-slot p3-slot waiting">
-                <span className="turn-label">等待中</span>
-                <strong>P3 (需求 3)</strong>
-                <small>排在第三轮</small>
-              </div>
-            </div>
-
-            <div className="context-switch-alert">
-              <div className="cs-icon">🔄</div>
-              <div className="cs-info">
-                <strong>发生上下文切换 (Context Switch)！</strong>
-                <p>CPU 将 P1 的寄存器、程序计数器存入 PCB，再将 P2 的状态从 PCB 恢复到 CPU 寄存器，开销约 1~10 微秒。</p>
-              </div>
-            </div>
-          </div>
-          <div className="sched-footer-tip">
-            💡 <strong>分时系统灵魂</strong>：没有任何一个进程能长期霸占 CPU，桌面窗口、鼠标指针和后台下载都能“同时”被响应，彻底消除饥饿！
-          </div>
-        </div>
-      )
-
-    case 4:
-      return (
-        <div className="sched-sc sched-sc-tradeoff">
-          <div className="sched-sc-header">
-            <span className="sched-tag tradeoff">原理透视 · 05</span>
-            <strong>时间片大小的终极权衡 (Quantum Trade-off)</strong>
-          </div>
-          <div className="tradeoff-stage-grid">
-            <div className="tradeoff-side left-danger">
-              <div className="side-title">
-                <span className="badge-side">情况 A</span>
-                <h4>时间片 Quantum 过大 ($Q \to \infty$)</h4>
-              </div>
-              <div className="side-body">
-                <div className="side-icon">🐢</div>
-                <strong className="problem-text">退化为 FCFS (先来先服务)</strong>
-                <p>每个进程一次性跑完，短任务等待时间再度变长，前端界面卡顿，失去交互响应优势。</p>
-              </div>
-              <div className="side-foot-tag bad">响应速度：差 ❌</div>
-            </div>
-
-            <div className="tradeoff-balance-center">
-              <div className="scale-needle">⚖️ 黄金平衡点</div>
-              <div className="sweet-spot-card">
-                <strong>10ms ~ 100ms</strong>
-                <small>现代 OS 标准时间片</small>
-                <span>使上下文切换开销占比 &lt; 1%</span>
-              </div>
-            </div>
-
-            <div className="tradeoff-side right-danger">
-              <div className="side-title">
-                <span className="badge-side">情况 B</span>
-                <h4>时间片 Quantum 过小 ($Q = 0.001ms$)</h4>
-              </div>
-              <div className="side-body">
-                <div className="side-icon">💥</div>
-                <strong className="problem-text">上下文切换吞噬 CPU 算力</strong>
-                <p>CPU 刚跑两个指令就忙着存盘恢复寄存器，50% 以上的计算时间被频繁切换白白浪费！</p>
-              </div>
-              <div className="side-foot-tag bad">系统吞吐量：暴跌 ❌</div>
-            </div>
-          </div>
-          <div className="sched-footer-tip">
-            💡 <strong>系统工程法则</strong>：时间片必须远大于上下文切换所需的时间（至少 100 倍以上），才能保证绝大部分 CPU 时间用于真正的计算。
-          </div>
-        </div>
-      )
-
-    case 5:
-      return (
-        <div className="sched-sc sched-sc-summary">
-          <div className="sched-sc-header">
-            <span className="sched-tag summary">三大策略 · 全景竞速</span>
-            <strong>同一组进程负载下的甘特图直观对照</strong>
-          </div>
-          <div className="summary-gantt-compare">
-            <div className="gantt-row-item">
-              <div className="row-label">
-                <strong>FCFS 先来先服务</strong>
-                <small>平均等待: 16.67s</small>
-              </div>
-              <div className="mini-gantt-track">
-                <div className="mg-bar p1" style={{ flex: 24 }}>P1 (24)</div>
-                <div className="mg-bar p2" style={{ flex: 2 }}>P2(2)</div>
-                <div className="mg-bar p3" style={{ flex: 3 }}>P3(3)</div>
-              </div>
-              <span className="row-tag bad">短任务被严重护航拖延</span>
-            </div>
-
-            <div className="gantt-row-item">
-              <div className="row-label">
-                <strong>SJF 短作业优先</strong>
-                <small className="good">平均等待: 2.33s (最优)</small>
-              </div>
-              <div className="mini-gantt-track">
-                <div className="mg-bar p2" style={{ flex: 2 }}>P2(2)</div>
-                <div className="mg-bar p3" style={{ flex: 3 }}>P3(3)</div>
-                <div className="mg-bar p1" style={{ flex: 24 }}>P1 (24)</div>
-              </div>
-              <span className="row-tag good">平均等待最低 · 存在饥饿风险</span>
-            </div>
-
-            <div className="gantt-row-item">
-              <div className="row-label">
-                <strong>RR 时间片轮转 (Q=2)</strong>
-                <small>响应最均匀 · 0 饥饿</small>
-              </div>
-              <div className="mini-gantt-track">
-                <div className="mg-bar p1" style={{ flex: 2 }}>P1</div>
-                <div className="mg-bar p2" style={{ flex: 2 }}>P2</div>
-                <div className="mg-bar p3" style={{ flex: 2 }}>P3</div>
-                <div className="mg-bar p1" style={{ flex: 2 }}>P1</div>
-                <div className="mg-bar p3" style={{ flex: 1 }}>P3</div>
-                <div className="mg-bar p1" style={{ flex: 20 }}>P1 (后续)</div>
-              </div>
-              <span className="row-tag rr">交互体验最佳 · 有切换开销</span>
-            </div>
-          </div>
-          <div className="sched-footer-tip">
-            💡 <strong>总结启示</strong>：现实中没有一种算法通吃所有场景。进入下方自由探索面板，自己调整进程运行时间与时间片，亲自验证它们的甘特图时序吧！
-          </div>
-        </div>
-      )
-
-    default:
-      return null
+  if (step === 0) {
+    const states = ['创建','就绪','执行','阻塞','就绪','执行','终止']
+    const events = ['建立 PCB','进入就绪队列','分派 CPU','等待 I/O','I/O 完成','重新获得 CPU','释放资源']
+    return <Frames count={states.length}>{i=>
+      <Scene title={events[i]} value={states[i]+'态'} note={i===4?'唤醒只代表可以运行，接下来还需要等待调度。':'跟踪同一进程，观察它如何在队列和 CPU 之间转移。'}>
+        <Cells items={['创建','就绪','执行','阻塞','终止']} active={[0,1,2,3,1,2,4][i]}/>
+        <Cells items={['P1',i===2||i===5?'占用 CPU':'未占用 CPU']} active={0}/>
+      </Scene>
+    }</Frames>
   }
+  const jobs = [24,2,3].map((burst,i)=>({id:'P'+(i+1),burst,arrival:0}))
+  const variants = [[],['fcfs'],['sjf'],['rr'],['rr','rr','rr'],['fcfs','sjf','rr']][step]
+  const runs = variants.map((algo,i)=>scheduleProcesses(jobs,algo,step===4?[1,4,24][i]:2))
+  const compare = step>=4
+  return <Frames key={step} count={compare ? 3 : runs[0].timeline.length} delay={compare?2200:1050}>{i=>{
+    const k=compare?i:0, run=runs[k], current=compare?null:run.timeline[i]
+    const title=variants[k].toUpperCase()+(variants[k]==='rr'?' · 时间片 '+(step===4?[1,4,24][i]:2)+' s':'')
+    return <Scene title={title} value={current?current.id+' · '+current.start+'–'+current.end+' s':'平均等待 '+run.averageWait.toFixed(2)+' s'}
+      note={step===4?'观察不同时间片下的切换次数。此例未计入切换耗时。':current?'三个进程同时到达，执行时间依次为 24、2、3 秒。条带的位置表示实际执行时间。':'对同一批进程，比较首次响应与平均等待时间。'}>
+      {jobs.map(job=><div key={job.id} className="job-row">
+        <b>{job.id}</b><div>{run.timeline.map((t,j)=> t.id===job.id &&
+          <i key={j} className={compare||j===i?'lit':''} style={{left:t.start/run.total*100+'%',width:(t.end-t.start)/run.total*100+'%'}}/>)}</div>
+        <span>{job.burst}s</span>
+      </div>)}
+      <span>{compare?'切换 '+run.contextSwitches+' 次':'平均等待 '+run.averageWait.toFixed(2)+' s'}</span>
+    </Scene>
+  }}</Frames>
 }
 
 function ProcessFiveStateLab() {

@@ -1,3 +1,4 @@
+import { Frames, Scene, Cells } from './StoryFrames'
 import React, { useEffect, useMemo, useState } from 'react'
 import { ExperimentHeader } from './AttentionExperiment'
 import DatabaseStory from './DatabaseStory'
@@ -69,205 +70,21 @@ function insertParent(root, left, key, right, order) {
 function snapshot(root, event, split) { const levels = [], nodes = {}, leaves = []; const visit = (node, depth) => { const copy = { id: node.id, leaf: node.leaf, keys: [...node.keys], children: node.children.map((child) => child.id) }; nodes[node.id] = copy; if (!levels[depth]) levels[depth] = []; levels[depth].push(copy); if (node.leaf) leaves.push(copy); else node.children.forEach((child) => visit(child, depth + 1)) }; visit(root, 0); return { root: nodes[root.id], levels, nodes, leaves, event, split } }
 function findPath(root, key, nodes, result = []) { if (!root) return result; result.push(root.id); if (root.leaf) return result; let index = 0; while (index < root.keys.length && key >= root.keys[index]) index += 1; return findPath(nodes[root.children[index]], key, nodes, result) }
 function BPlusTreeStoryVisual({ stageIndex }) {
-  return (
-    <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-      {/* 阶段 1: 磁盘 I/O 与高扇出矮树 */}
-      {stageIndex === 0 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '18px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '14px' }}>
-            <span style={{ color: '#38bdf8', fontSize: '1rem', fontWeight: 'bold' }}>磁盘 I/O 瓶颈：为什么数据库不用二叉树？</span>
-            <span style={{ background: '#3b82f6', color: '#fff', padding: '3px 10px', borderRadius: '4px', fontSize: '0.85rem' }}>
-              高扇出 (High Fan-out)
-            </span>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', background: '#1e293b', padding: '14px', borderRadius: '8px' }}>
-            <div style={{ background: '#0f172a', padding: '12px', borderRadius: '6px', border: '1px solid #ef4444' }}>
-              <div style={{ color: '#f87171', fontWeight: 'bold', fontSize: '0.9rem', marginBottom: '6px' }}>普通二叉搜索树 (BST / AVL)</div>
-              <div style={{ fontSize: '0.82rem', color: '#cbd5e1' }}>
-                • 每个节点仅存 1 个键、2 个分支<br />
-                • 1000 万条记录 ➔ 树高约 <strong>24 层</strong><br />
-                • 每次跳转都需要 1 次磁盘随机 I/O (每次 ~8ms)<br />
-                • 单次查询耗时：<strong>接近 200 ms！</strong>
-              </div>
-            </div>
-
-            <div style={{ background: '#0f172a', padding: '12px', borderRadius: '6px', border: '1.5px solid #10b981' }}>
-              <div style={{ color: '#10b981', fontWeight: 'bold', fontSize: '0.9rem', marginBottom: '6px' }}>B+ 树 (磁盘页友好设计)</div>
-              <div style={{ fontSize: '0.82rem', color: '#cbd5e1' }}>
-                • 单节点对应 1 个磁盘页 (16 KB)，存数百个键<br />
-                • 1000 万条记录 ➔ 树高仅 <strong>3 ~ 4 层</strong><br />
-                • 根页常驻内存，实际仅需 2~3 次磁盘 I/O<br />
-                • 单次查询耗时：<strong>微秒~毫秒级极速响应</strong>
-              </div>
-            </div>
-          </div>
-          <div style={{ marginTop: '10px', fontSize: '0.82rem', color: '#38bdf8', textAlign: 'center' }}>
-            “多叉矮胖”的核心设计让 B+ 树将昂贵的磁盘寻道次数降到最低。
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 2: 内部节点只做路标 */}
-      {stageIndex === 1 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '18px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '14px' }}>
-            <span style={{ color: '#a855f7', fontSize: '1rem', fontWeight: 'bold' }}>内部索引页：纯粹的分隔键与页指针</span>
-            <span style={{ background: '#a855f7', color: '#fff', padding: '3px 10px', borderRadius: '4px', fontSize: '0.85rem' }}>
-              路标导航
-            </span>
-          </div>
-
-          <div style={{ background: '#1e293b', padding: '16px', borderRadius: '8px' }}>
-            <div style={{ fontSize: '0.82rem', color: '#94a3b8', marginBottom: '8px' }}>4 阶内部索引页结构示例：</div>
-            <div style={{ display: 'flex', height: '48px', borderRadius: '6px', overflow: 'hidden', border: '2px solid #64748b' }}>
-              <div style={{ flex: 1, background: '#334155', color: '#38bdf8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '0.85rem' }}>Ptr 0 (&lt; 10)</div>
-              <div style={{ width: '60px', background: '#a855f7', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '1rem' }}>10</div>
-              <div style={{ flex: 1, background: '#334155', color: '#38bdf8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '0.85rem' }}>Ptr 1 [10, 20)</div>
-              <div style={{ width: '60px', background: '#a855f7', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '1rem' }}>20</div>
-              <div style={{ flex: 1, background: '#334155', color: '#38bdf8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '0.85rem' }}>Ptr 2 (&gt;= 20)</div>
-            </div>
-
-            <div style={{ marginTop: '12px', background: '#0f172a', padding: '10px', borderRadius: '6px', fontSize: '0.82rem', color: '#cbd5e1' }}>
-              <strong>为什么不在内部节点存整行记录？</strong><br />
-              若存整行数据（如数百字节），一个 16KB 页只能存几十条，导致扇出暴跌、树高剧增！只存 8 字节键 + 8 字节指针，能使一页容纳 1000+ 个分支！
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 3: 叶子节点汇总所有记录 */}
-      {stageIndex === 2 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '18px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '14px' }}>
-            <span style={{ color: '#10b981', fontSize: '1rem', fontWeight: 'bold' }}>叶子节点：真正的数据所在地与等长路径</span>
-            <span style={{ background: '#10b981', color: '#fff', padding: '3px 10px', borderRadius: '4px', fontSize: '0.85rem' }}>
-              平整叶底
-            </span>
-          </div>
-
-          <div style={{ background: '#1e293b', padding: '14px', borderRadius: '8px' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', marginBottom: '12px' }}>
-              <div style={{ background: '#0f172a', padding: '10px', borderRadius: '6px', border: '1px solid #10b981', textAlign: 'center' }}>
-                <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>叶子页 1</div>
-                <div style={{ color: '#10b981', fontWeight: 'bold', fontSize: '1rem', margin: '4px 0' }}>[ 4 , 7 , 9 ]</div>
-                <div style={{ fontSize: '0.75rem', color: '#64748b' }}>含主键 + 行指针</div>
-              </div>
-              <div style={{ background: '#0f172a', padding: '10px', borderRadius: '6px', border: '1px solid #10b981', textAlign: 'center' }}>
-                <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>叶子页 2</div>
-                <div style={{ color: '#10b981', fontWeight: 'bold', fontSize: '1rem', margin: '4px 0' }}>[ 12 , 15 , 18 ]</div>
-                <div style={{ fontSize: '0.75rem', color: '#64748b' }}>含主键 + 行指针</div>
-              </div>
-              <div style={{ background: '#0f172a', padding: '10px', borderRadius: '6px', border: '1px solid #10b981', textAlign: 'center' }}>
-                <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>叶子页 3</div>
-                <div style={{ color: '#10b981', fontWeight: 'bold', fontSize: '1rem', margin: '4px 0' }}>[ 21 , 25 , 30 ]</div>
-                <div style={{ fontSize: '0.75rem', color: '#64748b' }}>含主键 + 行指针</div>
-              </div>
-            </div>
-
-            <div style={{ fontSize: '0.82rem', color: '#cbd5e1', textAlign: 'center', background: '#0f172a', padding: '8px', borderRadius: '4px' }}>
-              无论查 key=4 还是 key=30，从根节点到叶子的跳转步数<strong>完全相同</strong>，查询响应极其平稳！
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 4: 节点分裂动效 */}
-      {stageIndex === 3 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '18px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '14px' }}>
-            <span style={{ color: '#f59e0b', fontSize: '1rem', fontWeight: 'bold' }}>容量溢出与节点分裂 (Node Split)</span>
-            <span style={{ background: '#f59e0b', color: '#1e293b', padding: '3px 10px', borderRadius: '4px', fontSize: '0.85rem', fontWeight: 'bold' }}>
-              自底向上生长
-            </span>
-          </div>
-
-          <div style={{ background: '#1e293b', padding: '14px', borderRadius: '8px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', marginBottom: '12px' }}>
-              <div style={{ background: '#ef4444', color: '#fff', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', fontSize: '0.9rem' }}>
-                叶节点满 [ 4, 7, 9, 12 ]
-              </div>
-              <span style={{ color: '#f59e0b', fontWeight: 'bold', fontSize: '1.2rem' }}>➔ 裂开 ➔</span>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                <div style={{ background: '#a855f7', color: '#fff', padding: '4px 10px', borderRadius: '4px', fontSize: '0.8rem', textAlign: 'center' }}>
-                  上推分隔键 9 到父页 ↑
-                </div>
-                <div style={{ display: 'flex', gap: '6px' }}>
-                  <div style={{ background: '#10b981', color: '#fff', padding: '6px 10px', borderRadius: '4px', fontSize: '0.85rem' }}>左页: [ 4, 7 ]</div>
-                  <div style={{ background: '#10b981', color: '#fff', padding: '6px 10px', borderRadius: '4px', fontSize: '0.85rem' }}>右页: [ 9, 12 ]</div>
-                </div>
-              </div>
-            </div>
-
-            <div style={{ background: '#0f172a', padding: '8px 12px', borderRadius: '6px', fontSize: '0.8rem', color: '#cbd5e1' }}>
-              若父节点也被推满，分裂会继续向上传播；只有当<strong>根节点分裂</strong>时，树才会拔高一层！
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 5: 叶链与双向扫描 */}
-      {stageIndex === 4 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '18px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '14px' }}>
-            <span style={{ color: '#10b981', fontSize: '1rem', fontWeight: 'bold' }}>叶子双向链表：范围查询的神器</span>
-            <span style={{ background: '#10b981', color: '#fff', padding: '3px 10px', borderRadius: '4px', fontSize: '0.85rem' }}>
-              WHERE val BETWEEN
-            </span>
-          </div>
-
-          <div style={{ background: '#1e293b', padding: '14px', borderRadius: '8px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px', background: '#0f172a', borderRadius: '6px', marginBottom: '12px' }}>
-              <div style={{ background: '#1e293b', padding: '6px 10px', borderRadius: '4px', border: '1px solid #10b981', color: '#10b981', fontWeight: 'bold' }}>
-                叶页 A: 4 · 7
-              </div>
-              <div style={{ color: '#10b981', fontWeight: 'bold', fontSize: '1.2rem' }}>⇄</div>
-              <div style={{ background: '#1e293b', padding: '6px 10px', borderRadius: '4px', border: '1.5px solid #f59e0b', color: '#f59e0b', fontWeight: 'bold' }}>
-                叶页 B: 9 · 12 · 15
-              </div>
-              <div style={{ color: '#10b981', fontWeight: 'bold', fontSize: '1.2rem' }}>⇄</div>
-              <div style={{ background: '#1e293b', padding: '6px 10px', borderRadius: '4px', border: '1px solid #10b981', color: '#10b981', fontWeight: 'bold' }}>
-                叶页 C: 18 · 21 · 25
-              </div>
-            </div>
-
-            <div style={{ fontSize: '0.82rem', color: '#cbd5e1' }}>
-              查询 <code>SELECT * WHERE id &gt;= 9 AND id &lt;= 21</code>：<br />
-              只需从根查一次找到起始键 9，后续直接顺着叶子链顺序向右扫描，无需再回到根节点折返！
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 6: 完整查询路径 */}
-      {stageIndex === 5 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '18px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '14px' }}>
-            <span style={{ color: '#38bdf8', fontSize: '1rem', fontWeight: 'bold' }}>自顶向下路由：查询 21 的点查路径</span>
-            <span style={{ background: '#3b82f6', color: '#fff', padding: '3px 10px', borderRadius: '4px', fontSize: '0.85rem' }}>
-              点查全流程
-            </span>
-          </div>
-
-          <div style={{ background: '#1e293b', padding: '14px', borderRadius: '8px' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-              <div style={{ background: '#3b82f6', color: '#fff', padding: '6px 16px', borderRadius: '6px', fontWeight: 'bold', fontSize: '0.9rem' }}>
-                根节点 [ 18 ] ➔ 21 &gt;= 18，选择右指针
-              </div>
-              <span style={{ color: '#38bdf8', fontWeight: 'bold' }}>↓</span>
-              <div style={{ background: '#a855f7', color: '#fff', padding: '6px 16px', borderRadius: '6px', fontWeight: 'bold', fontSize: '0.9rem' }}>
-                内部页 [ 21, 30 ] ➔ 21 落在 [21, 30) 区间，选择中指针
-              </div>
-              <span style={{ color: '#38bdf8', fontWeight: 'bold' }}>↓</span>
-              <div style={{ background: '#10b981', color: '#fff', padding: '6px 20px', borderRadius: '6px', fontWeight: 'bold', fontSize: '0.95rem' }}>
-                叶子页 [ 21, 25 ] ➔ 命中键 21，读取数据行！
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  )
+  const history = buildSnapshots([7,12,21,25,30,34],4)
+  const tree = history.at(-1)
+  const path = findPath(tree.root,21,tree.nodes)
+  const counts = [2,2,3,4,3,path.length]
+  return <Frames key={stageIndex} count={counts[stageIndex]} delay={1450}>{i=>{
+    const snap = stageIndex===3 ? history[i+3] : tree
+    const target = stageIndex===4 || stageIndex===2 ? snap.leaves[i].id : path[i]
+    return <Scene title={STORY[stageIndex][0]} value={stageIndex===3 ? snap.event : stageIndex===4 ? '顺序读取第 '+(i+1)+' 个叶页' : stageIndex===2 ? '叶页 '+(i+1) : i===0 ? '查找 21 · 读取根页' : '命中 21'}
+      note={stageIndex===3 ? '四阶示例中，叶页放入第四个键时分裂，并把右页首键复制到父节点。':STORY[stageIndex][2]}>
+      {snap.levels.map((level,d)=><React.Fragment key={d}>
+        {d>0 && <span>↓</span>}
+        <Cells items={level.map(node=>node.keys.join(' · '))} active={level.findIndex(node=>node.id===target)} />
+      </React.Fragment>)}
+    </Scene>
+  }}</Frames>
 }
 
 function parseKeys(text) { return [...new Set(text.split(/[，,\s]+/).filter(Boolean).map(Number).filter((value) => Number.isInteger(value) && value >= 0 && value <= 999))].slice(0, 18) }

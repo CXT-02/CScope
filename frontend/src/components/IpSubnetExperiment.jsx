@@ -1,3 +1,4 @@
+import { Frames, Scene, Cells } from './StoryFrames'
 import React, { useMemo, useState, useEffect, useRef } from 'react'
 import { ExperimentHeader } from './AttentionExperiment'
 import LearningCycle from './LearningCycle'
@@ -54,205 +55,21 @@ const STORY_STEPS = [
 ]
 
 function IpStoryVisual({ stageIndex }) {
-  const [andStep, setAndStep] = useState(0)
-
-  useEffect(() => {
-    setAndStep(0)
-    if (stageIndex === 2) { // 按位与扫描动效
-      const t = setTimeout(() => setAndStep(1), 1200)
-      return () => clearTimeout(t)
-    }
-  }, [stageIndex])
-
-  // 192.168.10.37 的 32 位二进制
-  const rawIpBits = '11000000101010000000101000100101'
-  const maskBits = '11111111111111111111111100000000'
-  const netBits = '11000000101010000000101000000000'
-  const bcastBits = '11000000101010000000101011111111'
-
-  return (
-    <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-      {/* 阶段 1: 4 个字节段分解 */}
-      {stageIndex === 0 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '18px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '14px' }}>
-            <span style={{ color: '#38bdf8', fontSize: '1rem', fontWeight: 'bold' }}>点分十进制 ➔ 4 字节 32 位二进制展开</span>
-            <span style={{ background: '#1e293b', color: '#f8fafc', padding: '3px 10px', borderRadius: '4px', fontSize: '0.85rem' }}>
-              IPv4 长度 = 4 Byte = 32 Bit
-            </span>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', margin: '14px 0' }}>
-            {[
-              { dec: '192', bin: '11000000' },
-              { dec: '168', bin: '10101000' },
-              { dec: '10', bin: '00001010' },
-              { dec: '37', bin: '00100101' }
-            ].map((byte, i) => (
-              <div key={i} style={{ background: '#1e293b', border: '1.5px solid #3b82f6', borderRadius: '8px', padding: '12px 8px', textAlign: 'center' }}>
-                <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>第 {i + 1} 字节</div>
-                <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#60a5fa', margin: '4px 0' }}>{byte.dec}</div>
-                <div style={{ fontSize: '0.92rem', fontFamily: 'monospace', color: '#f8fafc', background: '#090f1a', padding: '4px 2px', borderRadius: '4px', fontWeight: 'bold' }}>
-                  {byte.bin}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div style={{ textAlign: 'center', fontSize: '0.85rem', color: '#94a3b8', marginTop: '10px' }}>
-            每个点分段对应完整的 8 个二进制位（取值 0 ~ 255）。
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 2: CIDR /24 切刀 */}
-      {stageIndex === 1 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '18px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '14px' }}>
-            <span style={{ color: '#f59e0b', fontSize: '1rem', fontWeight: 'bold' }}>CIDR /24 边界切分：网络位与主机位</span>
-            <span style={{ background: '#f59e0b', color: '#1e293b', padding: '3px 10px', borderRadius: '4px', fontSize: '0.85rem', fontWeight: 'bold' }}>
-              /24 前缀
-            </span>
-          </div>
-
-          <div style={{ display: 'flex', height: '64px', borderRadius: '8px', overflow: 'hidden', border: '2px solid #334155', position: 'relative' }}>
-            {/* 前 24 位网络位 */}
-            <div style={{ width: '75%', background: '#2563eb', color: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-              <span style={{ fontSize: '1rem', fontWeight: 'bold' }}>网络前缀 (Network ID · 24 位)</span>
-              <span style={{ fontSize: '0.8rem', opacity: 0.9 }}>192.168.10.x</span>
-            </div>
-
-            {/* 激光切刀分界线 */}
-            <div style={{ width: '4px', background: '#ef4444', height: '100%', position: 'relative', zIndex: 2 }}>
-              <span style={{ position: 'absolute', top: '-22px', left: '-12px', background: '#ef4444', color: '#fff', fontSize: '0.72rem', padding: '1px 5px', borderRadius: '3px', fontWeight: 'bold' }}>
-                /24
-              </span>
-            </div>
-
-            {/* 后 8 位主机位 */}
-            <div style={{ width: '25%', background: '#ee6c4d', color: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-              <span style={{ fontSize: '0.95rem', fontWeight: 'bold' }}>主机号 (8 位)</span>
-              <span style={{ fontSize: '0.8rem', opacity: 0.9 }}>.37</span>
-            </div>
-          </div>
-
-          <div style={{ marginTop: '16px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-            <div style={{ background: '#1e293b', padding: '10px 14px', borderRadius: '6px', borderLeft: '3px solid #2563eb' }}>
-              <span style={{ color: '#93c5fd', fontSize: '0.85rem', fontWeight: 'bold' }}>网络位 (24 位)</span>
-              <div style={{ fontSize: '0.8rem', color: '#cbd5e1', marginTop: '2px' }}>决定子网属于哪个网段，全网路由依据。</div>
-            </div>
-            <div style={{ background: '#1e293b', padding: '10px 14px', borderRadius: '6px', borderLeft: '3px solid #ee6c4d' }}>
-              <span style={{ color: '#fca5a5', fontSize: '0.85rem', fontWeight: 'bold' }}>主机位 (8 位)</span>
-              <div style={{ fontSize: '0.8rem', color: '#cbd5e1', marginTop: '2px' }}>决定该子网内具体的第几台终端主机。</div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 3: 按位与运算扫描 */}
-      {stageIndex === 2 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '16px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
-            <span style={{ color: '#10b981', fontSize: '0.95rem', fontWeight: 'bold' }}>按位逻辑与 (AND) 提取网络地址</span>
-            <span style={{ color: andStep > 0 ? '#34d399' : '#94a3b8', fontSize: '0.85rem', fontWeight: 'bold' }}>
-              {andStep > 0 ? '运算完成：主机位已清零' : '扫描运算中...'}
-            </span>
-          </div>
-
-          <div style={{ fontFamily: 'monospace', fontSize: '0.88rem', background: '#1e293b', borderRadius: '8px', padding: '12px 14px', lineHeight: '1.8' }}>
-            <div style={{ color: '#93c5fd' }}>IP 地址: &nbsp;11000000.10101000.00001010.<span style={{ color: '#fca5a5' }}>00100101</span> (192.168.10.37)</div>
-            <div style={{ color: '#cbd5e1' }}>子网掩码: 11111111.11111111.11111111.<span style={{ color: '#94a3b8' }}>00000000</span> (255.255.255.0)</div>
-            <div style={{ borderBottom: '1px solid #475569', margin: '4px 0' }} />
-            <div style={{ color: '#34d399', fontWeight: 'bold' }}>
-              网络地址: 11000000.10101000.00001010.<span style={{ color: andStep > 0 ? '#fbbf24' : '#cbd5e1' }}>00000000</span> (192.168.10.0)
-            </div>
-          </div>
-
-          <div style={{ marginTop: '10px', fontSize: '0.82rem', color: '#94a3b8', textAlign: 'center' }}>
-            掩码中为 1 的位置原样保留 IP 网络位；掩码中为 0 的位置强制将 IP 主机位全清零。
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 4: 网络地址全 0 */}
-      {stageIndex === 3 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '18px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '14px' }}>
-            <span style={{ color: '#3b82f6', fontSize: '1rem', fontWeight: 'bold' }}>子网基准标识：网络地址 (全 0)</span>
-            <span style={{ background: '#2563eb', color: '#fff', padding: '3px 10px', borderRadius: '4px', fontSize: '0.85rem', fontWeight: 'bold' }}>
-              192.168.10.0
-            </span>
-          </div>
-
-          <div style={{ background: '#1e293b', padding: '16px', borderRadius: '8px', borderLeft: '4px solid #3b82f6' }}>
-            <div style={{ fontSize: '1.1rem', color: '#f8fafc', fontWeight: 'bold' }}>主机位状态：全为 0 (00000000)</div>
-            <div style={{ fontSize: '0.88rem', color: '#cbd5e1', marginTop: '6px', lineHeight: '1.6' }}>
-              它是整个子网地址池的<strong>绝对最小值</strong>。用于向路由器声明“本子网在此”，网络设备通过该地址将流量导向本子网路由器。
-            </div>
-          </div>
-
-          <div style={{ marginTop: '14px', padding: '10px 14px', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid #ef4444', borderRadius: '6px', color: '#fca5a5', fontSize: '0.85rem' }}>
-            严禁分配原则：不可将 .0 分配给普通电脑或手机，否则主机无法区分自己是单一终端还是网段标识。
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 5: 广播地址全 1 */}
-      {stageIndex === 4 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '18px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '14px' }}>
-            <span style={{ color: '#ef4444', fontSize: '1rem', fontWeight: 'bold' }}>子网全员通知：广播地址 (全 1)</span>
-            <span style={{ background: '#ef4444', color: '#fff', padding: '3px 10px', borderRadius: '4px', fontSize: '0.85rem', fontWeight: 'bold' }}>
-              192.168.10.255
-            </span>
-          </div>
-
-          <div style={{ background: '#1e293b', padding: '16px', borderRadius: '8px', borderLeft: '4px solid #ef4444' }}>
-            <div style={{ fontSize: '1.1rem', color: '#f8fafc', fontWeight: 'bold' }}>主机位状态：全为 1 (11111111)</div>
-            <div style={{ fontSize: '0.88rem', color: '#cbd5e1', marginTop: '6px', lineHeight: '1.6' }}>
-              它是整个子网地址池的<strong>绝对最大值</strong>。目的 IP 为此地址的报文会被局域网二层交换机洪泛（Flooding），子网内全部主机网卡均须接收解析。
-            </div>
-          </div>
-
-          <div style={{ marginTop: '14px', padding: '10px 14px', background: 'rgba(245, 158, 11, 0.1)', border: '1px solid #f59e0b', borderRadius: '6px', color: '#fde68a', fontSize: '0.85rem' }}>
-            典型应用：ARP 地址解析协议、DHCP Discover 广播探测、局域网设备自发现。
-          </div>
-        </div>
-      )}
-
-      {/* 阶段 6: 可用主机容量推导 */}
-      {stageIndex === 5 && (
-        <div style={{ background: '#0f172a', border: '1.5px solid #334155', borderRadius: '10px', padding: '18px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
-            <span style={{ color: '#10b981', fontSize: '1rem', fontWeight: 'bold' }}>有效主机范围与容量计算公式</span>
-            <span style={{ background: '#10b981', color: '#fff', padding: '3px 10px', borderRadius: '4px', fontSize: '0.85rem', fontWeight: 'bold' }}>
-              2^8 - 2 = 254 台
-            </span>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', margin: '14px 0' }}>
-            <div style={{ background: '#1e293b', padding: '12px', borderRadius: '6px', textAlign: 'center' }}>
-              <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>第一个可用主机 IP</div>
-              <div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: '#38bdf8', marginTop: '4px' }}>192.168.10.1</div>
-              <div style={{ fontSize: '0.75rem', color: '#64748b' }}>网络地址 + 1 (通常作为网关)</div>
-            </div>
-
-            <div style={{ background: '#1e293b', padding: '12px', borderRadius: '6px', textAlign: 'center' }}>
-              <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>最后一个可用主机 IP</div>
-              <div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: '#38bdf8', marginTop: '4px' }}>192.168.10.254</div>
-              <div style={{ fontSize: '0.75rem', color: '#64748b' }}>广播地址 - 1</div>
-            </div>
-          </div>
-
-          <div style={{ background: 'rgba(56, 189, 248, 0.1)', border: '1px solid #38bdf8', borderRadius: '6px', padding: '10px 14px', textAlign: 'center' }}>
-            <span style={{ color: '#38bdf8', fontWeight: 'bold', fontSize: '0.9rem' }}>
-              公式：可用主机数 = 2^(32 - 前缀) - 2 （必须剔除全 0 网络与全 1 广播）
-            </span>
-          </div>
-        </div>
-      )}
-    </div>
-  )
+  const octets = [192, 168, 10, 37]
+  const result=subnet(octets,24)
+  const lastOf=address=>Number(address.split('.').at(-1))
+  const variants = [37,37,lastOf(result.network),lastOf(result.network),lastOf(result.broadcast),lastOf(result.first)]
+  return <Frames key={stageIndex} count={stageIndex === 0 ? 4 : stageIndex === 5 ? 2 : 8} delay={800}>{i => {
+    const last = stageIndex === 5 && i ? lastOf(result.last) : variants[stageIndex]
+    const bits = (stageIndex ? last : octets[i]).toString(2).padStart(8,'0')
+    const captions = ['第 ' + (i+1) + ' 个字节','网络 24 位 · 主机 8 位','37 AND 0 = 0','网络地址','广播地址','可用主机 · '+result.usable+' 个']
+    return <Scene title={captions[stageIndex]} value={stageIndex ? '192.168.10.' + last : octets[i] + ' → ' + bits}
+      note={['每个十进制分量都占 8 位。','前三个字节固定，观察最后 8 位主机号。','上方为 37 的二进制位，掩码末字节全为 0。','主机位清零，得到子网起点。','主机位全部置 1，得到广播地址。','首个可用地址与末个可用地址交替显示。'][stageIndex]}>
+      <Cells items={[192,168,10,last]} active={stageIndex ? 3 : i} />
+      {stageIndex===2 && <Cells items={[...'00100101']} active={i} />}
+      <Cells items={[...bits]} active={stageIndex > 0 && stageIndex < 5 ? i : -1} done={8}/>
+    </Scene>
+  }}</Frames>
 }
 
 function IpStory() {
@@ -270,7 +87,7 @@ function IpStory() {
           }
           return prev + 1
         })
-      }, 4200)
+      }, 7300)
     } else {
       clearInterval(timerRef.current)
     }
@@ -307,7 +124,7 @@ function IpStory() {
         ))}
       </nav>
 
-      <div className="story-stage" style={{ display: 'grid', gridTemplateColumns: '35% 65%', gap: '20px', minHeight: '340px' }}>
+      <div className="story-stage" key={step}>
         <div className="story-copy" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <div>
             <span style={{ fontSize: '0.85rem', color: '#2f8fe3', fontWeight: 'bold' }}>{cur.kicker}</span>
@@ -320,7 +137,7 @@ function IpStory() {
           </aside>
         </div>
 
-        <div className="story-visual" style={{ background: '#0a101d', borderRadius: '12px', padding: '18px', border: '1px solid #1e293b', display: 'flex', alignItems: 'center' }}>
+        <div className="story-visual">
           <IpStoryVisual stageIndex={step} />
         </div>
       </div>

@@ -1,7 +1,20 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 
-export default function DatabaseStory({ title, subtitle, steps, badge, renderVisual }) {
+export default function DatabaseStory({ title, subtitle, steps, badge, renderVisual, durations }) {
   const [step, setStep] = useState(0)
+  const [playing, setPlaying] = useState(false)
+  useEffect(() => {
+    if (!playing) return
+    const timer = setTimeout(() => {
+      if (step === steps.length - 1) setPlaying(false)
+      else setStep(step + 1)
+    }, durations?.[step] ?? 9000)
+    return () => clearTimeout(timer)
+  }, [playing, step, steps.length, durations?.[step]])
+  function select(index) {
+    setPlaying(false)
+    setStep(index)
+  }
   const current = steps[step]
   return (
     <section className="transformer-story db-story">
@@ -18,14 +31,14 @@ export default function DatabaseStory({ title, subtitle, steps, badge, renderVis
           <button
             className={`${step === index ? 'active' : ''} ${index < step ? 'passed' : ''}`}
             key={item[0]}
-            onClick={() => setStep(index)}
+            onClick={() => select(index)}
           >
             <i>{index < step ? '✓' : index + 1}</i>
             <span>{item[0]}</span>
           </button>
         ))}
       </nav>
-      <div className="story-stage">
+      <div className="story-stage" key={step}>
         <div className="story-copy">
           <span>0{step + 1} · 数据库原理</span>
           <h3>{current[1]}</h3>
@@ -50,9 +63,12 @@ export default function DatabaseStory({ title, subtitle, steps, badge, renderVis
         </div>
       </div>
       <footer className="story-controls">
-        <button disabled={!step} onClick={() => setStep(step - 1)}>← 上一步</button>
-        <button className="story-play" onClick={() => setStep((step + 1) % steps.length)}>播放下一幕</button>
-        <button disabled={step === steps.length - 1} onClick={() => setStep(step + 1)}>下一步 →</button>
+        <button disabled={!step} onClick={() => select(step - 1)}>← 上一步</button>
+        <button className="story-play" onClick={() => {
+          if (!playing && step === steps.length - 1) setStep(0)
+          setPlaying(!playing)
+        }}>{playing ? '暂停讲解' : '▶ 自动播放'}</button>
+        <button disabled={step === steps.length - 1} onClick={() => select(step + 1)}>下一步 →</button>
       </footer>
     </section>
   )
