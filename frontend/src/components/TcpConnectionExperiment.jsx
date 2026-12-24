@@ -24,7 +24,7 @@ const STORY_STEPS = [
     step: 3,
     kicker: '03 · 第二次握手',
     title: '服务器确认并同步：SYN + ACK 报文',
-    summary: '服务器收到请求后，若同意连接，则随机生成自己的初始序列号 seq=y（如 seq=300），并对客户端序列号进行确认 ack=x+1（如 ack=101），发送 SYN=1, ACK=1 报文。服务器状态进入 SYN-RCVD。',
+    summary: '服务器收到请求后，若同意连接，则随机生成自己的初始序列号 seq=y（如 seq=500），并对客户端序列号进行确认 ack=x+1（如 ack=101），发送 SYN=1, ACK=1 报文。服务器状态进入 SYN-RCVD。',
     why: '此报文一举两得：既向客户端确认了接收能力，又向客户端同步了服务器的发送序列号。',
     visual: 'syn_ack'
   },
@@ -32,7 +32,7 @@ const STORY_STEPS = [
     step: 4,
     kicker: '04 · 第三次握手',
     title: '客户端最终确认：ACK 报文与双向导通',
-    summary: '客户端收到 SYN+ACK 后，发送确认报文 ACK=1，确认号 ack=y+1（如 ack=301），自己的序号 seq=x+1。客户端进入 ESTABLISHED；服务器收到后也进入 ESTABLISHED，连接正式建立！',
+    summary: '客户端收到 SYN+ACK 后，发送确认报文 ACK=1，确认号 ack=y+1（如 ack=501），自己的序号 seq=x+1。客户端进入 ESTABLISHED；服务器收到后也进入 ESTABLISHED，连接正式建立！',
     why: '为什么不是两次握手？两次握手无法防止已失效的历史连接请求突然到达服务器而导致服务器单方面错误开辟资源。',
     visual: 'ack3'
   },
@@ -67,8 +67,8 @@ function TcpStoryVisual({ stageIndex }) {
   const phases = [
     [['客户端','发送请求','服务器','已建立连接时，双方都可以独立发送数据。'],['客户端','返回数据','服务器','两个方向各自维护序号与确认号。',true]],
     [['客户端','SYN · seq 100','服务器','客户端从 CLOSED 进入 SYN-SENT。']],
-    [['客户端','SYN + ACK','服务器','服务器选择初始序号 300，确认号为 101。',true]],
-    [['客户端','ACK · ack 301','服务器','客户端发送 seq 101。服务器收到确认后进入 ESTABLISHED。']],
+    [['客户端','SYN + ACK','服务器','服务器选择初始序号 500，确认号为 101。',true]],
+    [['客户端','ACK · ack 501','服务器','客户端发送 seq 101。服务器收到确认后进入 ESTABLISHED。']],
     [['客户端','FIN','服务器','客户端关闭发送方向。'],['客户端','ACK','服务器','服务器确认，仍可发送剩余数据。',true],['客户端','FIN','服务器','服务器也准备关闭。',true],['客户端','ACK','服务器','客户端发出最终确认，进入 TIME-WAIT。']],
     [['客户端','最后一次 ACK','服务器','启动 2MSL 等待。'],['客户端','重传 FIN','服务器','若确认丢失，服务器可能再次发送 FIN。',true],['客户端','重发 ACK','服务器','重新计时，等待 2MSL 后关闭。']],
     [['客户端','SYN 丢失','途中丢失','服务器没有收到请求。'],['客户端','超时重发 SYN','服务器','重传沿用原序号。'],['客户端','SYN + ACK','服务器','服务器发回确认，握手继续。',true]]
@@ -219,6 +219,39 @@ function buildSteps(phase, loss) {
 
 function st(title, message, client, server, packet = null, seq = null, lost = false) {
   return { title, message, client, server, packet, seq, lost }
+}
+
+function nextPrediction(steps, index) {
+  const current = steps[index]
+  const next = steps[index + 1]
+  if (!next) return null
+  if (current.lost) return {
+    prompt: '丢包后，超时触发哪一种重传？',
+    choices: ['SYN 重传', 'FIN 重传', 'SYN + ACK 重传'],
+    answer: next.packet,
+    reason: '发送方重传丢失的控制报文，沿用原序号。' + next.seq
+  }
+  if (next.packet === 'ACK') return {
+    prompt: '下一份 ACK 的确认号是多少？',
+    choices: current.packet === 'FIN' && current.client === 'FIN-WAIT-1'
+      ? ['200', '201', '202'] : current.packet.startsWith('FIN')
+        ? ['701', '700', '201'] : ['101', '500', '501'],
+    answer: next.seq.match(/ACK=(\d+)/)[1],
+    reason: current.seq.split(',')[0] + '，' + (current.packet.startsWith('FIN') ? 'FIN' : 'SYN') + ' 占用一个序号，确认号应加一。'
+  }
+  if (current.client === 'TIME-WAIT') return {
+    prompt: '等待 2MSL 后，客户端进入哪个状态？',
+    choices: ['CLOSE-WAIT', 'CLOSED', 'LAST-ACK'],
+    answer: next.client,
+    reason: next.message
+  }
+  if (index === 0) return {
+    prompt: '客户端发出第一个报文后进入哪个状态？',
+    choices: ['SYN-SENT', 'ESTABLISHED', 'FIN-WAIT-1'],
+    answer: next.client,
+    reason: next.message
+  }
+  return null
 }
 
 function TcpDiagram({ steps, index }) {
@@ -403,11 +436,20 @@ export default function TcpConnectionExperiment({ experiment }) {
 
   const steps = useMemo(() => buildSteps(phase, loss), [phase, loss])
   const step = steps[index]
+  const prediction = nextPrediction(steps, index)
+  const [feedback, setFeedback] = useState(null)
 
-  useEffect(() => {
+  function resetTimeline() {
     setIndex(0)
     setPlaying(false)
-  }, [phase, loss])
+    setFeedback(null)
+  }
+
+  function moveTo(target) {
+    setPlaying(false)
+    setFeedback(null)
+    setIndex(target)
+  }
 
   useEffect(() => {
     if (!playing) return
@@ -445,16 +487,16 @@ export default function TcpConnectionExperiment({ experiment }) {
           </div>
 
           <div className="nn-neuron-tabs">
-            <button className={phase === 'open' ? 'active' : ''} onClick={() => setPhase('open')}>
+            <button className={phase === 'open' ? 'active' : ''} onClick={() => { resetTimeline(); setPhase('open') }}>
               三次握手 (Connect)
             </button>
-            <button className={phase === 'close' ? 'active' : ''} onClick={() => setPhase('close')}>
+            <button className={phase === 'close' ? 'active' : ''} onClick={() => { resetTimeline(); setPhase('close') }}>
               四次挥手 (Disconnect)
             </button>
           </div>
 
           <label className="cnn-toggle" style={{ marginTop: '12px' }}>
-            <input type="checkbox" checked={loss} onChange={e => setLoss(e.target.checked)} />
+            <input type="checkbox" checked={loss} onChange={e => { resetTimeline(); setLoss(e.target.checked) }} />
             <span>
               <strong>模拟控制报文丢失 (Loss)</strong>
               <small>观察 RTO 超时后如何自动重传恢复</small>
@@ -472,17 +514,15 @@ export default function TcpConnectionExperiment({ experiment }) {
             min="0"
             max={steps.length - 1}
             value={index}
-            onChange={e => {
-              setIndex(Number(e.target.value))
-              setPlaying(false)
-            }}
+            aria-label="TCP 时序步数"
+            onChange={e => moveTo(Number(e.target.value))}
           />
 
           <div className="step-buttons">
-            <button disabled={!index} onClick={() => setIndex(index - 1)}>
+            <button disabled={!index} onClick={() => moveTo(index - 1)}>
               ← 上一步
             </button>
-            <button disabled={index === steps.length - 1} onClick={() => setIndex(index + 1)}>
+            <button disabled={index === steps.length - 1} onClick={() => moveTo(index + 1)}>
               下一步 →
             </button>
           </div>
@@ -491,11 +531,34 @@ export default function TcpConnectionExperiment({ experiment }) {
             className="tree-play"
             onClick={() => {
               if (index === steps.length - 1) setIndex(0)
+              setFeedback(null)
               setPlaying(v => !v)
             }}
           >
             {playing ? '暂停' : index === steps.length - 1 ? '重新播放' : '▶ 自动播放时序'}
           </button>
+
+          <div aria-live="polite">
+            {feedback && <div className="live-explanation">
+              <strong>{feedback.choice === feedback.answer ? '预测正确' : '你选了 ' + feedback.choice + '，实际为 ' + feedback.answer}</strong>
+              <p>{feedback.reason}</p>
+              <button className="mini-reset-btn" onClick={() => moveTo(index - 1)}>回到上一步再试</button>
+            </div>}
+          </div>
+          {!playing && prediction && (
+            <div className="live-explanation" role="group" aria-label={prediction.prompt}>
+              <span>预测下一步 · 选择后推进一帧</span>
+              <strong>{prediction.prompt}</strong>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+                {prediction.choices.map(choice => (
+                  <button key={choice} className="mini-reset-btn" onClick={() => {
+                    setFeedback({ ...prediction, choice })
+                    setIndex(index + 1)
+                  }}>{choice}</button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="live-explanation" style={{ marginTop: '14px' }}>
             <span>{step.packet ? `报文标志：${step.packet}` : '连接状态'}</span>

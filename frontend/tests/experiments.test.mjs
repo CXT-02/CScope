@@ -42,6 +42,18 @@ check('Convolution', 'maxPool([[1,2,3],[4,5,6],[7,8,9]])',[[5,6],[8,9]])
 check('Attention', "strongestAttention({data:{tokens:['A','B'],weights:[[.9,.1],[.6,.4]]}},0,0).includes('B → A')")
 check('Scheduling', "scheduleProcesses([{id:'P1',arrival:2,burst:4}],'fcfs',1).total",6)
 check('MemoryPartition', "simulateAllocate('first',[{name:'X',size:1}]).at(-1).segments.some(s=>s.name==='X' && s.size===1)")
+check('TcpConnection', `['open','close'].flatMap(phase => [false,true].map(loss => {
+  const steps = buildSteps(phase, loss)
+  return steps.flatMap((step, index) => {
+    const prediction = nextPrediction(steps, index)
+    if (!prediction) return []
+    if (prediction.choices.filter(c => c === prediction.answer).length !== 1) throw Error(prediction.prompt)
+    return [prediction.answer]
+  })
+}))`, [
+  ['SYN-SENT','501'], ['SYN-SENT','SYN + ACK 重传','501'],
+  ['FIN-WAIT-1','201','701','CLOSED'], ['FIN-WAIT-1','201','FIN 重传','701','CLOSED']
+])
 check('SlidingWindow', 'simulate(4,3).at(-1).acked.length',12)
 check('TcpConnection', "buildSteps('open','none').at(-1).server",'ESTABLISHED')
 check('DnsResolution', "buildDns(Object.keys(DOMAINS)[0],true).length < buildDns(Object.keys(DOMAINS)[0],false).length")
