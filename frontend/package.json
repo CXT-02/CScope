@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "test": "node --test tests/learning.test.mjs tests/experiments.test.mjs",
+    "test": "node --test tests/learning.test.mjs tests/experiments.test.mjs tests/reviewFlow.test.mjs",
     "build": "vite build",
     "preview": "vite preview"
   },
@@ -15,6 +15,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.1",
+    "react-test-renderer": "18.3.1",
     "vite": "^5.4.8"
   }
 }
