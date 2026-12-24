@@ -1,3 +1,4 @@
+import StepPrediction from './StepPrediction'
 import { Frames, Scene, Cells, Exchange } from './StoryFrames'
 import React, { useEffect, useMemo, useState } from 'react'
 import { ExperimentHeader } from './AttentionExperiment'
@@ -16,6 +17,16 @@ const PRESETS = {
   exam: { label: '测评 · 直接映射', values: [0, 4, 0, 4, 8, 4].map(block => block * 4) },
   locality: { label: '局部性序列', values: [0, 4, 0, 4, 8, 0, 4, 8] },
   conflict: { label: '冲突序列', values: [0, 16, 32, 0, 16, 32, 0, 16] },
+}
+
+function cachePrediction(next) {
+  if (!next) return null
+  return {
+    prompt: '访问地址 ' + next.address + '（块 B' + next.block + '）会怎样？',
+    choices: ['命中', '装入空行', '替换已有块'],
+    answer: next.hit ? '命中' : next.replaced === null ? '装入空行' : '替换已有块',
+    reason: next.reason
+  }
 }
 
 export default function CacheMappingExperiment({ experiment, input, review }) {
@@ -55,6 +66,8 @@ export default function CacheMappingExperiment({ experiment, input, review }) {
       <input className="step-slider" type="range" min="0" max={Math.max(0, simulation.length - 1)} value={Math.min(step, Math.max(0, simulation.length - 1))} onChange={(e) => { setStep(Number(e.target.value)); setPlaying(false) }} />
       <div className="step-buttons"><button disabled={step === 0} onClick={() => setStep(step - 1)}>← 上一次</button><button disabled={step >= simulation.length - 1} onClick={() => setStep(step + 1)}>下一次 →</button></div>
       <button className="tree-play" disabled={!simulation.length} onClick={() => { if (step >= simulation.length - 1) setStep(0); setPlaying((value) => !value) }}>{playing ? '暂停访问' : '▶ 连续访问'}</button>
+      {!playing && simulation.length > 1 && <StepPrediction key={mode + ':' + sequenceText}
+        position={step} task={cachePrediction(simulation[step + 1])} advance={setStep} />}
       <div className={`cache-result ${current.hit ? 'hit' : 'miss'}`}><span>{current.hit ? 'CACHE HIT' : 'CACHE MISS'}</span><strong>{current.hit ? '命中：直接读取该行' : current.replaced !== null ? `缺失：替换块 ${current.replaced}` : '缺失：装入空闲行'}</strong><p>{current.reason}</p></div>
     </aside><section className="visual-panel cache-visual">
       <div className="visual-toolbar"><div><strong>8 位地址与 4 行 Cache</strong><span>块大小固定为 4 B，因此最低 2 位始终是块内偏移。</span></div><span className="source-chip">地址 {current.address}</span></div>
@@ -84,7 +97,7 @@ function simulate(sequence, mode) {
       lines[lineIndex] = { block, tag: tagFor(block, mode), last: time }
     } else lines[lineIndex] = { ...lines[lineIndex], last: time }
     const target = mode === 'direct' ? set : lineIndex
-    const reason = hit ? `块 B${block} 已在 ${lineName(lineIndex, mode)}，Tag 匹配。` : replaced === null ? `候选位置有空行，把主存块 B${block} 调入。` : `候选位置已满，按 LRU 淘汰 B${replaced}，装入 B${block}。`
+    const reason = hit ? `块 B${block} 已在 ${lineName(lineIndex, mode)}，Tag 匹配。` : replaced === null ? `候选位置有空行，把主存块 B${block} 调入。` : mode === 'direct' ? `行 ${lineIndex} 是唯一候选行，B${block} 替换 B${replaced}。` : `候选位置已满，按 LRU 淘汰 B${replaced}，装入 B${block}。`
     return { address, block, set, target, lineIndex, hit, replaced, reason, lines: lines.map((line) => ({ ...line })) }
   })
 }

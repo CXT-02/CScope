@@ -1,3 +1,4 @@
+import StepPrediction from './StepPrediction'
 import { Frames, Scene, Cells } from './StoryFrames'
 import React, { useEffect, useMemo, useState, useRef } from 'react'
 import { ExperimentHeader } from './AttentionExperiment'
@@ -266,6 +267,17 @@ function explainCycle(schedule, cycle) {
   }
 }
 
+function pipelinePrediction(schedule, cycle) {
+  if (cycle >= schedule.cycles) return null
+  const cells = schedule.rows.map(row => row.cells[cycle])
+  return {
+    prompt: '第 ' + (cycle + 1) + ' 周期会发生什么？',
+    choices: ['正常推进', '数据停顿', '分支冲刷'],
+    answer: cells.includes('STALL') ? '数据停顿' : cells.includes('FLUSH') ? '分支冲刷' : '正常推进',
+    reason: explainCycle(schedule, cycle + 1).text
+  }
+}
+
 export default function CpuPipelineExperiment({ experiment }) {
   const [scenario, setScenario] = useState('data')
   const [forwarding, setForwarding] = useState(true)
@@ -374,6 +386,8 @@ export default function CpuPipelineExperiment({ experiment }) {
           >
             {playing ? '暂停推进' : cycle >= schedule.cycles ? '重新开始' : '▶ 自动时钟推进'}
           </button>
+          {!playing && <StepPrediction key={scenario + ':' + forwarding} position={cycle}
+            task={pipelinePrediction(schedule, cycle)} advance={setCycle} />}
 
           <label className="field-block" style={{ marginTop: '12px' }}>
             <span>推进速度</span>

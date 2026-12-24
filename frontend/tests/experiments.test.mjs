@@ -33,6 +33,26 @@ check('PageReplacement', "['fifo','lru','opt'].map(a=>simulate(DEFAULT,3,a).at(-
 check('Dijkstra', "buildSteps(['A','B','C'].map(id=>({id})),[['A','B',9],['A','C',2],['C','B',3]],'A').at(-1).distances.B",5)
 check('IpSubnet', 'subnet([192,168,1,137],26).broadcast','192.168.1.191')
 check('CacheMapping', "['direct','set'].map(m=>simulate([0,16,0,16],m).filter(s=>s.hit).length)",[0,2])
+check('CacheMapping', `['direct','set','fully'].map(mode =>
+  simulate([0,16,0], mode).map(s => cachePrediction(s).answer))`, [
+  ['装入空行','替换已有块','替换已有块'],
+  ['装入空行','装入空行','命中'],
+  ['装入空行','装入空行','命中']
+])
+check('CpuPipeline', `[['ideal',false,1],['data',false,1],['data',true,2],['control',false,2]]
+  .map(([scenario,forward,cycle]) => {
+    const s = buildSchedule(scenario,forward)
+    if (pipelinePrediction(s,s.cycles)) throw Error('end')
+    return pipelinePrediction(s,cycle).answer
+  })`, ['正常推进','数据停顿','数据停顿','分支冲刷'])
+check('Deadlock', `(() => {
+  const before = JSON.stringify(INITIAL_BANKER)
+  const {available,processes} = INITIAL_BANKER
+  const decisions = [['P1',[1,0,2]],['P1',[2,0,0]],['P0',[4,0,0]],['P0',[0,0,2]],['P1',[-1,0,0]],['P1',[0.5,0,0]]]
+    .map(([id,vec]) => evaluateRequest(available,processes,id,vec))
+  if (JSON.stringify(INITIAL_BANKER) !== before || decisions.slice(1).some(d => d.available)) throw Error('unsafe mutation')
+  return [decisions[0].available,...decisions.map(d => d.answer || 'invalid')]
+})()`, [[2,3,0],'可以分配','超出需求','资源不足','分配后不安全','invalid','invalid'])
 check('CpuPipeline', "buildSchedule('ideal',false).cycles",8)
 check('InstructionCycle', 'buildProgram().at(-1).memory[7]',21)
 check('NumberRepresentation', 'complementInfo(127,1).signedResult',-128)

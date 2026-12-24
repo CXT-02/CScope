@@ -1,3 +1,4 @@
+import StepPrediction from './StepPrediction'
 import { Frames, Scene, Cells, Exchange } from './StoryFrames'
 import React,{useEffect,useMemo,useState}from'react'
 import{ExperimentHeader}from'./AttentionExperiment'
@@ -135,6 +136,27 @@ function runSafetyCheck(available, processes) {
   return { isSafe, safeSeq, steps }
 }
 
+function evaluateRequest(bankerAvail, bankerProcs, reqProc, reqVector) {
+  if (reqVector.some(r => !Number.isInteger(r) || r < 0 || r > 5)) {
+    return { reason: '每种资源的申请量须为 0 到 5 的整数。' }
+  }
+  const proc = bankerProcs.find(p => p.id === reqProc)
+  const need = proc.max.map((m, i) => m - proc.allocation[i])
+  if (reqVector.some((r, i) => r > need[i])) {
+    return { answer: '超出需求', reason: reqProc + ' 的剩余需求为 [' + need.join(', ') + ']，申请超过 Need。' }
+  }
+  if (reqVector.some((r, i) => r > bankerAvail[i])) {
+    return { answer: '资源不足', reason: '可用资源为 [' + bankerAvail.join(', ') + ']，需等待其他进程释放。' }
+  }
+  const available = bankerAvail.map((a, i) => a - reqVector[i])
+  const processes = bankerProcs.map(p => p !== proc ? p : {
+    ...p, allocation: p.allocation.map((v, i) => v + reqVector[i])
+  })
+  const check = runSafetyCheck(available, processes)
+  if (!check.isSafe) return { answer: '分配后不安全', reason: '试分配后可用资源为 [' + available.join(', ') + ']，找不到完整安全序列。拒绝本次申请。' }
+  return { answer: '可以分配', reason: '可行安全序列为 ' + check.safeSeq.join(' → ') + '。', available, processes }
+}
+
 export default function DeadlockExperiment({ experiment }) {
   const [activeTab, setActiveTab] = useState('detection') // 'detection' | 'prevention' | 'banker'
 
@@ -259,37 +281,14 @@ export default function DeadlockExperiment({ experiment }) {
   }
 
   // 银行家算法模拟请求
+  const decision = evaluateRequest(bankerAvail, bankerProcs, reqProc, reqVector)
   function handleBankerRequest() {
-    const pIdx = bankerProcs.findIndex(p => p.id === reqProc)
-    const proc = bankerProcs[pIdx]
-    const need = proc.max.map((m, i) => m - proc.allocation[i])
-
-    // 检查 1: Request <= Need
-    if (reqVector.some((r, i) => r > need[i])) {
-      setBankerFeedback(`❌ 申请错误：${reqProc} 申请的资源量超过了其声明的最大需求 Need！`)
-      return
+    if (decision.available) {
+      setBankerAvail(decision.available)
+      setBankerProcs(decision.processes)
     }
-    // 检查 2: Request <= Available
-    if (reqVector.some((r, i) => r > bankerAvail[i])) {
-      setBankerFeedback(`⏳ 资源不足：当前系统可用资源 Available 不足，${reqProc} 必须等待！`)
-      return
-    }
-
-    // 试探性分配
-    const tempAvail = bankerAvail.map((a, i) => a - reqVector[i])
-    const tempProcs = bankerProcs.map((p, i) => i === pIdx ? {
-      ...p,
-      allocation: p.allocation.map((val, idx) => val + reqVector[idx])
-    } : p)
-
-    const check = runSafetyCheck(tempAvail, tempProcs)
-    if (check.isSafe) {
-      setBankerAvail(tempAvail)
-      setBankerProcs(tempProcs)
-      setBankerFeedback(`✅【安全分配通过】系统预演发现安全序列 < ${check.safeSeq.join(', ')} >，资源已安全下发给 ${reqProc}！`)
-    } else {
-      setBankerFeedback(`⚠️【银行家算法拦截】若分配将导致系统进入“不安全状态”（找不到安全序列），系统拒绝分配，避免死锁！`)
-    }
+    setBankerFeedback(reqProc + ' 申请 [' + reqVector.join(', ') + '] · ' +
+      (decision.available ? '已分配。' : '未分配。') + decision.reason)
   }
 
   return (
@@ -592,10 +591,14 @@ export default function DeadlockExperiment({ experiment }) {
                   <label>B: <input type="number" min="0" max="5" value={reqVector[1]} onChange={(e) => setReqVector([reqVector[0], Number(e.target.value), reqVector[2]])} /></label>
                   <label>C: <input type="number" min="0" max="5" value={reqVector[2]} onChange={(e) => setReqVector([reqVector[0], reqVector[1], Number(e.target.value)])} /></label>
                   <button type="button" className="btn-exec-req" onClick={handleBankerRequest}>
-                    银行家安全性预演分配
+                    检查并执行安全分配
                   </button>
                 </div>
-                <div className="banker-msg-box">{bankerFeedback}</div>
+                {decision.answer ? <StepPrediction key={[reqProc, ...reqVector, ...bankerAvail].join(':')}
+                  position={0} task={{ ...decision, prompt: reqProc + ' 的申请会通过吗？',
+                    choices: ['可以分配', '超出需求', '资源不足', '分配后不安全'] }} />
+                  : <p role="alert">{decision.reason}</p>}
+                <div className="banker-msg-box" role="status">{bankerFeedback}</div>
               </div>
             </div>
 
