@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react'
 import { useLearningProfile } from './LearningProfileContext'
-import { canonicalCourse, canonicalLab, examKey, cacheQuestion, EXAM_QUESTIONS } from '../lib/examRegistry'
+import { canonicalCourse, canonicalLab, examKey, questionPreset, EXAM_QUESTIONS } from '../lib/examRegistry'
 import { experiments } from '../lib/experimentRegistry'
 
 function readSaved(key, fallback) {
@@ -258,7 +258,7 @@ export default function MistakeNotebook({ onOpenExperiment }) {
                   className="jump-lab-btn"
                   onClick={() => onOpenExperiment(item.labId, item.id)}
                 >
-                  {item.id === cacheQuestion ? '带入题目地址验证 →' : '进入相关实验 →'}
+                  {questionPreset(item.id, item.labId) ? '带入题目参数验证 →' : '进入相关实验 →'}
                 </button>
               </div>}
             </div>

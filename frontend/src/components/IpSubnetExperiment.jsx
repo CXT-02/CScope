@@ -410,10 +410,10 @@ function toIp(n) {
   return [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.')
 }
 
-export default function IpSubnetExperiment({ experiment }) {
+export default function IpSubnetExperiment({ experiment, input, review }) {
   const [text, setText] = useState('192.168.10.37')
   const [ip, setIp] = useState([192, 168, 10, 37])
-  const [prefix, setPrefix] = useState(24)
+  const [prefix, setPrefix] = useState(input?.prefix ?? 24)
 
   const info = useMemo(() => subnet(ip, prefix), [ip, prefix])
 
@@ -432,7 +432,7 @@ export default function IpSubnetExperiment({ experiment }) {
       <IpStory />
 
       {/* 自由探索交互实验室 */}
-      <div className="explore-heading">
+      {review}<div className="explore-heading">
         <span>自由探索 · 拖动网络位与主机位边界</span>
         <h2>IPv4 子网划分与 CIDR 掩码实验室</h2>
         <p>输入任意 IPv4 地址并调整 CIDR 前缀斜杠，实时观察 32 位二进制切分与子网地址空间分布。</p>

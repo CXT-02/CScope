@@ -1,4 +1,4 @@
-import { practiceQuestions, examKey, cacheQuestion } from '../lib/examRegistry'
+import { practiceQuestions, examKey, questionPreset } from '../lib/examRegistry'
 import React, { useState, useEffect, useMemo } from 'react'
 import { useLearningProfile } from './LearningProfileContext'
 
@@ -742,7 +742,7 @@ export default function ExamArena({ onOpenExperiment, onBackHome }) {
                       onClick={() => onOpenExperiment(q.experimentId, q.id)}
                       className="dock-launch-btn"
                     >
-                      {q.id === cacheQuestion ? '带入题目地址验证 →' : '打开相关实验 →'}
+                      {questionPreset(q.id, q.experimentId) ? '带入题目参数验证 →' : '打开相关实验 →'}
                     </button>
                   </div>}
                 </div>

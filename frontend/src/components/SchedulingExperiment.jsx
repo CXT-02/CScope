@@ -1266,10 +1266,10 @@ function ProcessFiveStateLab() {
   )
 }
 
-export default function SchedulingExperiment({ experiment }) {
-  const [activeTab, setActiveTab] = useState('lifecycle') // 'lifecycle' | 'scheduling'
-  const [processes, setProcesses] = useState(initialProcesses)
-  const [algorithm, setAlgorithm] = useState('fcfs')
+export default function SchedulingExperiment({ experiment, input, review }) {
+  const [activeTab, setActiveTab] = useState(input ? 'scheduling' : 'lifecycle') // 'lifecycle' | 'scheduling'
+  const [processes, setProcesses] = useState(() => input?.bursts.map((burst, i) => ({ id: 'P' + (i + 1), arrival: 0, burst })) ?? initialProcesses)
+  const [algorithm, setAlgorithm] = useState(input ? 'sjf' : 'fcfs')
   const [quantum, setQuantum] = useState(2)
   const [arrivalMode, setArrivalMode] = useState('simultaneous') // 'simultaneous' | 'staggered'
 
@@ -1288,7 +1288,7 @@ export default function SchedulingExperiment({ experiment }) {
     if (mode === 'simultaneous') {
       setProcesses((current) => current.map((p) => ({ ...p, arrival: 0 })))
     } else {
-      setProcesses(staggeredProcesses)
+      setProcesses(current => current.map((p, i) => ({ ...p, arrival: staggeredProcesses[i].arrival })))
     }
   }
 
@@ -1328,6 +1328,7 @@ export default function SchedulingExperiment({ experiment }) {
 
       {activeTab === 'scheduling' && (
         <>
+          {review}
           <div className="explore-heading">
             <span>自由探索 · 参数化甘特图时序实验</span>
             <h2>动态调整到达与运行时间，透视不同算法的指标计算</h2>

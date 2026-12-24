@@ -12,17 +12,17 @@ const STORY = [
   ['精度代价', '0.1 的二进制是无限循环小数', '浮点运算会舍入，因此比较和累计时必须考虑误差。'],
 ]
 
-export default function NumberRepresentationExperiment({ experiment }) {
-  const [mode, setMode] = useState('complement')
-  const [a, setA] = useState(-13)
-  const [b, setB] = useState(7)
-  const [floatValue, setFloatValue] = useState(13.25)
+export default function NumberRepresentationExperiment({ experiment, input, review }) {
+  const [mode, setMode] = useState(input?.float != null ? 'float' : 'complement')
+  const [a, setA] = useState(input?.a ?? -13)
+  const [b, setB] = useState(input?.b ?? 7)
+  const [floatValue, setFloatValue] = useState(input?.float ?? 13.25)
   const complement = useMemo(() => complementInfo(a, b), [a, b])
   const float = useMemo(() => float32Info(floatValue), [floatValue])
   return <>
     <ExperimentHeader experiment={experiment} eyebrow="组成原理实验 04" />
     <NumberStory />
-    <div className="explore-heading"><span>自由探索 · 改变数值并逐位拆解</span><h2>同一串 0 和 1，怎样表示整数与小数</h2><p>在 8 位补码加法和 IEEE 754 单精度之间切换；系统会解释每一段位模式的用途与限制。</p></div>
+    {review}<div className="explore-heading"><span>自由探索 · 改变数值并逐位拆解</span><h2>同一串 0 和 1，怎样表示整数与小数</h2><p>在 8 位补码加法和 IEEE 754 单精度之间切换；系统会解释每一段位模式的用途与限制。</p></div>
     <div className="number-tabs"><button className={mode === 'complement' ? 'active' : ''} onClick={() => setMode('complement')}>8 位补码</button><button className={mode === 'float' ? 'active' : ''} onClick={() => setMode('float')}>IEEE 754 浮点数</button></div>
     {mode === 'complement' ? <ComplementLab a={a} b={b} setA={setA} setB={setB} info={complement} /> : <FloatLab value={floatValue} setValue={setFloatValue} info={float} />}
     <LearningCycle experimentId="number-representation" prediction={{ question: '8 位补码中的 11111111 表示哪个十进制整数？', options: ['255', '-1', '-127'], answer: '-1', explanation: ' 最高位为 1 表示负数；对 11111111 取反得 00000000，再加 1 得绝对值 1，因此它表示 -1。' }} operation={{ title: mode === 'complement' ? '制造一次补码溢出' : '观察 0.1 的浮点误差', instruction: mode === 'complement' ? '把 A 调为 100、B 调为 60，观察正数相加为什么得到负的补码结果。' : '点击预设 0.1，观察实际保存值与输入值之间的舍入误差。' }} observation={mode === 'complement' ? `当前 ${a} + ${b} 的 8 位结果为 ${complement.signedResult}，位模式 ${complement.resultBits}，${complement.overflow ? '发生有符号溢出' : '没有溢出'}。` : `当前 Float32 位模式为 ${float.bits}，实际保存值 ${float.storedText}，误差 ${float.errorText}。`} summaryPrompt="补码和浮点数分别解决了什么表示问题，又各自带来了什么范围或精度限制？" />

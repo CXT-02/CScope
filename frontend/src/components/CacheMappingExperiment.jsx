@@ -17,9 +17,9 @@ const PRESETS = {
   conflict: { label: '冲突序列', values: [0, 16, 32, 0, 16, 32, 0, 16] },
 }
 
-export default function CacheMappingExperiment({ experiment, fromQuestion }) {
+export default function CacheMappingExperiment({ experiment, input, review }) {
   const [mode, setMode] = useState('direct')
-  const [preset, setPreset] = useState(fromQuestion ? 'exam' : 'conflict')
+  const [preset, setPreset] = useState(input ? 'exam' : 'conflict')
   const [sequenceText, setSequenceText] = useState(PRESETS[preset].values.join(', '))
   const sequence = useMemo(() => parseSequence(sequenceText), [sequenceText])
   const inputCount = sequenceText.trim().split(/[，,\s]+/).filter(Boolean).length
@@ -40,7 +40,7 @@ export default function CacheMappingExperiment({ experiment, fromQuestion }) {
   return <>
     <ExperimentHeader experiment={experiment} eyebrow="组成原理实验 03" />
     <CacheStory />
-    <div className="explore-heading"><span>自由探索 · 输入地址并跟踪映射过程</span><h2>看一个主存地址如何找到 Cache 中的位置</h2><p>比较直接映射、全相联和二路组相联；每次访问都会实时拆分地址并标出命中、缺失和替换。</p></div>
+    {review}<div className="explore-heading"><span>自由探索 · 输入地址并跟踪映射过程</span><h2>看一个主存地址如何找到 Cache 中的位置</h2><p>比较直接映射、全相联和二路组相联；每次访问都会实时拆分地址并标出命中、缺失和替换。</p></div>
     <div className="lab-layout cache-layout"><aside className="control-panel">
       <div className="panel-title"><span>Cache 控制台</span><i>{modeLabel(mode)}</i></div>
       <label className="field-block"><span>映射方式</span><select value={mode} onChange={(e) => setMode(e.target.value)}><option value="direct">直接映射</option><option value="fully">全相联映射</option><option value="set">二路组相联</option></select></label>

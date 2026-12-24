@@ -1,3 +1,6 @@
+import React from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { practiceQuestions, questionPreset } from '../src/lib/examRegistry.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -48,3 +51,46 @@ check('SqlJoin', "['nested','hash','merge'].map(a=>buildTrace(a).flatMap(s=>s.ou
 check('Transaction', "['ru','rc'].map(i=>simulateScenario('dirty',i).some(s=>s.anomaly))",[true,false])
 check('ProcessSync','ProducerConsumerLab()',[2,3,3])
 check('StackQueue','StackQueueExperiment({})',['A','B'])
+
+const labs = {
+  'cache-mapping': 'CacheMapping', 'tree-traversal': 'TreeTraversal',
+  'ip-subnet': 'IpSubnet', 'number-representation': 'NumberRepresentation',
+  scheduling: 'Scheduling', 'page-replacement': 'PageReplacement'
+}
+
+test('only matching, supported questions load in a lab', () => {
+  assert.equal(questionPreset('q-page-01','scheduling'), null)
+  assert.equal(questionPreset('q-page-03','page-replacement'), null)
+  assert.equal(questionPreset(undefined,'cache-mapping'), null)
+  assert.equal(practiceQuestions.filter(q => questionPreset(q.id,q.experimentId)).length,12)
+})
+
+for (const q of practiceQuestions) {
+  const input = questionPreset(q.id, q.experimentId)
+  if (!input) continue
+  test('review opens with question values: ' + q.id, () => {
+    const name = labs[q.experimentId]
+    const url = new URL('../src/components/' + name + 'Experiment.jsx', import.meta.url)
+    const src = readFileSync(url,'utf8')
+    const {code} = transformSync(src, {loader:'jsx',format:'cjs'})
+    const mod = {}
+    const stub = () => null
+    Function('module','require',code)(mod, id => id === 'react' ? React :
+      {__esModule:true, default:stub, ExperimentHeader:stub})
+    const html = renderToStaticMarkup(React.createElement(mod.exports.default, {
+      experiment:{id:q.experimentId}, input, review:'REVIEW_MARKER'
+    }))
+    assert.ok(html.includes('REVIEW_MARKER'))
+    if (input.refs) assert.ok(html.includes(input.refs.join(', ')))
+    if (input.prefix) assert.ok(html.includes('value="' + input.prefix + '"'))
+    if (input.bursts) assert.ok(html.includes('value="sjf" selected'))
+    if (input.level) assert.ok(html.includes('value="postorder" selected'))
+    if (input.a) assert.ok(html.includes('10100000') || html.includes('value="100"'))
+    if (input.float) assert.ok(html.includes('value="-5"'))
+    if (name==='CacheMapping') assert.ok(html.includes('0, 16, 0, 16, 32, 16'))
+  })
+}
+check('TreeTraversal', "buildTraversal(parseLevelOrderToTree('A,B,C,D,E,F'),'postorder').at(-1).visited.join('')",'DEBFCA')
+check('PageReplacement', "simulate([2,3,2,1,5,2,4,5,3,2,5,2],3,'lru')[6].replaced",1)
+check('PageReplacement', "simulate([1,2,3,4,1,2,5,1,2,3,4,5],3,'fifo').at(-1).faults",9)
+check('Scheduling', "scheduleProcesses([6,8,2].map((burst,id)=>({id:'P'+id,burst,arrival:0})),'sjf',2).averageWait.toFixed(2)",'3.33')

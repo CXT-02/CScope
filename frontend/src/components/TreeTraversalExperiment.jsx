@@ -183,10 +183,10 @@ function parseLevelOrderToTree(inputStr) {
   }
 }
 
-export default function TreeTraversalExperiment({ experiment }) {
-  const [treeKey, setTreeKey] = useState('balanced')
-  const [tree, setTree] = useState(PRESET_TREES.balanced)
-  const [mode, setMode] = useState('preorder')
+export default function TreeTraversalExperiment({ experiment, input, review }) {
+  const [treeKey, setTreeKey] = useState(input ? 'custom' : 'balanced')
+  const [tree, setTree] = useState(() => input ? parseLevelOrderToTree(input.level) : PRESET_TREES.balanced)
+  const [mode, setMode] = useState(input ? 'postorder' : 'preorder')
   const [stepIndex, setStepIndex] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [speed, setSpeed] = useState(1)
@@ -194,7 +194,7 @@ export default function TreeTraversalExperiment({ experiment }) {
   // 自定义树状态与抽屉
   const [showConfig, setShowConfig] = useState(false)
   const [draggingNode, setDraggingNode] = useState(null)
-  const [levelInput, setLevelInput] = useState('A, B, C, D, E, F, G')
+  const [levelInput, setLevelInput] = useState(input?.level ?? 'A, B, C, D, E, F, G')
   const [inputErr, setInputErr] = useState('')
 
   // 节点子树增删快速操作
@@ -379,7 +379,7 @@ export default function TreeTraversalExperiment({ experiment }) {
     <>
       <ExperimentHeader experiment={experiment} eyebrow="算法实验 04" />
       <TreeStory tree={PRESET_TREES.balanced} />
-      <div className="explore-heading">
+      {review}<div className="explore-heading">
         <span>自由探索 · 同一棵树，四种访问顺序</span>
         <h2>跟随当前节点，看懂递归栈与队列</h2>
         <p>切换树形和遍历方式，逐步观察“进入节点、访问节点、返回父节点”的完整过程。</p>

@@ -1,5 +1,5 @@
 import './StudyViews.css'
-import { canonicalLab, cacheQuestion } from '../lib/examRegistry'
+import { canonicalLab, questionPreset } from '../lib/examRegistry'
 import React, { useEffect, useLayoutEffect, useState } from 'react'
 import AttentionExperiment from './AttentionExperiment'
 import ConvolutionExperiment from './ConvolutionExperiment'
@@ -94,6 +94,8 @@ export default function App() {
   const activeExperiment = route.kind === 'lab' ? route.id : null
   const activeCourseId = route.kind === 'course' ? route.id : null
   const activeCourse = courses.find((item) => item.id === activeCourseId)
+  const input = questionPreset(route.from, activeExperiment)
+  const [revision, setRevision] = useState(0)
   const experiment = experiments.find((item) => item.id === activeExperiment)
   const Experiment = experimentComponents[activeExperiment]
   const experimentCourse = activeExperiment ? courseForExperiment(activeExperiment) : null
@@ -145,8 +147,9 @@ export default function App() {
   const goConsole = () => navigate('#/console')
   const openCourses = () => navigate('#/courses')
   const openExperiment = (id, question) => {
-    const preset = id === 'cache-mapping' && question === cacheQuestion
-    navigate('#/lab/' + canonicalLab(id) + (preset ? '?from=' + cacheQuestion : ''))
+    const lab = canonicalLab(id)
+    const preset = questionPreset(question, lab)
+    navigate('#/lab/' + lab + (preset ? '?from=' + encodeURIComponent(preset.id) : ''))
   }
   const openCourse = (courseId) => navigate(`#/course/${courseId}`)
   const openProfile = () => navigate('#/profile')
@@ -353,7 +356,8 @@ export default function App() {
           ) : Experiment && experiment ? (
             /* 13. 具体的微观仿真实验页面：左侧侧边栏依然固定存在，随时一键跳转其他模块 */
             <main className="experiment-page" key={activeExperiment + (route.from || '')}>
-              <Experiment experiment={experiment} fromQuestion={route.from === cacheQuestion} />
+              <Experiment key={revision} experiment={experiment} input={input}
+                review={input && <QuestionReview input={input} reset={() => setRevision(v => v + 1)} />} />
             </main>
           ) : route.kind === 'lab' ? (
             <div style={{ padding: '60px 20px', textAlign: 'center', background: 'white', borderRadius: '16px', margin: '24px' }}>
@@ -405,4 +409,23 @@ function readRouteFromHash() {
   const courseMatch = window.location.hash.match(/^#\/course\/([a-z-]+)$/)
   if (courses.some((item) => item.id === courseMatch?.[1])) return { kind: 'course', id: courseMatch[1] }
   return { kind: 'console', id: null }
+}
+
+function QuestionReview({ input, reset }) {
+  const anchor = React.useRef(null)
+  useLayoutEffect(() => {
+    anchor.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+  }, [])
+  return (
+    <section ref={anchor} className="explore-heading" style={{ scrollMarginTop: '6rem' }}>
+      <span>习题验证</span>
+      <p>{input.question}</p>
+      <details>
+        <summary style={{ cursor: 'pointer' }}>查看选项</summary>
+        {input.options.map((option, i) => <p key={i}>{'ABCD'[i]}. {option}</p>)}
+      </details>
+      <p>{input.hint}</p>
+      <button type="button" className="mini-reset-btn" style={{ fontSize: "inherit", color: "inherit", padding: "0.4em 0.8em" }} onClick={reset}>恢复题目参数</button>
+    </section>
+  )
 }

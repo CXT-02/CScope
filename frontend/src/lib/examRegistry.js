@@ -6231,6 +6231,29 @@ export const EXAM_YEARS = [...new Set(practiceQuestions.filter(q => q.year).map(
 export const examKey = id => '408_exam_records_v2:' + id
 export const cacheQuestion = 'q-cache-01'
 
+// Only allow presets that the linked simulator can represent exactly.
+const questionInputs = new Map([
+  [cacheQuestion, { hint: '按次访问，比较同一行中前后两次的块号。' }],
+  ['q-page-01', { refs: [1,2,3,4,1,2,5,1,2,3,4,5], hint: '看 FIFO 一栏，运行到最后一次访问，核对累计缺页次数。' }],
+  ['q-page-02', { refs: [2,3,2,1,5,2,4,5,3,2,5,2], hint: '看 LRU 一栏，从第 6 步走到第 7 步，观察哪一页被替换。' }],
+  ['q-sched-01', { bursts: [6,8,2], hint: '三个进程均在 0 ms 到达。按甘特图核对每个进程的首次运行时间，再求平均等待时间。' }],
+  ['practice-2012-30', { bursts: [8,2,5], hint: '比较三个作业的服务时间，观察甘特图中谁先执行。' }],
+  ['q-subnet-01', { prefix: 28, hint: '将主机位全部置 1，核对广播地址。' }],
+  ['practice-2011-38', { prefix: 30, hint: '用示例主机查看 /30 地址范围，扣除网络地址和广播地址。' }],
+  ['q-number-01', { a: 100, b: 60, hint: '把 8 位结果分成两个四位组，转换为十六进制，再看符号位和溢出标志。' }],
+  ['practice-2014-13', { a: 100, b: 40, hint: '先验证 100 + 40，再把其余选项依次输入，比较是否溢出。' }],
+  ['q-float-01', { float: -5, hint: '用候选值 −5 反向验证，比较编码与题设的 0xC0A00000。' }],
+  ['q-tree-01', { level: 'A, B, C, D, E, F', hint: '按题设前序和中序还原了树。逐步执行后序，留意 C 的左孩子 F。' }],
+  ['practice-2026-03', { level: 'A, B, C', hint: '按后序运行，观察根 A 在什么时候输出。' }]
+])
+
+export function questionPreset(id, lab) {
+  const input = questionInputs.get(id)
+  if (!input) return null
+  const q = practiceQuestions.find(item => item.id === id && item.experimentId === lab)
+  return q ? { ...input, id, question: q.question, options: q.options } : null
+}
+
 // 测评历史按时间倒序排列。跳过未答、已撤下和答案已更正的旧题。
 export function subjectResults(records) {
   const subjects = [
