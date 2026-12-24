@@ -2,6 +2,23 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { ExperimentHeader } from './AttentionExperiment'
 import LearningCycle from './LearningCycle'
 
+const MODES = {
+  preorder: { name: '前序遍历', rule: '根 → 左 → 右', color: 'var(--purple, #7467e8)' },
+  inorder: { name: '中序遍历', rule: '左 → 根 → 右', color: 'var(--teal, #159a83)' },
+  postorder: { name: '后序遍历', rule: '左 → 右 → 根', color: 'var(--coral, #ee6c4d)' },
+  levelorder: { name: '层序遍历', rule: '逐层从左到右', color: '#2f8fe3' }
+}
+
+const STORY = [
+  ['结构','从根节点开始','先认清每个节点的左右孩子。'],
+  ['递归','走完一条分支，回到哪里？','调用栈保存每一层尚未执行的操作。'],
+  ['前序','先记录根','适合从上到下复制一棵树。'],
+  ['中序','在左右子树之间记录根','二叉搜索树的中序序列按键值有序。'],
+  ['后序','处理完孩子再记录根','计算树高时，需要先知道两个子树的高度。'],
+  ['层序','用队列逐层访问','先进先出保证先处理较浅的节点。'],
+  ['对比','同一棵树，四种顺序','比较 A 的位置，区分访问时机。']
+].map(([short,title,why],i)=>({short,title,why,eyebrow:'0'+(i+1)+' · '+short}))
+
 const PRESET_TREES = {
   balanced: {
     name: '完全二叉树 (7 点)',

@@ -2,6 +2,16 @@ import React,{useEffect,useMemo,useState}from'react'
 import{ExperimentHeader}from'./AttentionExperiment'
 import LearningCycle from'./LearningCycle'
 
+const STORY = [
+  ['互斥','资源一次只交给一个进程','观察谁持有资源，谁必须等待。'],
+  ['持有并等待','拿到一种资源后继续申请','先持有的资源仍可能被其他进程需要。'],
+  ['不可剥夺','等待持有者主动释放','无法强制取走资源时，其他进程只能等待。'],
+  ['必要条件','四个条件如何同时出现','沿资源分配图找出最后一条等待边。'],
+  ['循环等待','沿着等待关系回到起点','每种资源只有一个实例时，环意味着死锁。'],
+  ['预防','让进程按相同顺序请求资源','固定请求顺序能破坏循环等待条件。'],
+  ['安全序列','模拟完成并归还资源','找不到安全序列表示不安全，不代表已经死锁。']
+]
+
 const PROCESSES = ['P1', 'P2', 'P3']
 const RESOURCES = ['R1', 'R2', 'R3']
 
