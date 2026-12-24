@@ -1,6 +1,6 @@
 # AI 协同开发 Prompt 交互链证据快照：平台首页极简美学大画幅门禁重构与冗余引导条彻底移除
 
-> **证据真实性声明**：本记录直接提取自开发环境底层审计日志（`transcript.jsonl`），时间戳、用户原始提问、上传截图附件、AI 无删减回复及 Git 提交记录均完全真实，可供大赛专家逐项核验。
+> 本页保留早期截图与节选。[完整的首页迭代记录](../review-3.md)涵盖三轮提问和答复。
 
 ---
 
@@ -24,7 +24,7 @@
 
 ---
 
-## 💬 原始 Prompt 与 AI 完整响应记录（无删减）
+## 首页布局提问节选
 
 ### 1. 人类开发者原始 Prompt 输入（Step 5911）
 
@@ -41,11 +41,7 @@ You can embed this image in an artifact if you need the USER to review it.
 </ADDITIONAL_METADATA>
 ```
 
-### 2. AI 架构师/工程师原始完整回复（Step 5940）
-
-```markdown
-
-```
+Step 5940 的正文为空。布局答复在 Step 5961（a73c21e），删除提示条的提问与答复在 Step 5962 和 5985（1450339）。
 
 ---
 
