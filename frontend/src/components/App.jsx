@@ -46,6 +46,7 @@ import ThemePicker from './ThemePicker'
 import { useTheme } from './ThemeContext'
 import './app.css'
 import './Theme.css'
+import './StoryFrames.css'
 
 const experimentComponents = {
   attention: AttentionExperiment,

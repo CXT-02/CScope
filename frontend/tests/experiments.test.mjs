@@ -52,6 +52,10 @@ check('Transaction', "['ru','rc'].map(i=>simulateScenario('dirty',i).some(s=>s.a
 check('ProcessSync','ProducerConsumerLab()',[2,3,3])
 check('StackQueue','StackQueueExperiment({})',['A','B'])
 
+const storyFrames = {}
+const frameSource = readFileSync(new URL('../src/components/StoryFrames.jsx',import.meta.url),'utf8')
+Function('module','require',transformSync(frameSource,{loader:'jsx',format:'cjs'}).code)(storyFrames,()=>React)
+
 const labs = {
   'cache-mapping': 'CacheMapping', 'tree-traversal': 'TreeTraversal',
   'ip-subnet': 'IpSubnet', 'number-representation': 'NumberRepresentation',
@@ -75,7 +79,7 @@ for (const q of practiceQuestions) {
     const {code} = transformSync(src, {loader:'jsx',format:'cjs'})
     const mod = {}
     const stub = () => null
-    Function('module','require',code)(mod, id => id === 'react' ? React :
+    Function('module','require',code)(mod, id => id === 'react' ? React : id === './StoryFrames' ? storyFrames.exports :
       {__esModule:true, default:stub, ExperimentHeader:stub})
     const html = renderToStaticMarkup(React.createElement(mod.exports.default, {
       experiment:{id:q.experimentId}, input, review:'REVIEW_MARKER'
@@ -94,3 +98,8 @@ check('TreeTraversal', "buildTraversal(parseLevelOrderToTree('A,B,C,D,E,F'),'pos
 check('PageReplacement', "simulate([2,3,2,1,5,2,4,5,3,2,5,2],3,'lru')[6].replaced",1)
 check('PageReplacement', "simulate([1,2,3,4,1,2,5,1,2,3,4,5],3,'fifo').at(-1).faults",9)
 check('Scheduling', "scheduleProcesses([6,8,2].map((burst,id)=>({id:'P'+id,burst,arrival:0})),'sjf',2).averageWait.toFixed(2)",'3.33')
+
+check('Scheduling', "scheduleProcesses([{id:'P1',arrival:0,burst:6}],'rr',2).contextSwitches",0)
+check('CacheMapping', "simulate([0,16,0,32,16],'set').map(t=>t.hit)",[false,false,true,false,false])
+check('PageReplacement', "['fifo','lru','opt'].map(a=>simulate([1,2,3,1,4,2,1,5],3,a)[4].replaced)",[1,2,3])
+check('TreeTraversal', "PRESET_TREES.balanced.nodes.every((a,i,ns)=>ns.slice(i+1).every(b=>Math.hypot(a.x-b.x,a.y-b.y)>62))")
