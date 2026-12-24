@@ -1,52 +1,75 @@
 import './StudyViews.css'
 import { canonicalLab, practiceQuestions, questionPreset } from '../lib/examRegistry'
 import React, { useEffect, useLayoutEffect, useState } from 'react'
-import AttentionExperiment from './AttentionExperiment'
-import ConvolutionExperiment from './ConvolutionExperiment'
-import DijkstraExperiment from './DijkstraExperiment'
-import DeadlockExperiment from './DeadlockExperiment'
-import ProcessSyncExperiment from './ProcessSyncExperiment'
-import ExperimentHub from './ExperimentHub'
-import GradientDescentExperiment from './GradientDescentExperiment'
-import IpSubnetExperiment from './IpSubnetExperiment'
-import DnsResolutionExperiment from './DnsResolutionExperiment'
-import InstructionCycleExperiment from './InstructionCycleExperiment'
-import CpuPipelineExperiment from './CpuPipelineExperiment'
-import CacheMappingExperiment from './CacheMappingExperiment'
-import NumberRepresentationExperiment from './NumberRepresentationExperiment'
-import BPlusTreeExperiment from './BPlusTreeExperiment'
-import SqlJoinExperiment from './SqlJoinExperiment'
-import TransactionExperiment from './TransactionExperiment'
-import NormalizationExperiment from './NormalizationExperiment'
 import AccountDialog from './AccountDialog'
-import LearningDashboard from './LearningDashboard'
-import ExamArena from './ExamArena'
 import ConsoleDashboard from './ConsoleDashboard'
-import DailyCheckin from './DailyCheckin'
-import MistakeNotebook from './MistakeNotebook'
-import AiTutorAgent from './AiTutorAgent'
-import CheatSheetHub from './CheatSheetHub'
-import ExperimentWorkshop from './ExperimentWorkshop'
-import CommunityHub from './CommunityHub'
-import KnowledgeGalaxy3D from './KnowledgeGalaxy3D'
 import SidebarNav from './SidebarNav'
 import LoginGate from './LoginGate'
 import { useLearningProfile } from './LearningProfileContext'
-import MemoryPartitionExperiment from './MemoryPartitionExperiment'
-import NeuralNetworkExperiment from './NeuralNetworkExperiment'
-import PageReplacementExperiment from './PageReplacementExperiment'
-import SchedulingExperiment from './SchedulingExperiment'
-import SortingExperiment from './SortingExperiment'
-import TreeTraversalExperiment from './TreeTraversalExperiment'
-import StackQueueExperiment from './StackQueueExperiment'
-import TcpConnectionExperiment from './TcpConnectionExperiment'
-import SlidingWindowExperiment from './SlidingWindowExperiment'
 import { courseForExperiment, courses, experiments } from '../lib/experimentRegistry'
 import ThemePicker from './ThemePicker'
 import { useTheme } from './ThemeContext'
 import './app.css'
 import './Theme.css'
 import './StoryFrames.css'
+
+const AttentionExperiment = React.lazy(() => import('./AttentionExperiment'))
+const ConvolutionExperiment = React.lazy(() => import('./ConvolutionExperiment'))
+const DijkstraExperiment = React.lazy(() => import('./DijkstraExperiment'))
+const DeadlockExperiment = React.lazy(() => import('./DeadlockExperiment'))
+const ProcessSyncExperiment = React.lazy(() => import('./ProcessSyncExperiment'))
+const ExperimentHub = React.lazy(() => import('./ExperimentHub'))
+const GradientDescentExperiment = React.lazy(() => import('./GradientDescentExperiment'))
+const IpSubnetExperiment = React.lazy(() => import('./IpSubnetExperiment'))
+const DnsResolutionExperiment = React.lazy(() => import('./DnsResolutionExperiment'))
+const InstructionCycleExperiment = React.lazy(() => import('./InstructionCycleExperiment'))
+const CpuPipelineExperiment = React.lazy(() => import('./CpuPipelineExperiment'))
+const CacheMappingExperiment = React.lazy(() => import('./CacheMappingExperiment'))
+const NumberRepresentationExperiment = React.lazy(() => import('./NumberRepresentationExperiment'))
+const BPlusTreeExperiment = React.lazy(() => import('./BPlusTreeExperiment'))
+const SqlJoinExperiment = React.lazy(() => import('./SqlJoinExperiment'))
+const TransactionExperiment = React.lazy(() => import('./TransactionExperiment'))
+const NormalizationExperiment = React.lazy(() => import('./NormalizationExperiment'))
+const LearningDashboard = React.lazy(() => import('./LearningDashboard'))
+const ExamArena = React.lazy(() => import('./ExamArena'))
+const DailyCheckin = React.lazy(() => import('./DailyCheckin'))
+const MistakeNotebook = React.lazy(() => import('./MistakeNotebook'))
+const AiTutorAgent = React.lazy(() => import('./AiTutorAgent'))
+const CheatSheetHub = React.lazy(() => import('./CheatSheetHub'))
+const ExperimentWorkshop = React.lazy(() => import('./ExperimentWorkshop'))
+const CommunityHub = React.lazy(() => import('./CommunityHub'))
+const KnowledgeGalaxy3D = React.lazy(() => import('./KnowledgeGalaxy3D'))
+const MemoryPartitionExperiment = React.lazy(() => import('./MemoryPartitionExperiment'))
+const NeuralNetworkExperiment = React.lazy(() => import('./NeuralNetworkExperiment'))
+const PageReplacementExperiment = React.lazy(() => import('./PageReplacementExperiment'))
+const SchedulingExperiment = React.lazy(() => import('./SchedulingExperiment'))
+const SortingExperiment = React.lazy(() => import('./SortingExperiment'))
+const TreeTraversalExperiment = React.lazy(() => import('./TreeTraversalExperiment'))
+const StackQueueExperiment = React.lazy(() => import('./StackQueueExperiment'))
+const TcpConnectionExperiment = React.lazy(() => import('./TcpConnectionExperiment'))
+const SlidingWindowExperiment = React.lazy(() => import('./SlidingWindowExperiment'))
+
+class WorkspaceBoundary extends React.Component {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  componentDidCatch(error) {
+    console.error('Workspace render failed', error)
+  }
+
+  render() {
+    if (!this.state.failed) return this.props.children
+    return (
+      <section role="alert" style={{ padding: 24 }}>
+        <p>当前页面无法显示。请检查本地服务，或从侧栏进入其他页面。</p>
+        <button type="button" className="mini-reset-btn" onClick={() => window.location.reload()}>刷新重试</button>
+      </section>
+    )
+  }
+}
 
 const experimentComponents = {
   attention: AttentionExperiment,
@@ -279,6 +302,8 @@ export default function App() {
 
         {/* 核心工作区内容渲染 */}
         <div className="workspace-body-container">
+          <WorkspaceBoundary key={route.kind + ':' + (route.id || '')}>
+          <React.Suspense fallback={<p role="status" style={{ padding: 24 }}>正在加载学习内容…</p>}>
           {route.kind === 'console' ? (
             /* 1. 控制台主页面 */
             <ConsoleDashboard onRetry={onRetry}
@@ -386,6 +411,8 @@ export default function App() {
               onOpenExperiment={openExperiment}
             />
           )}
+          </React.Suspense>
+          </WorkspaceBoundary>
         </div>
       </div>
     </div>
