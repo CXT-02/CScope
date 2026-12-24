@@ -1,4 +1,5 @@
 import test from 'node:test'
+import { resolveTutorQuery } from '../src/lib/aiTutorService.js'
 import assert from 'node:assert/strict'
 import { practiceQuestions, subjectResults, examKey, cacheQuestion } from '../src/lib/examRegistry.js'
 import { experiments } from '../src/lib/experimentRegistry.js'
@@ -45,6 +46,21 @@ test('explicit corrections change both the suggested lab and offline explanation
   assert.equal(ask('不是银行家算法吗？').labJump?.id, 'deadlock')
   assert.equal(ask('不是所有死锁都能避免吗').labJump?.id, 'deadlock')
   assert.equal(ask('TCP 握手是不是三次？').labJump?.id, 'tcp-connection')
+})
+
+test('two-message TCP follow-up respects topic changes and session boundaries', () => {
+  const user = content => ({role: 'user', content})
+  const history = [user('TCP 三次握手'), {role:'assistant', content:'二叉树'}]
+  for (const q of ['为什么不能两次？', '那两次不行吗', '只用 2 次呢']) {
+    const reply = ask(resolveTutorQuery([...history, user(q)]))
+    assert.equal(reply.labJump.id, 'tcp-connection')
+    assert.match(reply.content, /ack = 501/)
+  }
+  const follow = user('为什么不能两次')
+  for (const prefix of [[], [user('四次挥手')], [...history, user('银行家算法')]]) {
+    assert.equal(resolveTutorQuery([...prefix, follow]), follow.content)
+  }
+  assert.equal(ask(resolveTutorQuery([...history, user('二叉树遍历')])).labJump.id, 'tree-traversal')
 })
 
 test('account-specific exam and chat storage', () => {

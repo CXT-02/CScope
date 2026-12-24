@@ -407,7 +407,19 @@ export function detectRecommendedExperiment(question = '', content = '') {
   return null
 }
 
-// 离线知识库高阶解答生成器（当未填入 Key 或完全离线时自动接管，保障核心考点完整体验）
+// 只继承紧邻的握手问题，不从模型回复中猜测主题。
+export function resolveTutorQuery(messages) {
+  const questions = messages.filter(m => m.role === 'user')
+  const current = questions.at(-1)?.content || ''
+  const previous = requestedTopic(questions.at(-2)?.content)
+  if (/^(?:那|所以)?(?:为什么|为啥)?(?:不能|不可以|不行|不用)?(?:只用|只要|只|用)?(?:两|二|2)次(?:就够了|不行|可以|够了|够)?[吗呢啊？?。]*$/.test(current.replace(/\s/g, ''))
+      && /握手/.test(previous) && !/挥手/.test(previous)
+      && detectRecommendedExperiment(previous)?.id === 'tcp-connection') {
+    return 'TCP 三次握手为什么不能只用两次？'
+  }
+  return current
+}
+
 export function generateLocalFallbackResponse(question) {
   const q = requestedTopic(question)
   const labJump = detectRecommendedExperiment(question)
@@ -451,15 +463,17 @@ export function generateLocalFallbackResponse(question) {
     thought = '剖析全双工传输信道建立逻辑、旧 SYN 重复报文（RFC 793 核心考虑）及序列号同步机理。'
     content = `### 深度剖析：为什么 TCP 必须三次握手？
 
-#### 1. 核心原因一：防止历史失效的连接请求突然到达服务端
-- 假设只有**两次握手**：客户端发送了连接请求报文段 $A$。由于网络节点拥塞，$A$ 在某些网络节点长时间滞留，未在预期超时时间内到达服务端。
-- 客户端超时后重新发送了连接请求 $B$，顺利完成连接并传输数据完毕后释放。
-- 此时滞留的报文段 $A$ 终于到达服务端，服务端以为客户端又发起了新的连接，发送 ACK 确认并立即单方面建立连接。
-- 但客户端早已视 $A$ 为失效请求，直接忽略；服务端却一直苦苦等待客户端发送数据，导致服务端**大量套接字与内存资源泄露瘫痪**！
-- **三次握手的妙处**：服务端收到旧 $A$ 后回复 SYN+ACK，客户端根据序列号发现是历史过时请求，立即发送 RST 报文终止该错误连接。
+**两次之后，服务端还不知道客户端是否收到了自己的初始序号。** 第三次的 ACK 补上了这份确认。
 
-#### 2. 核心原因二：双方初始序号（ISN）的可靠同步
-TCP 是全双工双向传输协议，两端都必须发送自己的随机初始序号，并明确收到对方对自己序号的确认（ACK）。前两次只能确认一端的发送能力，第三次握手才完成了对服务端发送能力与初始序号的完整确认。`
+#### 在实验里单步检查
+假设客户端初始序号为 100，服务端为 500，握手不携带数据。每个 SYN 占用一个序号。
+
+1. 客户端发送 SYN，seq = 100。
+2. 服务端回复 SYN + ACK，seq = 500，ack = 101。停在这里，服务端仍处于 SYN-RCVD。
+3. 客户端回复 ACK，seq = 101，ack = 501。服务端收到有效确认后才进入 ESTABLISHED。
+
+#### 如果旧 SYN 迟到了呢？
+假如服务端发完第二个报文就认定连接成立，迟到的旧请求也可能让它白白分配连接资源。等待第三次确认时，若客户端已没有对应连接，它通常会回复 RST。即便没有回复，半连接也会超时清理。`
   } else if (topic === 'deadlock') {
     thought = '剖析资源分配图 RAG、死锁四必要条件、环路充分必要性判定、银行家算法安全性检查向量推导。'
     content = `### 深度剖析：死锁与环路的数学逻辑
@@ -505,7 +519,7 @@ export async function streamChatWithLlm({
   // 如果未配置 API Key 且不是本地免 Key 的 Ollama，则转为高质量本地知识库应答
   const isOllama = config.provider === 'ollama' || (baseUrl && baseUrl.includes('localhost:11434'))
   if (!apiKey && !isOllama) {
-    const lastUserMsg = [...messages].reverse().find((m) => m.role === 'user')?.content || ''
+    const lastUserMsg = resolveTutorQuery(messages)
     const fallback = generateLocalFallbackResponse(lastUserMsg)
 
     // 模拟流式打字机效果让体验极佳
@@ -625,7 +639,7 @@ export async function streamChatWithLlm({
     }
   }
 
-  const lastUserQuery = [...messages].reverse().find((m) => m.role === 'user')?.content || ''
+  const lastUserQuery = resolveTutorQuery(messages)
   const labJump = detectRecommendedExperiment(lastUserQuery, fullContent)
 
   return {
