@@ -387,6 +387,8 @@ export default function CpuPipelineExperiment({ experiment }) {
             {playing ? '暂停推进' : cycle >= schedule.cycles ? '重新开始' : '▶ 自动时钟推进'}
           </button>
           {!playing && <StepPrediction key={scenario + ':' + forwarding} position={cycle}
+            lab="cpu-pipeline" context={scenarioLabel(scenario) + (scenario === 'data' ? (forwarding ? ' · 开启前递' : ' · 关闭前递') : '') +
+              ' · 当前周期 ' + cycle + ' · ' + schedule.rows.map(row => row.code + ' (' + (row.cells[cycle - 1] || '空闲') + ')').join('；')}
             task={pipelinePrediction(schedule, cycle)} advance={setCycle} />}
 
           <label className="field-block" style={{ marginTop: '12px' }}>

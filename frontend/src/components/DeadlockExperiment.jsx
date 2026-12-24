@@ -595,6 +595,9 @@ export default function DeadlockExperiment({ experiment }) {
                   </button>
                 </div>
                 {decision.answer ? <StepPrediction key={[reqProc, ...reqVector, ...bankerAvail].join(':')}
+                  lab="deadlock" context={'申请 [' + reqVector.join(',') + '] · 可用 [' + bankerAvail.join(',') + '] · ' +
+                    bankerProcs.map(p => p.id + ' 已分配 [' + p.allocation.join(',') + '] 尚需 [' +
+                      p.max.map((m,i) => m - p.allocation[i]).join(',') + ']').join('；')}
                   position={0} task={{ ...decision, prompt: reqProc + ' 的申请会通过吗？',
                     choices: ['可以分配', '超出需求', '资源不足', '分配后不安全'] }} />
                   : <p role="alert">{decision.reason}</p>}

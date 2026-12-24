@@ -428,7 +428,10 @@ function TcpDiagram({ steps, index }) {
   )
 }
 
+import { useLearningProfile } from './LearningProfileContext'
+import { recordPrediction } from '../lib/predictionReview'
 export default function TcpConnectionExperiment({ experiment }) {
+  const { user } = useLearningProfile()
   const [phase, setPhase] = useState('open')
   const [loss, setLoss] = useState(false)
   const [index, setIndex] = useState(0)
@@ -542,6 +545,7 @@ export default function TcpConnectionExperiment({ experiment }) {
             {feedback && <div className="live-explanation">
               <strong>{feedback.choice === feedback.answer ? '预测正确' : '你选了 ' + feedback.choice + '，实际为 ' + feedback.answer}</strong>
               <p>{feedback.reason}</p>
+              {!feedback.saved && <p>未能更新本机复习记录。</p>}
               <button className="mini-reset-btn" onClick={() => moveTo(index - 1)}>回到上一步再试</button>
             </div>}
           </div>
@@ -552,7 +556,9 @@ export default function TcpConnectionExperiment({ experiment }) {
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
                 {prediction.choices.map(choice => (
                   <button key={choice} className="mini-reset-btn" onClick={() => {
-                    setFeedback({ ...prediction, choice })
+                    const context = (phase === 'open' ? '建立连接' : '释放连接') + ' · ' + step.title + ' · ' + (step.seq || step.client)
+                    const saved = recordPrediction(user.id, 'tcp-connection', context, prediction, choice)
+                    setFeedback({ ...prediction, choice, saved })
                     setIndex(index + 1)
                   }}>{choice}</button>
                 ))}

@@ -1,9 +1,34 @@
 import test from 'node:test'
+import { recordPrediction, predictionQueue, priorityPrediction } from '../src/lib/predictionReview.js'
 import { resolveTutorQuery } from '../src/lib/aiTutorService.js'
 import assert from 'node:assert/strict'
 import { practiceQuestions, subjectResults, examKey, cacheQuestion } from '../src/lib/examRegistry.js'
 import { experiments } from '../src/lib/experimentRegistry.js'
 import { generateLocalFallbackResponse as ask, saveChatSessions, loadChatSessions } from '../src/lib/aiTutorService.js'
+
+test('预测复习隔离账号和测评，复错优先，答对移除', () => {
+  const store = new Map([[examKey('a'), 'unchanged']])
+  const storage = {getItem: k => store.get(k), setItem: (k,v) => store.set(k,v)}
+  Object.defineProperty(globalThis, 'localStorage', {configurable:true, value:storage})
+  try {
+    const task = {prompt:'预测', choices:['A','B'], answer:'A', reason:'验证'}
+    const add = (lab, context, choice = 'B') => recordPrediction('a', lab, context, task, choice)
+    for (const lab of ['deadlock','cpu-pipeline','tcp-connection','cache-mapping']) assert.ok(add(lab,'1'))
+    add('deadlock','1')
+    add('deadlock','2')
+    assert.deepEqual(predictionQueue('b'), [])
+    assert.equal(predictionQueue('a').length, 5)
+    assert.equal(priorityPrediction(predictionQueue('a')).errors, 2)
+    add('deadlock','1','A')
+    assert.equal(priorityPrediction(predictionQueue('a')).context, '2')
+    assert.equal(predictionQueue('a').length, 4)
+    for (let i=0; i<45; i++) add('cpu-pipeline', String(i))
+    assert.equal(predictionQueue('a').length, 40)
+    assert.equal(store.get(examKey('a')), 'unchanged')
+    storage.setItem = () => { throw Error('quota') }
+    assert.equal(add('deadlock','1'), false)
+  } finally { delete globalThis.localStorage }
+})
 
 test('graded exercises have valid choices and any linked lab is registered', () => {
   assert.equal(new Set(practiceQuestions.map(q => q.courseId)).size, 6)

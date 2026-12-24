@@ -6,6 +6,37 @@ import React, { useState, useMemo } from 'react'
 import { useLearningProfile, calculateStreak } from './LearningProfileContext'
 import { courses, experiments } from '../lib/experimentRegistry'
 
+import { predictionQueue, priorityPrediction, recordPrediction } from '../lib/predictionReview'
+
+function PredictionReview({ userId, openLab }) {
+  const [items, setItems] = useState(() => predictionQueue(userId))
+  const [result, setResult] = useState(null)
+  const item = result?.item || priorityPrediction(items)
+  if (!item) return null
+  function answer(choice) {
+    const saved = recordPrediction(userId, item.lab, item.context, item, choice)
+    setResult({ item, choice, saved })
+    if (saved) setItems(predictionQueue(userId))
+  }
+  return <section className="study-box" aria-label="实验预测复习">
+    <small>实验预测复习 · {experiments.find(e => e.id === item.lab)?.title} · 待复习 {items.length} 项</small>
+    <h3>{item.prompt}</h3>
+    <p>{item.context}</p>
+    {!result && <p>此前预测错误 {item.errors} 次，请再判断一次。</p>}
+    <div role="status">{result && <>
+      <strong>{result.choice === item.answer ? '答对了' : '你选了“' + result.choice + '”，正确结果是“' + item.answer + '”'}</strong>
+      <p>上次选了“{item.choice}”。{item.reason}</p>
+      {!result.saved && <p>未能更新本机复习记录。</p>}
+    </>}</div>
+    <div className="study-options">
+      {!result ? item.choices.map(c => <button key={c} onClick={() => answer(c)}>{c}</button>)
+        : <button onClick={() => setResult(null)}>{!items.length ? '完成复习' :
+          result.choice === item.answer && result.saved ? '下一项' : '再试一次'}</button>}
+      <button onClick={() => openLab(item.lab)}>打开相关实验</button>
+    </div>
+  </section>
+}
+
 export default function ConsoleDashboard({
   onRetry,
   onOpenCourses,
@@ -62,6 +93,7 @@ export default function ConsoleDashboard({
         <button key={p} aria-pressed={panel === p} onClick={() => setPanel(p)}>{p}</button>)}</div>
     </header>
     {panel === '学习概览' && <>
+      <PredictionReview key={user.id} userId={user.id} openLab={onOpenExperiment} />
       {q && <section className="study-box study-spot">
         <div><small>优先复习 · {q.courseName} · 近期答错 {review.wrongCount} 次
           {subject?.total > 0 && ` · 本科目答对 ${subject.correct}/${subject.total} 题`}

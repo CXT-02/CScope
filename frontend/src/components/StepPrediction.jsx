@@ -1,6 +1,10 @@
 import React, { useState, useEffect } from 'react'
 
-export default function StepPrediction({ position, task, advance }) {
+import { recordPrediction } from '../lib/predictionReview'
+import { useLearningProfile } from './LearningProfileContext'
+
+export default function StepPrediction({ position, task, advance, lab, context }) {
+  const { user } = useLearningProfile()
   const [result, setResult] = useState(null)
   useEffect(() => {
     if (result && result.position !== position) setResult(null)
@@ -8,7 +12,8 @@ export default function StepPrediction({ position, task, advance }) {
 
   function choose(choice) {
     const target = advance ? position + 1 : position
-    setResult({ ...task, choice, position: target })
+    const saved = recordPrediction(user.id, lab, context, task, choice)
+    setResult({ ...task, choice, position: target, saved })
     advance?.(target)
   }
 
@@ -18,6 +23,7 @@ export default function StepPrediction({ position, task, advance }) {
       {result && result.position === position && <>
         <strong>{result.answer === result.choice ? '预测正确' : '你选了“' + result.choice + '”，实际为“' + result.answer + '”'}</strong>
         <p>{result.reason}</p>
+        {!result.saved && <p>未能更新本机复习记录。</p>}
         <button type="button" className="mini-reset-btn" onClick={() => {
           setResult(null)
           advance?.(position - 1)

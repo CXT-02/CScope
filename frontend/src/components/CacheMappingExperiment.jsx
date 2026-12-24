@@ -67,6 +67,7 @@ export default function CacheMappingExperiment({ experiment, input, review }) {
       <div className="step-buttons"><button disabled={step === 0} onClick={() => setStep(step - 1)}>← 上一次</button><button disabled={step >= simulation.length - 1} onClick={() => setStep(step + 1)}>下一次 →</button></div>
       <button className="tree-play" disabled={!simulation.length} onClick={() => { if (step >= simulation.length - 1) setStep(0); setPlaying((value) => !value) }}>{playing ? '暂停访问' : '▶ 连续访问'}</button>
       {!playing && simulation.length > 1 && <StepPrediction key={mode + ':' + sequenceText}
+        lab="cache-mapping" context={modeLabel(mode) + ' · 已访问 ' + sequence.slice(0, step + 1).join(' → ') + ' · 初始为空，4 行，每块 4 字节'}
         position={step} task={cachePrediction(simulation[step + 1])} advance={setStep} />}
       <div className={`cache-result ${current.hit ? 'hit' : 'miss'}`}><span>{current.hit ? 'CACHE HIT' : 'CACHE MISS'}</span><strong>{current.hit ? '命中：直接读取该行' : current.replaced !== null ? `缺失：替换块 ${current.replaced}` : '缺失：装入空闲行'}</strong><p>{current.reason}</p></div>
     </aside><section className="visual-panel cache-visual">
