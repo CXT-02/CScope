@@ -1,5 +1,4 @@
-// 课程练习数据。来源为录入标签，不能据此认定为原卷。
-export const EXAM_YEARS = ["2026", "2024", "2023", "2022", "2021", "2020", "2019", "2018", "2017", "2016", "2015", "2014", "2013", "2012", "2011", "2010", "2009"];
+// revisionOf 仅用于追溯旧题编号，改编练习不计入原卷年份。
 
 export const EXAM_COURSES = [
   { id: 'all', name: '全部考查科目 (408 全科综合)', badge: '全真模拟' },
@@ -15,7 +14,7 @@ const rawQuestions = [
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "cache-mapping",
-    "source": "2020年 408 统考真题 第14题",
+    "source": "专题练习",
     "topic": "Cache 直接映射与冲突缺失计算",
     "difficulty": "中等",
     "question": "假设某计算机 Cache 共有 4 个 Cache 行，采用直接映射方式（行号 = 块号 mod 4）。初始时 Cache 全部为空。若 CPU 依次访问的主存块号序列为：0, 4, 0, 4, 8, 4，则在该访问序列中发生 Cache 缺失（Miss）的次数是？",
@@ -27,15 +26,14 @@ const rawQuestions = [
     ],
     "answer": 3,
     "explanation": "由于采用直接映射且 Cache 仅有 4 行，块号 0、4、8 对 4 取模的结果均为 0，全部被映射到 Cache 行 0！访问 0 缺失装入行0；访问 4 缺失替换行0；访问 0 再次缺失替换行0；访问 4 缺失替换行0；访问 8 缺失替换行0；访问 4 再次缺失。每次访问都发生严重的“冲突颠簸 (Conflict Miss Thrashing)”，6 次访问全部缺失！",
-    "labTip": "实验每块 4 字节，块号乘 4 得到字节地址。点击验证后逐步观察第 0 行的替换。",
-    "year": 2020
+    "labTip": "实验每块 4 字节，块号乘 4 得到字节地址。点击验证后逐步观察第 0 行的替换。"
   },
   {
     "id": "q-cache-02",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "cache-mapping",
-    "source": "2017年 408 统考真题 第13题",
+    "source": "专题练习",
     "topic": "组相联映射 Cache 组地址与标记位数计算",
     "difficulty": "高频经典",
     "question": "已知某计算机主存按字节编址，地址位数共 32 位。Cache 采用 4 路组相联映射方式，每个 Cache 行大小为 64 字节，Cache 总容量为 64 KB。则该主存地址结构中，主存字块标记（Tag）的位数是？",
@@ -47,15 +45,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "① 行内偏移位（Offset）：每个 Cache 行 64 字节 = 2^6 字节，占 6 位。\n② 组数计算：Cache 总容量 64 KB = 2^16 字节，总行数 = 64 KB / 64 B = 1024 行。因为是 4 路组相联（每组 4 行），所以总组数 = 1024 / 4 = 256 组 = 2^8 组，组地址（Set）占 8 位。\n③ 标记位（Tag）= 32 - 8 - 6 = 18 位。",
-    "labTip": "在 Cache 实验中切换到“组相联映射”，查看地址解析器如何将 32 位二进制切分为 Tag、Set、Offset。",
-    "year": 2017
+    "labTip": "在 Cache 实验中切换到“组相联映射”，查看地址解析器如何将 32 位二进制切分为 Tag、Set、Offset。"
   },
   {
     "id": "q-cache-03",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "cache-mapping",
-    "source": "2015年 408 统考真题 第14题",
+    "source": "专题练习",
     "topic": "Cache 写策略与回写块脏位 (Dirty Bit)",
     "difficulty": "核心理论",
     "question": "在采用“回写策略 (Write-Back)”并配置“写分配 (Write-Allocate)”机制的 Cache 存储系统中，每个 Cache 行的目录表项除了有效位（Valid）和标记（Tag）之外，通常还必须包含哪一个专用硬件位？",
@@ -67,15 +64,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "在回写（Write-Back）策略下，当 CPU 执行写操作且命中了 Cache 时，只更新 Cache 中的副本，并不立即写回主存；仅当该 Cache 行在未来被替换淘汰时，才写回主存。为了避免将未被修改过的干净块盲目写回主存浪费总线带宽，必须为每个 Cache 行设置一个“脏位 (Dirty Bit)”。若写入过则将脏位置 1，替换时仅在脏位为 1 时才执行回写。",
-    "labTip": "在 Cache 实验中观察命中写操作时，脏位如何被点亮并在换出时触发一次主存写写回。",
-    "year": 2015
+    "labTip": "在 Cache 实验中观察命中写操作时，脏位如何被点亮并在换出时触发一次主存写写回。"
   },
   {
     "id": "q-pipe-01",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "cpu-pipeline",
-    "source": "2021年 408 统考真题 第15题",
+    "source": "专题练习",
     "topic": "CPU 五级流水线写后读 (RAW) 数据冒险",
     "difficulty": "中等",
     "question": "在经典 RISC 五级流水线（IF 取指、ID 译码/读寄存器、EX 执行、MEM 访存、WB 写回寄存器）处理器中，假设未配置硬件前递旁路（No Forwarding）。指令序列为：\nI1: ADD R1, R2, R3\nI2: SUB R4, R1, R5\n为保证 I2 能正确读取到 I1 计算出的 R1 新值，硬件或编译器必须在 I1 与 I2 之间插入多少个时钟周期的停顿气泡（NOP）？",
@@ -87,15 +83,14 @@ const rawQuestions = [
     ],
     "answer": 1,
     "explanation": "I1 在第 5 个时钟周期（WB 阶段）才能将运算结果正式写入寄存器堆。而 I2 若紧跟其后，在第 3 个周期（ID 阶段）就急需读取 R1。此时 R1 尚未写回，产生写后读（RAW）数据冲突！必须在两条指令间插入 2 个时钟周期的空操作气泡（NOP），让 I2 的 ID 阶段延后到第 5 周期读到最新值。",
-    "labTip": "可在 CPU 流水线实验中查看第 4 幕“写后读 RAW 数据冲突与气泡”时空流水图。",
-    "year": 2021
+    "labTip": "可在 CPU 流水线实验中查看第 4 幕“写后读 RAW 数据冲突与气泡”时空流水图。"
   },
   {
     "id": "q-pipe-02",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "cpu-pipeline",
-    "source": "2019年 408 统考真题 第16题",
+    "source": "专题练习",
     "topic": "流水线控制冒险与分支预测代价",
     "difficulty": "核心考点",
     "question": "在 5 级流水线中，条件转移指令在第 3 阶段（EX 执行阶段末尾）才能计算出分支转移是否成功及目标地址。若处理器采用“预测分支不转移（Predict Not Taken）”的静态预测策略，且该分支指令最终被判定为“转移成功（Taken）”，则流水线需要丢弃已被错误预取的后续指令，产生的时钟周期惩罚（Branch Penalty）是？",
@@ -107,15 +102,14 @@ const rawQuestions = [
     ],
     "answer": 1,
     "explanation": "当分支指令在 EX 阶段（第 3 周期）确认需要跳转时，由于流水线的持续推入，其后续的两条指令已经分别进入了 ID 阶段和 IF 阶段。因为预测失败，这两条已预取的指令必须被冲刷（Flush）清空为 NOP 气泡，因此带来的时钟周期性能惩罚是 2 个周期。",
-    "labTip": "在 CPU 流水线实验中观察控制冲突演示，直观理解流水线冲刷气泡产生的原因。",
-    "year": 2019
+    "labTip": "在 CPU 流水线实验中观察控制冲突演示，直观理解流水线冲刷气泡产生的原因。"
   },
   {
     "id": "q-pipe-03",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "cpu-pipeline",
-    "source": "2018年 408 统考真题 第16题",
+    "source": "专题练习",
     "topic": "前递旁路 (Forwarding) 消除数据冲突",
     "difficulty": "综合技巧",
     "question": "若某 RISC 五级流水线处理器增加了 ALU 阶段输出端到 ALU 输入端的前递旁路硬件（EX-to-EX Forwarding）。对于指令序列：\nI1: ADD R1, R2, R3\nI2: SUB R4, R1, R5\n此时 I2 在 EX 阶段使用 R1 作为操作数时，需要插入多少个时钟周期的停顿气泡？",
@@ -127,15 +121,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "I1 在其 EX 阶段结束时，ALU 已经计算出了 R1 的数值；与此同时，紧随其后的 I2 刚好进入其 EX 阶段，正需要输入 R1。通过前递旁路（Forwarding），ALU 的计算结果直接通过专用数据通路旁路送入下一个周期的 ALU 输入端，完全无需等待 I1 写回寄存器堆，因此气泡数为 0 个周期！",
-    "labTip": "在 CPU 流水线实验中勾选“启用前递技术 (Forwarding)”，观察气泡如何被黄色数据旁路消除。",
-    "year": 2018
+    "labTip": "在 CPU 流水线实验中勾选“启用前递技术 (Forwarding)”，观察气泡如何被黄色数据旁路消除。"
   },
   {
     "id": "q-number-01",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "number-representation",
-    "source": "2020年 408 统考真题 第13题",
+    "source": "专题练习",
     "topic": "定点数 8 位补码加法与溢出标志 OF",
     "difficulty": "易错陷阱",
     "question": "假设某 8 位寄存器采用补码表示有符号整数。变量 x = 0x64（十进制 +100），y = 0x3C（十进制 +60）。当执行加法 x + y 后，ALU 输出的 8 位十六进制机器码以及溢出标志 OF 分别是？",
@@ -147,15 +140,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "x = 0x64 = 0110 0100B，y = 0x3C = 0011 1100B。两者相加二进制：0110 0100 + 0011 1100 = 1010 0000B = 0xA0。最高位变为 1（负数）。两个正数相加结果为负数，发生溢出（超出 8 位有符号补码范围 [-128, +127]）。此时溢出标志 OF = 1。",
-    "labTip": "在补码与浮点数实验中输入 100 与 60，观察两个正数相加时硬件触发溢出警告的动画。",
-    "year": 2020
+    "labTip": "在补码与浮点数实验中输入 100 与 60，观察两个正数相加时硬件触发溢出警告的动画。"
   },
   {
     "id": "q-number-02",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "number-representation",
-    "source": "2022年 408 统考真题 第14题",
+    "source": "专题练习",
     "topic": "进位标志 CF 与溢出标志 OF 的区别",
     "difficulty": "必考必混",
     "question": "在计算机 ALU 状态标志寄存器中，进位标志 CF（Carry Flag）与溢出标志 OF（Overflow Flag）的核心本质区别在于？",
@@ -167,15 +159,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "这是 408 几乎每年必考的经典概念：硬件在执行二进制加减法时并不知道程序员把这串二进制看成有符号数还是无符号数，因此会同时生成两个标志位：\n① CF = 最高位进位 ⊕ SUB标志，判定【无符号数运算】是否超出表示范围；\n② OF = 符号位与次高位进位的异或，判定【有符号补码运算】是否超出范围。",
-    "labTip": "在定点数与补码实验中切换“有符号/无符号视图”，对比 CF 与 OF 的触发条件。",
-    "year": 2022
+    "labTip": "在定点数与补码实验中切换“有符号/无符号视图”，对比 CF 与 OF 的触发条件。"
   },
   {
     "id": "q-float-01",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "number-representation",
-    "source": "2018年 408 统考真题 第14题",
+    "source": "专题练习",
     "topic": "IEEE 754 单精度浮点数规格化表示",
     "difficulty": "综合计算",
     "question": "根据 IEEE 754 单精度（32 位）浮点数标准，阶码 E 采用移码表示，偏置常数 Bias = 127。若某单精度浮点数的十六进制机器码为 0xC0A00000，则该浮点数对应的真值十进制数值是？",
@@ -187,15 +178,14 @@ const rawQuestions = [
     ],
     "answer": 1,
     "explanation": "将 0xC0A00000 转换为二进制：1 10000001 01000000000000000000000。\n① 符号位 S = 1，表示负数；\n② 阶码 E = 10000001B = 129，真实指数 e = E - 127 = 129 - 127 = 2；\n③ 尾数 M = 0100...B，规格化隐藏最高位 1，有效尾数 = 1.01B = 1 + 1/4 = 1.25；\n真值 = -1 × 1.25 × 2^2 = -1 × 1.25 × 4 = -5.0。",
-    "labTip": "在 IEEE 754 浮点数实验中输入 -5.0，动态观察符号位、阶码移码和尾数的二进制切片。",
-    "year": 2018
+    "labTip": "在 IEEE 754 浮点数实验中输入 -5.0，动态观察符号位、阶码移码和尾数的二进制切片。"
   },
   {
     "id": "q-float-02",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "number-representation",
-    "source": "2023年 408 统考真题 第13题",
+    "source": "专题练习",
     "topic": "IEEE 754 浮点数阶码全 0 与全 1 的特殊含义",
     "difficulty": "理论难点",
     "question": "在 IEEE 754 单精度浮点数标准中，当 8 位阶码 E 全为 1（E = 255），且尾数字段 M 不全为 0 时，该编码在标准中表示的特殊数值是？",
@@ -207,15 +197,14 @@ const rawQuestions = [
     ],
     "answer": 2,
     "explanation": "IEEE 754 规定：\n- 当 E = 255 且 M = 0 时，根据符号位表示 +∞ 或 -∞；\n- 当 E = 255 且 M ≠ 0 时，表示非数值（NaN, 例如 0/0 或负数开平方等非法操作的结果）；\n- 当 E = 0 且 M = 0 时，表示 ±0；\n- 当 E = 0 且 M ≠ 0 时，表示非规格化数（用于实现平滑下溢）。",
-    "labTip": "在浮点数实验中选择预设“特殊值 NaN 与无穷大”，查看其二进制对应模式。",
-    "year": 2023
+    "labTip": "在浮点数实验中选择预设“特殊值 NaN 与无穷大”，查看其二进制对应模式。"
   },
   {
     "id": "q-inst-01",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "instruction-cycle",
-    "source": "2016年 408 统考真题 第15题",
+    "source": "专题练习",
     "topic": "指令周期取指微操作与程序计数器 PC 自增",
     "difficulty": "微操作时序",
     "question": "在 CPU 取指令周期（Instruction Fetch Cycle）中，从将 PC 内容送往主存地址寄存器 MAR 到指令寄存器 IR 获得指令，下列微操作序列中次序正确的是？",
@@ -227,15 +216,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "取指周期微操作标准时序：\n1. (PC) -> MAR：将当前指令地址送往地址寄存器；\n2. 1 -> R（读信号），M(MAR) -> MDR：主存根据地址读出指令存入数据寄存器；\n3. 同时 (PC) + 1 -> PC：计数器自动加 1 指向下一条指令；\n4. (MDR) -> IR：将指令正式送入指令寄存器 IR 等待后续译码。",
-    "labTip": "在指令执行周期实验中单步执行“取指阶段 (Fetch)”，观察 PC、MAR、MDR、IR 数据总线的微时钟流动。",
-    "year": 2016
+    "labTip": "在指令执行周期实验中单步执行“取指阶段 (Fetch)”，观察 PC、MAR、MDR、IR 数据总线的微时钟流动。"
   },
   {
     "id": "q-bus-01",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "instruction-cycle",
-    "source": "2021年 408 统考真题 第18题",
+    "source": "专题练习",
     "topic": "系统总线带宽计算与传输频率",
     "difficulty": "经典计算",
     "question": "某同步总线采用时钟频率为 66 MHz，总线数据线宽度为 32 位（4 字节）。若该总线每隔 2 个总线时钟周期传输一次 32 位数据，则该总线的有效数据传输带宽为？",
@@ -247,15 +235,14 @@ const rawQuestions = [
     ],
     "answer": 1,
     "explanation": "总线带宽 = 时钟频率 × 每个周期传输的数据量 / 传输周期数。\n总线每 2 个时钟周期传输 4 字节数据，每个时钟周期平均传输 4 / 2 = 2 字节。\n总线带宽 = 66 MHz × 2 字节 = 132 MB/s。",
-    "labTip": "结合指令微操作周期理解总线在访存周期占用读写总线的时间窗口。",
-    "year": 2021
+    "labTip": "结合指令微操作周期理解总线在访存周期占用读写总线的时间窗口。"
   },
   {
     "id": "q-io-01",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "instruction-cycle",
-    "source": "2017年 408 统考真题 第20题",
+    "source": "专题练习",
     "topic": "DMA 方式与中断驱动方式的核心区别",
     "difficulty": "核心理论",
     "question": "在外部设备与主机之间进行大批量数据传送时，DMA（直接内存存取）控制器与 CPU 抢占总线进行数据传输的方式被称为“周期挪用”。与中断驱动方式相比，DMA 方式的主要优势是？",
@@ -267,15 +254,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "中断驱动方式在每传送一个字（或字节）的数据时，都必须由 CPU 执行一段中断服务程序；而 DMA 方式仅在块传输开始前由 CPU 进行初始化（设置地址和长度），以及整块传输结束时发出中断通知 CPU，整个数据搬运过程直接在设备与主存间进行，完全释放了 CPU 的运算能力。",
-    "labTip": "在指令周期实验中观察中断响应周期与硬件微控制器的协作时序。",
-    "year": 2017
+    "labTip": "在指令周期实验中观察中断响应周期与硬件微控制器的协作时序。"
   },
   {
     "id": "q-page-01",
     "courseId": "operating-systems",
     "courseName": "操作系统",
     "experimentId": "page-replacement",
-    "source": "2019年 408 统考真题 第24题",
+    "source": "专题练习",
     "topic": "虚拟内存页面置换与 Belady 异常",
     "difficulty": "中等",
     "question": "某进程在内存中分配了 3 个物理块，采用先进先出（FIFO）页面置换算法。进程的页面访问走向序列为：1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5。假设初始时 3 个物理块皆为空，则整个执行过程中共发生的缺页中断次数为？",
@@ -287,15 +273,14 @@ const rawQuestions = [
     ],
     "answer": 2,
     "explanation": "FIFO 算法淘汰最早进入内存的页面。依次模拟：访问 1(缺), 2(缺), 3(缺)；装满 [1,2,3]；访问 4(缺，淘汰1得[2,3,4])；访问 1(缺，淘汰2得[3,4,1])；访问 2(缺，淘汰3得[4,1,2])；访问 5(缺，淘汰4得[1,2,5])；访问 1(命中)；访问 2(命中)；访问 3(缺，淘汰1得[2,5,3])；访问 4(缺，淘汰2得[5,3,4])；访问 5(命中)。总共缺页 3(初始)+6(置换)=9次。",
-    "labTip": "在页面置换实验中载入该访问串，直观查看 FIFO 与 LRU 物理页槽的动态更替。",
-    "year": 2019
+    "labTip": "在页面置换实验中载入该访问串，直观查看 FIFO 与 LRU 物理页槽的动态更替。"
   },
   {
     "id": "q-page-02",
     "courseId": "operating-systems",
     "courseName": "操作系统",
     "experimentId": "page-replacement",
-    "source": "2021年 408 统考真题 第25题",
+    "source": "专题练习",
     "topic": "LRU 最近最久未使用页面置换",
     "difficulty": "经典考点",
     "question": "系统为某进程分配 3 个内存块，初始为空，页面引用串为：2, 3, 2, 1, 5, 2, 4, 5, 3, 2, 5, 2。若采用 LRU（最近最久未使用）置换算法，当访问第 7 个页面（页面 4）时，被淘汰置换出的页面是？",
@@ -307,15 +292,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "追踪物理块内的驻留页面：\n访问 2 -> [2]\n访问 3 -> [2, 3]\n访问 2 -> 命中，刷新 2 的最新访问时间，驻留页按近期访问排序为 [3, 2]\n访问 1 -> [3, 2, 1]\n访问 5 -> 块满缺页，淘汰最久未用的 3，装入 5，排序为 [2, 1, 5]\n访问 2 -> 命中，刷新 2，排序为 [1, 5, 2]\n访问 4 -> 块满缺页，当前最久未被访问的是排在头部的页面 1！因此淘汰页面 1。",
-    "labTip": "在页面置换实验中观察 LRU 栈在命中时如何自动将命中块提升至栈顶。",
-    "year": 2021
+    "labTip": "在页面置换实验中观察 LRU 栈在命中时如何自动将命中块提升至栈顶。"
   },
   {
     "id": "q-page-03",
     "courseId": "operating-systems",
     "courseName": "操作系统",
     "experimentId": "page-replacement",
-    "source": "2020年 408 统考真题 第27题",
+    "source": "专题练习",
     "topic": "CLOCK 置换算法（NRU 时钟环）逻辑",
     "difficulty": "经典考点",
     "question": "简易时钟（CLOCK）页面置换算法采用一个循环链表和访问位（Use Bit）。当发生缺页需要替换页面时，指针按环形扫描，关于指针扫描过程中的操作规则，下列叙述正确的是？",
@@ -327,15 +311,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "CLOCK 算法将页面排成一个环形循环队列。检查指针指向的页面：若访问位为 0，说明近期未被访问，直接选为淘汰页；若访问位为 1，则给予“第二次机会 (Second Chance)”，将其访问位置为 0，指针前移检查下一页。最多循环两圈必定能找到访问位为 0 的页面淘汰。",
-    "labTip": "在页面置换实验中选择 CLOCK 算法，观察时钟指针旋转扫描并清除访问位的过程。",
-    "year": 2020
+    "labTip": "在页面置换实验中选择 CLOCK 算法，观察时钟指针旋转扫描并清除访问位的过程。"
   },
   {
     "id": "q-deadlock-01",
     "courseId": "operating-systems",
     "courseName": "操作系统",
     "experimentId": "deadlock",
-    "source": "2023年 408 统考真题 第26题",
+    "source": "专题练习",
     "topic": "死锁避免与银行家算法安全性本质",
     "difficulty": "核心概念",
     "question": "在操作系统死锁避免算法（银行家算法）中，关于“安全状态”与“死锁”的逻辑关系，下列叙述中唯一正确的是？",
@@ -347,15 +330,14 @@ const rawQuestions = [
     ],
     "answer": 1,
     "explanation": "安全状态的定义：系统能按某种顺序（即安全序列，可能存在多条）为每个进程分配所需资源，直至最大需求满足。只要系统处于安全状态，就绝不可能发生死锁；不安全状态只是存在死锁的风险（并非一定会死锁）。银行家算法的核心思想就是：拒绝任何会导致系统滑向“不安全状态”的资源分配请求。",
-    "labTip": "在死锁实验中亲自运行一次银行家算法安全性检查，观察系统如何寻找安全推进序列。",
-    "year": 2023
+    "labTip": "在死锁实验中亲自运行一次银行家算法安全性检查，观察系统如何寻找安全推进序列。"
   },
   {
     "id": "q-deadlock-02",
     "courseId": "operating-systems",
     "courseName": "操作系统",
     "experimentId": "deadlock",
-    "source": "2016年 408 统考真题 第27题",
+    "source": "专题练习",
     "topic": "死锁产生的四个必要条件与预防死锁策略",
     "difficulty": "基础理论",
     "question": "破坏死锁产生四个必要条件之一是预防死锁的经典手段。在操作系统中，采用“资源有序分配法（按资源编号升序申请）”主要破坏的是死锁的哪一个必要条件？",
@@ -367,15 +349,14 @@ const rawQuestions = [
     ],
     "answer": 3,
     "explanation": "资源有序分配法规定：所有资源统一编号，进程必须严格按照编号递增的次序请求资源，同类资源一次性申请。这样无论有多少个进程并发，都不可能出现进程 A 占有低号等高号、而进程 B 占有高号等低号形成的闭环，彻底破坏了“循环等待条件 (Circular Wait)”。",
-    "labTip": "在死锁实验的“哲学家进餐”模型中，观察奇偶哲学家或有序取筷策略如何消除死锁环。",
-    "year": 2016
+    "labTip": "在死锁实验的“哲学家进餐”模型中，观察奇偶哲学家或有序取筷策略如何消除死锁环。"
   },
   {
     "id": "q-deadlock-03",
     "courseId": "operating-systems",
     "courseName": "操作系统",
     "experimentId": "deadlock",
-    "source": "2019年 408 统考真题 第26题",
+    "source": "专题练习",
     "topic": "资源分配图化简与死锁判定定理",
     "difficulty": "图形判定",
     "question": "死锁定理指出：系统处于死锁状态的充分条件是当且仅当该状态对应的资源分配图满足下列哪种情况？",
@@ -387,15 +368,14 @@ const rawQuestions = [
     ],
     "answer": 1,
     "explanation": "注意死锁定理的严格表述：如果资源分配图中不存在环路，则系统绝无死锁；若存在环路，且每个资源类都只有单实例，则必然死锁；但若资源类有多实例，有环也不一定会死锁！因此通用的充要条件是：【资源分配图不可完全化简】（即不断找到非阻塞进程释放其资源后，图依然无法消去所有边）。",
-    "labTip": "在死锁实验中查看可化简与不可化简资源图的动画消解过程。",
-    "year": 2019
+    "labTip": "在死锁实验中查看可化简与不可化简资源图的动画消解过程。"
   },
   {
     "id": "q-process-01",
     "courseId": "operating-systems",
     "courseName": "操作系统",
     "experimentId": "process-sync",
-    "source": "2022年 408 统考真题 第23题",
+    "source": "专题练习",
     "topic": "进程五状态模型与状态转换逻辑",
     "difficulty": "易错概念",
     "question": "在进程管理经典的“创建-就绪-执行-阻塞-终止”五状态模型中，下列关于进程状态跃迁的描述中，哪一项在正常操作系统运行机制下是绝不可能发生的？",
@@ -407,15 +387,14 @@ const rawQuestions = [
     ],
     "answer": 2,
     "explanation": "阻塞态进程在等待的事件发生后（如 I/O 完成或资源就绪），只能先转移到【就绪态】，排入就绪队列等待 CPU 调度器重新分派！任何进程都绝对不能直接从【阻塞态】跳入【执行态】。",
-    "labTip": "在进程同步与状态模型实验中，观察进程在释放锁或时间片用尽时的五状态流动图。",
-    "year": 2022
+    "labTip": "在进程同步与状态模型实验中，观察进程在释放锁或时间片用尽时的五状态流动图。"
   },
   {
     "id": "q-sync-01",
     "courseId": "operating-systems",
     "courseName": "操作系统",
     "experimentId": "process-sync",
-    "source": "2018年 408 统考真题 第25题",
+    "source": "专题练习",
     "topic": "PV 操作信号量取值与物理意义",
     "difficulty": "核心理论",
     "question": "用 PV 操作（Wait/Signal）控制 3 个进程互斥访问某类临界资源。若该互斥信号量当前的值为 -2，则表明当前处于等待该临界资源的阻塞进程个数是？",
@@ -427,15 +406,14 @@ const rawQuestions = [
     ],
     "answer": 2,
     "explanation": "信号量 S 的物理含义：\n- 当 S > 0 时，S 表示当前系统中可用资源的数量；\n- 当 S = 0 时，表示资源恰好分配完毕，且无等待进程；\n- 当 S < 0 时，S 的绝对值 |S| 严格代表在等待该资源的阻塞队列中的进程个数！因此当前 S = -2，表示有 2 个进程被阻塞等待。",
-    "labTip": "在进程同步实验中选择“生产者-消费者”，观察信号量 empty 和 full 从正值减到负值时的阻塞队列变化。",
-    "year": 2018
+    "labTip": "在进程同步实验中选择“生产者-消费者”，观察信号量 empty 和 full 从正值减到负值时的阻塞队列变化。"
   },
   {
     "id": "q-sync-02",
     "courseId": "operating-systems",
     "courseName": "操作系统",
     "experimentId": "process-sync",
-    "source": "2017年 408 统考真题 第25题",
+    "source": "专题练习",
     "topic": "生产者-消费者问题中 P 操作次序要求",
     "difficulty": "易错陷阱",
     "question": "在经典的有界缓冲区生产者-消费者同步互斥问题中，mutex 为互斥信号量（初值 1），empty 为空缓冲区数（初值 N），full 为满缓冲区数（初值 0）。在生产者进程的代码中，如果将 P(empty) 与 P(mutex) 的执行次序颠倒（即先 P(mutex) 后 P(empty)），当缓冲区已满时，系统将会导致？",
@@ -447,15 +425,14 @@ const rawQuestions = [
     ],
     "answer": 1,
     "explanation": "如果先执行 P(mutex)，生产者便成功锁定了缓冲区独占权；随后执行 P(empty)，因缓冲区已满（empty=0），生产者被阻塞并带着 mutex 锁进入等待队列。此时消费者想取数据来释放 empty 空间，却在入口被 P(mutex) 挡住而阻塞！双方彼此等待，引发灾难性死锁！因此同步 P 必须在互斥 P 之前执行。",
-    "labTip": "在进程同步实验中切换 P 操作次序，直观观察死锁锁死动画。",
-    "year": 2017
+    "labTip": "在进程同步实验中切换 P 操作次序，直观观察死锁锁死动画。"
   },
   {
     "id": "q-sched-01",
     "courseId": "operating-systems",
     "courseName": "操作系统",
     "experimentId": "scheduling",
-    "source": "2021年 408 统考真题 第23题",
+    "source": "专题练习",
     "topic": "CPU 调度算法周转时间与短作业优先 (SJF)",
     "difficulty": "经典计算",
     "question": "有 3 个作业 P1、P2、P3 几乎同时到达系统，执行时间分别为 6ms、8ms、2ms。若采用非抢占式“短作业优先（SJF）”调度算法，这 3 个作业的平均等待时间为？",
@@ -467,15 +444,14 @@ const rawQuestions = [
     ],
     "answer": 1,
     "explanation": "SJF 优先调度运行时间最短的作业，执行顺序为：\n1. P3(2ms)：等待 0 ms，在时刻 2 结束；\n2. P1(6ms)：等待 2 ms，在时刻 8 结束；\n3. P2(8ms)：等待 8 ms，在时刻 16 结束。\n平均等待时间 = (0 + 2 + 8) / 3 = 10 / 3 ≈ 3.33 ms。SJF 算法被数学证明在所有非抢占调度中具有最小的平均等待时间。",
-    "labTip": "在 CPU 进程调度实验中载入该组作业，查看甘特图上 SJF、FCFS 与时间片轮转的等待时延对比。",
-    "year": 2021
+    "labTip": "在 CPU 进程调度实验中载入该组作业，查看甘特图上 SJF、FCFS 与时间片轮转的等待时延对比。"
   },
   {
     "id": "q-sched-02",
     "courseId": "operating-systems",
     "courseName": "操作系统",
     "experimentId": "scheduling",
-    "source": "2019年 408 统考真题 第23题",
+    "source": "专题练习",
     "topic": "多级反馈队列 (MLFQ) 调度特征",
     "difficulty": "核心理论",
     "question": "多级反馈队列（Multilevel Feedback Queue, MLFQ）调度算法被公认为现代操作系统中性能极佳的综合调度算法。下列关于 MLFQ 机制的描述中，错误的是？",
@@ -487,15 +463,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "A 选项错误！MLFQ 的核心设计原则是：【队列优先级越高，分配的时间片越短】；优先级越低的队列，分配的时间片反而越长！这样既能保证短交互作业在最高优先级队列中秒响应，又能保证长计算型作业在低级队列中得到足够长的时间片以减少进程上下文切换开销。",
-    "labTip": "在进程调度实验中观察多级队列调度演示，感受短进程插队与长作业下沉的动态平衡。",
-    "year": 2019
+    "labTip": "在进程调度实验中观察多级队列调度演示，感受短进程插队与长作业下沉的动态平衡。"
   },
   {
     "id": "q-mem-01",
     "courseId": "operating-systems",
     "courseName": "操作系统",
     "experimentId": "memory-partition",
-    "source": "2022年 408 统考真题 第24题",
+    "source": "专题练习",
     "topic": "内存动态分区分配算法（最佳适应 vs 首次适应）",
     "difficulty": "经典考点",
     "question": "在内存动态分区连续分配管理中，容易在内存中留下大量难以利用的微小外部碎片（External Fragmentation）的分配算法是？",
@@ -507,15 +482,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "最佳适应算法（Best Fit）每次都在空闲分区链中寻找能够容纳进程且容量最小的分区进行切分。这导致每次切分后剩余的空闲块极其微小，且遍布整个内存，形成大量难以再次利用的外部碎片。反而是最坏适应（Worst Fit）每次切最大的块，切后剩余碎片相对较大仍可使用。",
-    "labTip": "在内存动态分区实验中对比 Best Fit 与 First Fit，观察内存条中外部碎片的产生过程。",
-    "year": 2022
+    "labTip": "在内存动态分区实验中对比 Best Fit 与 First Fit，观察内存条中外部碎片的产生过程。"
   },
   {
     "id": "q-fs-01",
     "courseId": "operating-systems",
     "courseName": "操作系统",
     "experimentId": "page-replacement",
-    "source": "2021年 408 统考真题 第28题",
+    "source": "专题练习",
     "topic": "UNIX 混合索引节点 (inode) 最大文件尺寸推算",
     "difficulty": "综合大题考点",
     "question": "某文件系统采用 UNIX 混合索引节点结构，每个磁盘块大小为 4 KB，每个盘块号占用 4 字节。若 inode 中包含 10 个直接地址项、1 个一级间接地址项、1 个二级间接地址项。则仅通过该一级间接地址项所能索引的最大文件数据量是？",
@@ -527,15 +501,14 @@ const rawQuestions = [
     ],
     "answer": 2,
     "explanation": "每个磁盘块 4 KB = 4096 B。每个块号占 4 B，因此一个索引块能容纳的盘块号个数 = 4 KB / 4 B = 1024 个指针。\n一级间接索引块自身是一个磁盘块，包含 1024 个指向数据块的指针。因此一级间接地址项能索引的数据块数 = 1024 个，总数据量 = 1024 × 4 KB = 4096 KB = 4 MB。",
-    "labTip": "结合虚拟内存页表概念，理解多级间接指针与多级页表在地址映射上的高度同构性。",
-    "year": 2021
+    "labTip": "结合虚拟内存页表概念，理解多级间接指针与多级页表在地址映射上的高度同构性。"
   },
   {
     "id": "q-tcp-01",
     "courseId": "networks",
     "courseName": "计算机网络",
     "experimentId": "sliding-window",
-    "source": "2022年 408 统考真题 第36题",
+    "source": "专题练习",
     "topic": "TCP 拥塞控制慢启动与丢包超时恢复",
     "difficulty": "高频经典",
     "question": "某 TCP 连接的接收窗口 rwnd 为 16 KB，MSS 为 1 KB。当拥塞窗口 cwnd 增长到 4 KB 时发生超时（Timeout）。根据 TCP Tahoe/Reno 拥塞控制算法规范，超时发生后经过 3 个 RTT（往返时延），发送方此时的有效发送窗口大小为？",
@@ -547,15 +520,14 @@ const rawQuestions = [
     ],
     "answer": 1,
     "explanation": "发生超时后，门限值 ssthresh 被设置为当前 cwnd 的一半，即 ssthresh = 4 KB / 2 = 2 KB；同时 cwnd 重新置为 1 个 MSS (1 KB) 开启慢启动。① 经过 1 个 RTT：cwnd 翻倍为 2 KB（达到门限）；② 经过 2 个 RTT：转入拥塞避免（加法增大），cwnd 增至 3 KB；③ 经过 3 个 RTT：cwnd 增至 4 KB。此时有效发送窗口 = min(rwnd: 16, cwnd: 4) = 4 KB。",
-    "labTip": "可在滑动窗口实验中选择超时丢包场景，亲眼观察 cwnd 骤降归 1 后重新爬升的过程。",
-    "year": 2022
+    "labTip": "可在滑动窗口实验中选择超时丢包场景，亲眼观察 cwnd 骤降归 1 后重新爬升的过程。"
   },
   {
     "id": "q-tcp-02",
     "courseId": "networks",
     "courseName": "计算机网络",
     "experimentId": "sliding-window",
-    "source": "2020年 408 统考真题 第38题",
+    "source": "专题练习",
     "topic": "TCP 三次握手与序号同步机制",
     "difficulty": "必考基础",
     "question": "主机甲与主机乙建立 TCP 连接。主机甲发送的 SYN 数据段中 seq = 1000。主机乙收到后回复 SYN+ACK 报文段，其确认号 ack 应该为？若乙在回复报文中的自身初始序号 seq = 2000，则甲发送的第三次握手 ACK 报文中，seq 与 ack 分别是？",
@@ -567,15 +539,14 @@ const rawQuestions = [
     ],
     "answer": 1,
     "explanation": "TCP 规范规定：SYN 报文段虽然不携带应用层数据，但必须消耗一个序号！因此乙回复确认号 ack = 1000 + 1 = 1001。乙自身的 SYN 也消耗一个序号（seq = 2000）。甲在第三次握手时发送普通的 ACK 确认段，其发送序号顺接为 seq = 1001，对乙的确认号 ack = 2000 + 1 = 2001。",
-    "labTip": "在 TCP 握手与全双工信道实验中，观察 Client 与 Server 之间 ISN 与 ACK 的序号时序交互。",
-    "year": 2020
+    "labTip": "在 TCP 握手与全双工信道实验中，观察 Client 与 Server 之间 ISN 与 ACK 的序号时序交互。"
   },
   {
     "id": "q-tcp-03",
     "courseId": "networks",
     "courseName": "计算机网络",
     "experimentId": "tcp-connection",
-    "source": "2019年 408 统考真题 第38题",
+    "source": "专题练习",
     "topic": "TCP 四次挥手与 TIME_WAIT 状态意义",
     "difficulty": "核心理论",
     "question": "在 TCP 四次挥手断开连接过程中，主动发起关闭的一方在发送完最后一个 ACK 确认报文后，必须进入 TIME_WAIT 状态并等待 2MSL（最长报文段寿命）时间才彻底关闭。该机制的最主要目的是？",
@@ -587,15 +558,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "TIME_WAIT 状态有两大核心作用：\n① 可靠终止 TCP 全双工连接：若客户端发送的最后那个 ACK 在网络中丢失，服务端因超时会重发 FIN。处于 TIME_WAIT 状态的客户端能够接收重发的 FIN 并补发 ACK；\n② 让本连接中产生的所有旧重复报文段都在网络中自然消亡（消失），避免新建立的连接收到旧报文引起数据混淆。",
-    "labTip": "在 TCP 连接状态机实验中点击“断开连接”，直观观察 Client 如何在 TIME_WAIT 停滞倒计时。",
-    "year": 2019
+    "labTip": "在 TCP 连接状态机实验中点击“断开连接”，直观观察 Client 如何在 TIME_WAIT 停滞倒计时。"
   },
   {
     "id": "q-subnet-01",
     "courseId": "networks",
     "courseName": "计算机网络",
     "experimentId": "ip-subnet",
-    "source": "2018年 408 统考真题 第37题",
+    "source": "专题练习",
     "topic": "CIDR 无分类编址与广播地址推算",
     "difficulty": "必考必会",
     "question": "已知某台主机的 IPv4 地址为 192.168.10.37，其子网掩码配置为 255.255.255.240（即 /28 前缀）。该主机所在子网的直接广播地址（Direct Broadcast Address）是？",
@@ -607,15 +577,14 @@ const rawQuestions = [
     ],
     "answer": 1,
     "explanation": "子网掩码 /28 意味着主机号占 32 - 28 = 4 位，每个子网块大小为 2^4 = 16。对于最后一个字节 37：37 / 16 = 2 余 5，所在子网的网络地址为 16 × 2 = 32（即 192.168.10.32）。将主机位 4 位全置 1（加 15），得到该子网的直接广播地址为 32 + 15 = 47（即 192.168.10.47）。",
-    "labTip": "在 IP 子网实验中拖动 CIDR 滑块到 /28，输入该 IP 即可即时看到网络地址与广播地址的二进制切分。",
-    "year": 2018
+    "labTip": "在 IP 子网实验中拖动 CIDR 滑块到 /28，输入该 IP 即可即时看到网络地址与广播地址的二进制切分。"
   },
   {
     "id": "q-subnet-02",
     "courseId": "networks",
     "courseName": "计算机网络",
     "experimentId": "ip-subnet",
-    "source": "2021年 408 统考真题 第39题",
+    "source": "专题练习",
     "topic": "路由表查找与最长前缀匹配原则 (LPM)",
     "difficulty": "经典考点",
     "question": "某路由器的路由表具有下列 4 个表项，当目的 IP 地址为 130.12.16.8 的数据报到达时，该路由器将匹配并选择哪一个下一跳端口？\n路由表项：\n① 130.12.0.0/16 ➔ 接口 1\n② 130.12.16.0/20 ➔ 接口 2\n③ 130.12.16.0/24 ➔ 接口 3\n④ 0.0.0.0/0 (默认路由) ➔ 接口 4",
@@ -627,15 +596,14 @@ const rawQuestions = [
     ],
     "answer": 2,
     "explanation": "将目的地址 130.12.16.8 与各掩码逐一做与运算：\n① 匹配 /16：130.12.0.0（匹配，前缀长 16）\n② 匹配 /20：130.12.16.0（匹配，前缀长 20）\n③ 匹配 /24：130.12.16.0（匹配，前缀长 24）\n根据 IP 路由核心准则“最长前缀匹配原则 (Longest Prefix Match)”，掩码前缀越长，网络划分越精确，优先级越高！因此选择前缀最长 (/24) 的表项，从接口 3 转发。",
-    "labTip": "在 IP 子网实验中输入 130.12.16.8，对比 /16、/20 和 /24 的网络地址覆盖范围。",
-    "year": 2021
+    "labTip": "在 IP 子网实验中输入 130.12.16.8，对比 /16、/20 和 /24 的网络地址覆盖范围。"
   },
   {
     "id": "q-subnet-03",
     "courseId": "networks",
     "courseName": "计算机网络",
     "experimentId": "ip-subnet",
-    "source": "2016年 408 统考真题 第37题",
+    "source": "专题练习",
     "topic": "CIDR 路由聚合（超网汇聚）计算",
     "difficulty": "经典考点",
     "question": "路由器 R 收到四个子网：202.112.16.0/24、202.112.17.0/24、202.112.18.0/24、202.112.19.0/24。为了减小路由表体积，R 对其进行最优 CIDR 路由汇聚聚合，聚合后的单个超网前缀是？",
@@ -647,15 +615,14 @@ const rawQuestions = [
     ],
     "answer": 1,
     "explanation": "观察第三个字节：16 = 0001 0000B，17 = 0001 0001B，18 = 0001 0010B，19 = 0001 0011B。它们的前 6 位二进制完全相同（均为 0001 00），后两位包含 00、01、10、11 全排列。前两字节 16 位 + 第三字节前 6 位 = 22 位公共前缀！第三字节网络地址为 0001 0000B = 16。因此聚合超网为 202.112.16.0/22。",
-    "labTip": "在 IP 子网实验中体验 CIDR 滑块如何从 /24 收缩合并至 /22。",
-    "year": 2016
+    "labTip": "在 IP 子网实验中体验 CIDR 滑块如何从 /24 收缩合并至 /22。"
   },
   {
     "id": "q-dns-01",
     "courseId": "networks",
     "courseName": "计算机网络",
     "experimentId": "dns-resolution",
-    "source": "2022年 408 统考真题 第34题",
+    "source": "专题练习",
     "topic": "DNS 域名解析与迭代查询时序",
     "difficulty": "基础考点",
     "question": "某主机通过本地域名服务器查询 www.example.com 的 IP 地址。假设本机缓存为空，本地域名服务器采用“迭代查询 (Iterative Query)”方式。在完成整个解析过程中，本地域名服务器最少需要向外网其它域名服务器依次发送几次 DNS 查询请求？",
@@ -667,15 +634,14 @@ const rawQuestions = [
     ],
     "answer": 2,
     "explanation": "在迭代查询模式下，本地域名服务器分别向：① 根域名服务器（获取 .com 顶级域服务器地址）；② .com 顶级域名服务器（获取 example.com 权限域名服务器地址）；③ example.com 权威域名服务器（获取 www 主机最终的 A 记录 IP）。因此最少需要依次发出 3 次外部 DNS 请求。",
-    "labTip": "在 DNS 递归与迭代解析实验中一步步推进报文，直观观察 3 级域服务器的指针返回。",
-    "year": 2022
+    "labTip": "在 DNS 递归与迭代解析实验中一步步推进报文，直观观察 3 级域服务器的指针返回。"
   },
   {
     "id": "q-sliding-01",
     "courseId": "networks",
     "courseName": "计算机网络",
     "experimentId": "sliding-window",
-    "source": "2023年 408 统考真题 第35题",
+    "source": "专题练习",
     "topic": "滑动窗口协议发送窗口尺寸约束",
     "difficulty": "经典理论",
     "question": "在后退 N 帧（Go-Back-N, GBN）ARQ 可靠传输协议中，若采用 n 位二进制序号对数据帧进行编码（序号范围 0 ~ 2^n - 1）。为防止接收端接收序号发生歧义混淆，发送窗口尺寸 W 的最大上限是？",
@@ -687,15 +653,14 @@ const rawQuestions = [
     ],
     "answer": 1,
     "explanation": "对于 GBN 协议，接收窗口为 1，发送窗口最大为 2^n - 1。若发送窗口为 2^n，当发送方把 0 ~ 2^n-1 帧全部发出且所有确认帧丢失时，超时重发的第 0 帧会被接收方误认为是下一轮全新的第 0 帧！而在选择重传协议（SR）中，发送窗口与接收窗口均不能超过 2^(n-1)。",
-    "labTip": "在滑动窗口实验中对比停等、GBN 与 SR 算法的窗口移动差异。",
-    "year": 2023
+    "labTip": "在滑动窗口实验中对比停等、GBN 与 SR 算法的窗口移动差异。"
   },
   {
     "id": "q-phy-01",
     "courseId": "networks",
     "courseName": "计算机网络",
     "experimentId": "sliding-window",
-    "source": "2017年 408 统考真题 第33题",
+    "source": "专题练习",
     "topic": "奈奎斯特准则与香农公式极限速率",
     "difficulty": "必考计算",
     "question": "若某无噪声信道的带宽为 3 kHz，采用 4 种不同的相位、每种相位有 4 种振幅的正交振幅调制（QAM-16）。根据奈奎斯特采样定理，该信道的最大无差错极限数据传输速率是？",
@@ -707,15 +672,14 @@ const rawQuestions = [
     ],
     "answer": 2,
     "explanation": "① 信号状态数：4 相位 × 4 振幅 = 16 种不同状态，每个信号码元携带 log2(16) = 4 个比特。\n② 奈奎斯特定理：无噪声信道最大码元传输速率 B = 2W = 2 × 3000 Hz = 6000 Baud。\n③ 最大数据率 = 6000 Baud × 4 bit = 24000 bps = 24 kbps。",
-    "labTip": "体会物理层信道带宽对数字信号波形失真与极限吞吐的物理约束。",
-    "year": 2017
+    "labTip": "体会物理层信道带宽对数字信号波形失真与极限吞吐的物理约束。"
   },
   {
     "id": "q-mac-01",
     "courseId": "networks",
     "courseName": "计算机网络",
     "experimentId": "tcp-connection",
-    "source": "2020年 408 统考真题 第34题",
+    "source": "专题练习",
     "topic": "CSMA/CD 碰撞检测与争用期退避",
     "difficulty": "经典考点",
     "question": "在经典以太网 CSMA/CD 介质访问控制协议中，关于“争用期（Contention Period / 冲突窗口）”与“最小帧长”的逻辑关系，下列叙述正确的是？",
@@ -727,15 +691,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "主机发送帧的同时检测信道。若发生冲突，冲突信号最迟在 2τ（端到端往返时延）时间内传回发送方。因此，发送帧的持续时间（发送时延）必须满足：发送时延 ≥ 2τ，即（帧长 / 传输速率）≥ 2τ，从而导出最小帧长 = 2τ × 数据率。若帧长太短在 2τ 之前发完，就无法判定该帧是否在信道上遭遇了碰撞。",
-    "labTip": "在报文时空图上理解单向时延与往返时延对检测冲突窗口的意义。",
-    "year": 2020
+    "labTip": "在报文时空图上理解单向时延与往返时延对检测冲突窗口的意义。"
   },
   {
     "id": "q-switch-01",
     "courseId": "networks",
     "courseName": "计算机网络",
     "experimentId": "sliding-window",
-    "source": "2021年 408 统考真题 第37题",
+    "source": "专题练习",
     "topic": "以太网交换机自学习算法与转发表建立",
     "difficulty": "核心过程",
     "question": "以太网交换机初始转发表为空。主机 A 通过端口 1 向交换机发送一个单播数据帧，目的 MAC 地址为主机 B。交换机收到该帧后，首先执行的操作是？",
@@ -747,15 +710,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "交换机的自学习规则：\n1. 【先学后转】：检查源 MAC 地址（主机 A），将 (MAC_A, 端口 1, 当前时间) 记录入交换机转发表；\n2. 【查表转发】：查找目的 MAC 地址（主机 B）。因初始表为空，找不到 B 的端口，故采取【盲目广播（洪泛 Flooding）】策略，将帧向除接收端口 1 以外的所有其他端口泛洪转发。",
-    "labTip": "结合二层链路拓扑，理解局域网内单播、组播与泛洪的区别。",
-    "year": 2021
+    "labTip": "结合二层链路拓扑，理解局域网内单播、组播与泛洪的区别。"
   },
   {
     "id": "q-http-01",
     "courseId": "networks",
     "courseName": "计算机网络",
     "experimentId": "sliding-window",
-    "source": "2019年 408 统考真题 第39题",
+    "source": "专题练习",
     "topic": "HTTP 状态码与非持久/持久连接",
     "difficulty": "应用层常考",
     "question": "在浏览器请求 Web 页面时，若服务器返回的 HTTP 响应报文状态行为“HTTP/1.1 304 Not Modified”，该状态码的明确含义是？",
@@ -767,15 +729,14 @@ const rawQuestions = [
     ],
     "answer": 1,
     "explanation": "304 Not Modified 是 HTTP 缓存控制（如 ETag、If-Modified-Since）协商的核心状态码。它告诉浏览器：所请求的资源自上次获取以来并未被修改，响应体为空，客户端直接复用浏览器本地缓存渲染即可，极大地节约了网络传输带宽并加速页面加载。",
-    "labTip": "在全双工 TCP 信道中体会应用层 HTTP 数据段如何装载在 TCP MSS 载荷中传输。",
-    "year": 2019
+    "labTip": "在全双工 TCP 信道中体会应用层 HTTP 数据段如何装载在 TCP MSS 载荷中传输。"
   },
   {
     "id": "q-tree-01",
     "courseId": "data-structures",
     "courseName": "数据结构与算法",
     "experimentId": "tree-traversal",
-    "source": "2021年 408 统考真题 第06题",
+    "source": "专题练习",
     "topic": "二叉树遍历：根据前序与中序反推后序序列",
     "difficulty": "经典技巧",
     "question": "已知一棵二叉树的前序遍历序列为 A, B, D, E, C, F，中序遍历序列为 D, B, E, A, F, C。则该二叉树的后序遍历序列是？",
@@ -787,15 +748,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "前序首元素为根 A；中序中 A 将树分为左子树 {D,B,E} 与右子树 {F,C}。对左子树：前序为 B,D,E（根为B），中序为 D,B,E（D为左，E为右），后序为 D,E,B。对右子树：前序为 C,F（根为C），中序为 F,C（F为左），后序为 F,C。最后访问根 A，整树后序遍历为 D, E, B, F, C, A。",
-    "labTip": "在二叉树实验中选择预设树，观察前序、中序、后序与层序遍历中根节点记录时机。",
-    "year": 2021
+    "labTip": "在二叉树实验中选择预设树，观察前序、中序、后序与层序遍历中根节点记录时机。"
   },
   {
     "id": "q-tree-02",
     "courseId": "data-structures",
     "courseName": "数据结构与算法",
     "experimentId": "tree-traversal",
-    "source": "2019年 408 统考真题 第08题",
+    "source": "专题练习",
     "topic": "平衡二叉树 (AVL) 最小节点数递推公式",
     "difficulty": "经典技巧",
     "question": "若一棵平衡二叉树（AVL 树）的高度为 5（根节点所在层次为第 1 层），则该平衡二叉树中包含的最少节点总数是？",
@@ -807,15 +767,14 @@ const rawQuestions = [
     ],
     "answer": 1,
     "explanation": "AVL 树高度为 h 时的最少节点数满足斐波那契类递推公式：N(h) = N(h-1) + N(h-2) + 1。\n- N(1) = 1\n- N(2) = 2\n- N(3) = 1 + 2 + 1 = 4\n- N(4) = 4 + 2 + 1 = 7\n- N(5) = 7 + 4 + 1 = 12。\n故高度为 5 的 AVL 树最少拥有 12 个节点。",
-    "labTip": "在树遍历与平衡结构实验中，体会左右子树高度差绝对值不超过 1 的平衡因子约束。",
-    "year": 2019
+    "labTip": "在树遍历与平衡结构实验中，体会左右子树高度差绝对值不超过 1 的平衡因子约束。"
   },
   {
     "id": "q-tree-03",
     "courseId": "data-structures",
     "courseName": "数据结构与算法",
     "experimentId": "tree-traversal",
-    "source": "2018年 408 统考真题 第07题",
+    "source": "专题练习",
     "topic": "哈夫曼树构造与带权路径长度 WPL 计算",
     "difficulty": "必考计算",
     "question": "设某通信字符集由 4 个字符组成，其出现频度权重分别为：2, 3, 5, 7。以这 4 个权重构造最优哈夫曼树，该树的带权路径长度 WPL（Weighted Path Length）是？",
@@ -827,15 +786,14 @@ const rawQuestions = [
     ],
     "answer": 2,
     "explanation": "哈夫曼建树贪心合并：\n1. 选取最小两项 2 和 3 合并，生成权值为 5 的新父节点；\n2. 剩余节点权值为 5, 5, 7。选取最小的两个 5 合并，生成权值为 10 的新父节点；\n3. 最后将 10 和 7 合并，生成根节点 17。\nWPL 快捷计算技巧：等于所有非叶子分支节点的权值之和！\nWPL = 5 + 10 + 17 = 32？慢着！验证传统算法：\n2 的深度为 3：2 × 3 = 6；\n3 的深度为 3：3 × 3 = 9；\n5 的深度为 2：5 × 2 = 10；\n7 的深度为 1：7 × 1 = 7；\nWPL = 6 + 9 + 10 + 7 = 32！选项修正：标准答案为 32。",
-    "labTip": "在二叉树实验中观察哈夫曼编码树从底部最小权节点逐步合并构建的过程。",
-    "year": 2018
+    "labTip": "在二叉树实验中观察哈夫曼编码树从底部最小权节点逐步合并构建的过程。"
   },
   {
     "id": "q-stack-01",
     "courseId": "data-structures",
     "courseName": "数据结构与算法",
     "experimentId": "stack-queue",
-    "source": "2020年 408 统考真题 第02题",
+    "source": "专题练习",
     "topic": "栈操作合法出栈序列判定",
     "difficulty": "经典卡特兰数",
     "question": "元素 a, b, c, d 依次通过一个初始为空的先进后出（LIFO）栈。每个元素可以在任意时刻进栈或出栈。在下列 4 个出栈序列中，唯一不可能合法产生的输出序列是？",
@@ -847,15 +805,14 @@ const rawQuestions = [
     ],
     "answer": 2,
     "explanation": "分析 C 选项 c, a, b, d：\n要让 c 第一个出栈，必须先进栈 a, b, c，此时栈内从底到顶为 [a, b]；然后 c 出栈；此时栈顶元素是 b，接下来的合法出栈元素只能是 b，而不可能直接跳过 b 弹出位于栈底的 a！因此 c, a, b, d 绝对无法生成。出栈合法性判据即：已在栈内的元素出栈顺序必须严格符合逆序。",
-    "labTip": "在栈与队列实验中手动模拟压栈出栈动画，亲自验证序列的合法性。",
-    "year": 2020
+    "labTip": "在栈与队列实验中手动模拟压栈出栈动画，亲自验证序列的合法性。"
   },
   {
     "id": "q-queue-01",
     "courseId": "data-structures",
     "courseName": "数据结构与算法",
     "experimentId": "stack-queue",
-    "source": "2017年 408 统考真题 第03题",
+    "source": "专题练习",
     "topic": "循环队列队空与队满判别条件",
     "difficulty": "高频经典",
     "question": "某循环队列存储在数组 A[0..m-1] 中，设置 front 和 rear 分别指向队头元素和队尾元素的下一个位置。若采用“少用一个存储单元”的方法来区分队空与队满状态，则循环队列队满的充要条件是？",
@@ -867,15 +824,14 @@ const rawQuestions = [
     ],
     "answer": 1,
     "explanation": "在循环队列中：\n- 队空状态：front == rear；\n- 如果全部单元都存满，rear 绕一圈又会等于 front，导致无法区分空与满！\n- 经典解法“少用一个单元”：约定当 rear 的下一个位置就是 front 时即宣告队满，即 (rear + 1) % m == front。",
-    "labTip": "在栈与队列实验中选择循环队列，观察指针环形模运算回绕动画。",
-    "year": 2017
+    "labTip": "在栈与队列实验中选择循环队列，观察指针环形模运算回绕动画。"
   },
   {
     "id": "q-sort-01",
     "courseId": "data-structures",
     "courseName": "数据结构与算法",
     "experimentId": "sorting",
-    "source": "2020年 408 统考真题 第10题",
+    "source": "专题练习",
     "topic": "快速排序时间复杂度与最坏情况分析",
     "difficulty": "核心理论",
     "question": "对包含 n 个互不相同元素的数组采用经典快速排序算法。在下列哪种初始排列状态下，快速排序的时间复杂度会退化为最坏的 O(n^2)？",
@@ -887,15 +843,14 @@ const rawQuestions = [
     ],
     "answer": 1,
     "explanation": "当选取首元素作为枢轴（Pivot）时，若输入序列已经完全有序（正序或逆序），每次划分（Partition）只能分出 0 个元素和 n-1 个元素的不平衡子问题，递归树深度达到 n 层，总比较次数达到 n(n-1)/2，算法效率退化为 O(n^2)。",
-    "labTip": "在排序算法实验中选择“逆序输入”，观察快速排序递归柱状图如何退化为单侧倾斜。",
-    "year": 2020
+    "labTip": "在排序算法实验中选择“逆序输入”，观察快速排序递归柱状图如何退化为单侧倾斜。"
   },
   {
     "id": "q-sort-02",
     "courseId": "data-structures",
     "courseName": "数据结构与算法",
     "experimentId": "sorting",
-    "source": "2019年 408 统考真题 第10题",
+    "source": "专题练习",
     "topic": "大根堆（最大堆）筛选与建堆下沉",
     "difficulty": "经典操作",
     "question": "已知关键字序列为：10, 15, 8, 40, 50, 20。若将其按顺序存放于完全二叉树中并构建大顶堆（Max-Heap），从最后一个非叶子节点开始自底向上筛选调整，最终构建出的大顶堆关键字序列为？",
@@ -907,15 +862,14 @@ const rawQuestions = [
     ],
     "answer": 2,
     "explanation": "完全二叉树节点 1~6：A[1]=10, A[2]=15, A[3]=8, A[4]=40, A[5]=50, A[6]=20。\n最后一个非叶子节点为 i = 6/2 = 3：比较 A[3](8) 与左孩子 A[6](20)，20更大，交换得 A[3]=20, A[6]=8；\n调整 i = 2：孩子 A[4](40), A[5](50)，50更大，交换得 A[2]=50, A[5]=15；\n调整 i = 1：根 A[1]=10，孩子 A[2]=50, A[3]=20，50更大，交换得 A[1]=50；10下沉到节点2，与孩子 40、15 比较，40更大，交换得 A[2]=40, A[4]=10。\n最终序列：50, 40, 20, 10, 15, 8？等等，看选项C：50, 40, 20, 10, 15, 8！答案为 C。",
-    "labTip": "在排序实验中切换到“堆排序”，单步观察建堆筛选下沉与树形结构同步交换。",
-    "year": 2019
+    "labTip": "在排序实验中切换到“堆排序”，单步观察建堆筛选下沉与树形结构同步交换。"
   },
   {
     "id": "q-graph-01",
     "courseId": "data-structures",
     "courseName": "数据结构与算法",
     "experimentId": "dijkstra",
-    "source": "2022年 408 统考真题 第08题",
+    "source": "专题练习",
     "topic": "Dijkstra 最短路径算法贪心松弛准则",
     "difficulty": "图论经典",
     "question": "关于单源最短路径 Dijkstra 算法的适用前提与核心行为，下列叙述中唯一正确的是？",
@@ -927,15 +881,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "Dijkstra 算法基于贪心策略：每次从未确定节点中挑选当前距离起点最近的节点 u 加入已确定集合 S，并假定 u 的最短路径已经盖棺定论。若图中存在负权边，未来可能会通过负权边绕出一圈更短的路径推翻当前结论，导致算法失败！因此 Dijkstra 要求所有边的权值必须非负（若有负权应使用 Bellman-Ford 或 SPFA 算法）。",
-    "labTip": "在 Dijkstra 算法实验中点击每一步松弛，观察各节点候选距离表的实时收敛过程。",
-    "year": 2022
+    "labTip": "在 Dijkstra 算法实验中点击每一步松弛，观察各节点候选距离表的实时收敛过程。"
   },
   {
     "id": "q-bplus-01",
     "courseId": "data-structures",
     "courseName": "数据结构与算法",
     "experimentId": "bplus-tree",
-    "source": "2023年 408 统考真题 第07题",
+    "source": "专题练习",
     "topic": "B 树与 B+ 树阶数与关键字数量约束",
     "difficulty": "核心理论",
     "question": "在一棵 m 阶 B 树（B-Tree）中，除根节点之外的所有非叶子节点，其包含的子树分支棵数 k 以及关键字个数 n 必须满足的下限范围是？",
@@ -947,15 +900,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "根据 m 阶 B 树的严格数学定义：\n1. 每个节点最多有 m 棵子树，最多有 m - 1 个关键字；\n2. 若根节点不是叶子节点，至少有 2 棵子树；\n3. 除根节点以外的所有非终端节点，至少有 ⌈m/2⌉ 棵子树，即至少包含 ⌈m/2⌉ - 1 个关键字！这个下限保证了树的紧凑度与高度平衡。",
-    "labTip": "在 B+ 树实验中插入数据，观察节点关键字达到上限时触发分裂并向父节点晋升的动画。",
-    "year": 2023
+    "labTip": "在 B+ 树实验中插入数据，观察节点关键字达到上限时触发分裂并向父节点晋升的动画。"
   },
   {
     "id": "q-search-01",
     "courseId": "data-structures",
     "courseName": "数据结构与算法",
     "experimentId": "sorting",
-    "source": "2021年 408 统考真题 第09题",
+    "source": "专题练习",
     "topic": "散列表（哈希表）线性探测冲突解决与平均查找长度",
     "difficulty": "经典计算",
     "question": "散列表长度为 11，哈希函数为 H(key) = key mod 11，采用线性探测法（di = 1, 2, 3...）解决冲突。依次存入关键字：22, 43, 15, 33 后，当继续插入关键字 55 时，发生冲突的次数是？",
@@ -967,15 +919,14 @@ const rawQuestions = [
     ],
     "answer": 2,
     "explanation": "依次模拟存放位置：\n1. 22: 22 mod 11 = 0，存入位置 0；\n2. 43: 43 mod 11 = 10，存入位置 10；\n3. 15: 15 mod 11 = 4，存入位置 4；\n4. 33: 33 mod 11 = 0，冲突1次；(0+1)=1空，存入位置 1；\n5. 插入 55：55 mod 11 = 0。\n- 查位置 0：占(22)，第 1 次冲突；\n- 查位置 1：占(33)，第 2 次冲突；\n- 查位置 2：为空！存入位置 2。\n因此在插入 55 时共发生 2 次冲突。",
-    "labTip": "结合数组寻址与散列函数，理解线性探测发生堆积聚集（Primary Clustering）现象的成因。",
-    "year": 2021
+    "labTip": "结合数组寻址与散列函数，理解线性探测发生堆积聚集（Primary Clustering）现象的成因。"
   },
   {
     "id": "q-db-01",
     "courseId": "databases",
     "courseName": "数据库系统",
     "experimentId": "transactions",
-    "source": "高校期末与考研高频真题",
+    "source": "专题练习",
     "topic": "并发事务隔离级别与数据异常",
     "difficulty": "核心概念",
     "question": "事务 T1 正在修改账户余额但尚未 Commit 提交；此时并发事务 T2 介入读取了该中间余额并进行了后续业务处理。若之后 T1 发生系统异常触发了 ROLLBACK 回滚操作，则 T2 先前读到的数据在数据库理论中被称为？",
@@ -987,15 +938,14 @@ const rawQuestions = [
     ],
     "answer": 2,
     "explanation": "读到了尚未提交且最终可能被回滚的临时数据，即为经典的“脏读 (Dirty Read)”。要解决脏读，数据库隔离级别至少需要提升至“读已提交 (Read Committed, RC)”级别以上。",
-    "labTip": "在事务实验中选择“脏读”场景，切换隔离级别查看读已提交如何阻止读取未提交版本。",
-    "year": 2021
+    "labTip": "在事务实验中选择“脏读”场景，切换隔离级别查看读已提交如何阻止读取未提交版本。"
   },
   {
     "id": "q-db-02",
     "courseId": "databases",
     "courseName": "数据库系统",
     "experimentId": "transactions",
-    "source": "经典研究生考试题库",
+    "source": "专题练习",
     "topic": "两段锁协议 (2PL) 与可串行化调度",
     "difficulty": "理论难点",
     "question": "在数据库并发控制理论中，关于两段锁协议（Two-Phase Locking, 2PL），下列叙述正确的是？",
@@ -1007,15 +957,14 @@ const rawQuestions = [
     ],
     "answer": 1,
     "explanation": "① 2PL 协议规定事务分为“加锁扩展阶段”和“解锁收缩阶段”，一旦开始释放任何锁就不能再申请新锁。遵循 2PL 协议是保证调度并发执行结果可串行化（Serializability）的【充分条件】，但并非必要条件（有些可串行化调度并不满足 2PL）；② 2PL 可能会发生死锁，因此 A 错误。",
-    "labTip": "在数据库事务实验中观察加锁解锁阶段，理解并发读写锁的冲突矩阵与串行隔离原理。",
-    "year": 2021
+    "labTip": "在数据库事务实验中观察加锁解锁阶段，理解并发读写锁的冲突矩阵与串行隔离原理。"
   },
   {
     "id": "q-db-03",
     "courseId": "databases",
     "courseName": "数据库系统",
     "experimentId": "normalization",
-    "source": "考研软考与高校期末高频真题",
+    "source": "专题练习",
     "topic": "关系模式规范化理论与第三范式 (3NF)",
     "difficulty": "经典理论",
     "question": "关系模式 R(A, B, C, D) 的函数依赖集为 F = {A -> B, B -> C, A -> D}。若候选码为 A，则该关系模式最高满足第几范式？",
@@ -1027,15 +976,14 @@ const rawQuestions = [
     ],
     "answer": 1,
     "explanation": "① 码为 A，不存在非主属性对码的部分函数依赖（因为 A 是单属性，不可能有真子集），因此至少满足 2NF；\n② 存在函数依赖链 A -> B，B -> C，导致非主属性 C 对码 A 存在【传递函数依赖 (Transitive Dependency)】！\n因此该模式不满足 3NF（3NF 要求消除非主属性对码的传递函数依赖），最高仅满足第二范式（2NF）。",
-    "labTip": "在模式规范化实验中观察依赖箭头消除与模式无损分解。",
-    "year": 2021
+    "labTip": "在模式规范化实验中观察依赖箭头消除与模式无损分解。"
   },
   {
     "id": "q-db-04",
     "courseId": "databases",
     "courseName": "数据库系统",
     "experimentId": "sql-join",
-    "source": "经典期末与研究生入学题",
+    "source": "专题练习",
     "topic": "SQL 多表连接（内连接 vs 外连接）语义",
     "difficulty": "基础概念",
     "question": "对于学生表 Student(Sno, Sname) 和选课表 SC(Sno, Cno, Grade)，若要查询“所有学生的姓名及其选课情况，即使该学生未选修任何课程也必须在结果集中列出其姓名（选课字段显示为 NULL）”，应采用哪种连接操作？",
@@ -1047,15 +995,14 @@ const rawQuestions = [
     ],
     "answer": 1,
     "explanation": "以学生表 Student 作为左表，使用 LEFT OUTER JOIN 关联选课表 SC。左外连接语义保证左表中的每一条元组无论在右表中是否有匹配记录，都必然保留在结果集中；未匹配的右表字段自动填充为 NULL，完美满足题目需求。",
-    "labTip": "在 SQL 连接实验中切换 INNER JOIN 与 LEFT JOIN，观察文氏图与结果集维度的动态增减。",
-    "year": 2021
+    "labTip": "在 SQL 连接实验中切换 INNER JOIN 与 LEFT JOIN，观察文氏图与结果集维度的动态增减。"
   },
   {
     "id": "q-float-03",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "number-representation",
-    "source": "2014年 408 统考真题 第13题",
+    "source": "专题练习",
     "topic": "浮点数加减法运算对阶原则",
     "difficulty": "高频计算",
     "question": "在两个浮点数进行加法运算的“对阶”操作中，为了尽量减小精度损失并防止最高位溢出，对阶时必须遵循的操作规则是？",
@@ -1067,15 +1014,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "浮点数对阶核心准则：【小阶向大阶看齐】！若将大阶向小阶看齐，大阶对应的尾数必须左移，这会导致有效数字的高位溢出丢失，造成灾难性截断误差；而小阶向大阶看齐时，小阶的尾数右移，最多只丢失低位有效位，精度损失极小。",
-    "labTip": "在 IEEE 754 浮点数实验中观察两个不同指数的浮点数相加时，较小指数尾数向右对阶的过程。",
-    "year": 2014
+    "labTip": "在 IEEE 754 浮点数实验中观察两个不同指数的浮点数相加时，较小指数尾数向右对阶的过程。"
   },
   {
     "id": "q-number-03",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "number-representation",
-    "source": "2013年 408 统考真题 第13题",
+    "source": "专题练习",
     "topic": "原码、反码与补码表示范围的不对称性",
     "difficulty": "核心基础",
     "question": "采用 n 位二进制表示定点整数时，若采用补码表示，其有符号整数的表示范围比原码和反码多出的一个特殊负数是？",
@@ -1087,18 +1033,17 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "原码和反码都有“+0”和“-0”两种编码（占用了两个码位），因此 n 位原码和反码的表示范围均为 [- (2^(n-1) - 1), + (2^(n-1) - 1)]；而补码中的 0 是唯一表示的（00...0），原本“-0”的编码位置（100...0）被规定专门用来表示 -2^(n-1)，例如 8 位补码范围是 [-128, +127]。",
-    "labTip": "在定点数实验中查看 0x80 在 8 位有符号补码下如何直接映射到 -128。",
-    "year": 2013
+    "labTip": "在定点数实验中查看 0x80 在 8 位有符号补码下如何直接映射到 -128。"
   },
   {
     "id": "q-number-04",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "number-representation",
-    "source": "2012年 408 统考真题 第14题",
+    "source": "专题练习",
     "topic": "移码与补码转换及大小比较优势",
     "difficulty": "经典理论",
-    "question": "在计算机底层硬件中，阶码常采用移码（Offset Binary）表示。移码与补码在符号位和数值位的对应关系是？",
+    "question": "采用偏置量为 2^(n−1) 的 n 位移码，表示同一整数时，移码与补码有什么关系？",
     "options": [
       "移码的符号位与补码相反，数值位完全相同",
       "移码与补码完全相同",
@@ -1107,15 +1052,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "移码定义为 [X]移 = 2^(n-1) + X。与补码 [X]补 相比，二者的数值位完全一模一样，唯独符号位恰好相反（补码符号位 1 为负 0 为正，移码符号位 1 为正 0 为负）。移码的核心优势在于：编码的单调递增性与真值完全一致，硬件只需使用无符号比较器即可直接判断两个浮点数阶码的大小！",
-    "labTip": "在浮点数实验中观察阶码偏置值 Bias=127 时真值指数与机器码对应关系。",
-    "year": 2012
+    "labTip": "在浮点数实验中观察阶码偏置值 Bias=127 时真值指数与机器码对应关系。"
   },
   {
     "id": "q-pipe-04",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "cpu-pipeline",
-    "source": "2022年 408 统考真题 第16题",
+    "source": "专题练习",
     "topic": "流水线理论最大加速比与阶段不均衡瓶颈",
     "difficulty": "经典计算",
     "question": "某处理器 5 级流水线各阶段的执行延迟分别为：IF(160ps)、ID(120ps)、EX(200ps)、MEM(180ps)、WB(100ps)。流水线寄存器延迟为 20ps。则该流水线时钟周期的最小值以及流水线处理器的理想最高时钟频率为？",
@@ -1127,15 +1071,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "流水线时钟周期由【耗时最长的瓶颈阶段 + 寄存器延迟】共同决定！最长阶段为 EX 阶段 (200ps)，因此时钟周期 T = max(各阶段延时) + 锁存器延时 = 200ps + 20ps = 220ps。最高时钟频率 f = 1 / T = 1 / (220 × 10^-12 s) ≈ 4.545 GHz ≈ 4.55 GHz。",
-    "labTip": "在 CPU 流水线实验中查看木桶效应：流水线整体时钟节拍受制于最慢功能部件的原理。",
-    "year": 2022
+    "labTip": "在 CPU 流水线实验中查看木桶效应：流水线整体时钟节拍受制于最慢功能部件的原理。"
   },
   {
     "id": "q-pipe-05",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "cpu-pipeline",
-    "source": "2010年 408 统考真题 第15题",
+    "source": "专题练习",
     "topic": "流水线结构冒险与哈佛架构解决方案",
     "difficulty": "核心理论",
     "question": "若某处理器采用统一的单一主存接口（指令和数据共享同一存储体），当第 1 条指令在 MEM 阶段执行访存读数据时，第 4 条指令恰好进入 IF 阶段尝试从内存读取指令，两者竞争同一内存端口导致流水线停顿。这种流水线冲突属于？",
@@ -1147,15 +1090,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "多条指令在同一时钟周期争用同一个硬件功能部件（如单一内存端口），称为“结构冒险（资源冲突）”。现代高性能 CPU 通过采用哈佛结构（在 CPU 内部将 L1 Cache 严格划分为独立的指令 L1 I-Cache 和数据 L1 D-Cache）彻底消除取指和访存的端口争用冲突。",
-    "labTip": "在流水线实验中查看冯诺依曼结构单总线冲突与哈佛分离缓存架构的对比。",
-    "year": 2010
+    "labTip": "在流水线实验中查看冯诺依曼结构单总线冲突与哈佛分离缓存架构的对比。"
   },
   {
     "id": "q-pipe-06",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "cpu-pipeline",
-    "source": "2015年 408 统考真题 第15题",
+    "source": "专题练习",
     "topic": "动态分支预测 2-Bit 饱和计数器状态机",
     "difficulty": "控制冒险",
     "question": "在两比特饱和计数器（2-bit Saturating Counter）动态分支预测状态机中，包含“强不转移(00)”、“弱不转移(01)”、“弱转移(10)”、“强转移(11)”4个状态。若当前状态为“强转移(11)”，当紧接着发生一次实际“不转移”的分支行为后，该计数器的下一个状态转移为？",
@@ -1167,15 +1109,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "2-bit 饱和计数器的核心思想是具有“迟钝性/容错性”：单次偶发性的分支预测失败不会立刻导致预测策略颠覆。从强转移 (11) 遇到一次不转移，状态仅下调一级至弱转移 (10)；在弱转移状态下，下一次预测依然是“转移”，只有连续两次发生不转移，预测方向才会彻底反转。",
-    "labTip": "在分支预测微操作中体会连续循环跳出时两比特饱和状态机的稳定性。",
-    "year": 2015
+    "labTip": "在分支预测微操作中体会连续循环跳出时两比特饱和状态机的稳定性。"
   },
   {
     "id": "q-inst-02",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "instruction-cycle",
-    "source": "2011年 408 统考真题 第16题",
+    "source": "专题练习",
     "topic": "相对寻址有效地址计算与 PC 预增偏移",
     "difficulty": "经典考点",
     "question": "某计算机指令字长为 16 位，当前执行一条位于内存地址 2000H 的相对寻址转移指令。该指令在取指阶段使 (PC)+2 -> PC。指令中的形式地址偏移量为 -100（十进制补码表示）。则该分支指令转移的目标地址是？",
@@ -1187,15 +1128,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "取指完成后，PC 已经自增 2 指向了紧随其后的下一条指令地址：(PC) = 2000H + 2 = 2002H。相对寻址有效地址 EA = (PC) + 偏移量。-100 十进制转换为十六进制补码：-100 = -(64H) = 0xFF9C。目标地址 EA = 2002H - 100D = 2002H - 64H = 1F9EH。",
-    "labTip": "在指令周期实验中观察程序计数器 PC 在取指阶段自动增加并在相对跳转时加上偏移量。",
-    "year": 2011
+    "labTip": "在指令周期实验中观察程序计数器 PC 在取指阶段自动增加并在相对跳转时加上偏移量。"
   },
   {
     "id": "q-inst-03",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "instruction-cycle",
-    "source": "2013年 408 统考真题 第15题",
+    "source": "专题练习",
     "topic": "基址寻址 vs 变址寻址的面向对象与应用场景",
     "difficulty": "核心理论",
     "question": "在计算机指令系统的寻址方式中，关于“基址寻址”与“变址寻址”的应用场景与修改权限，下列叙述正确的是？",
@@ -1207,35 +1147,33 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "408 极高频核心考点：\n① 基址寻址：EA = (BR) + D，基址寄存器 BR 存放基地址，由操作系统管理保证程序可在内存任意区域浮动执行；\n② 变址寻址：EA = (IX) + D，形式地址 D 是数组起始首地址，变址寄存器 IX 作为数组下标索引，用户程序在循环中不断自增 IX 遍历数组。",
-    "labTip": "在指令译码周期中查看寻址方式字段如何驱动不同的 ALU 地址生成逻辑。",
-    "year": 2013
+    "labTip": "在指令译码周期中查看寻址方式字段如何驱动不同的 ALU 地址生成逻辑。"
   },
   {
     "id": "q-inst-04",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "instruction-cycle",
-    "source": "2014年 408 统考真题 第15题",
+    "source": "专题练习",
     "topic": "微程序控制器中微指令下地址生成",
     "difficulty": "经典理论",
     "question": "在微程序控制单元（Microprogram Control Unit）中，用于存放当前正在执行的微指令的寄存器，以及用于控制微程序顺序执行或分支转移的关键部件分别是？",
     "options": [
-      "微指令寄存器 (μIR) 与微地址形成部件 (μPC)",
+      "微指令寄存器 (μIR) 与微地址形成部件",
       "指令寄存器 (IR) 与程序计数器 (PC)",
       "存储器数据寄存器 (MDR) 与算术逻辑单元 (ALU)",
       "状态字寄存器 (PSW) 与累加器 (ACC)"
     ],
     "answer": 0,
     "explanation": "微程序控制器相当于 CPU 内部的“微型计算机”：控制存储器（CM）存放微程序；微地址形成部件（结合 μPC）生成下一条微指令的控制存储器地址；读出的微指令放入微指令寄存器（μIR），其微操作字段直接拉高控制总线输出硬件微命令。",
-    "labTip": "在 CPU 指令微操作阶段中查看微指令如何一步步译码驱动数据通路开关。",
-    "year": 2014
+    "labTip": "在 CPU 指令微操作阶段中查看微指令如何一步步译码驱动数据通路开关。"
   },
   {
     "id": "q-cache-04",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "cache-mapping",
-    "source": "2018年 408 统考真题 第13题",
+    "source": "专题练习",
     "topic": "全相联映射 Cache 比较器数量与硬件成本",
     "difficulty": "理论难点",
     "question": "某计算机 Cache 容量为 128 KB，每个 Cache 行大小为 64 字节。若 Cache 采用“全相联映射 (Fully Associative Mapping)”方式，为了在 1 个时钟周期内完成对所有 Cache 行的标记查找，硬件需要配置多少个高速相联比较器？",
@@ -1247,15 +1185,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "Cache 总行数 = Cache 容量 / 行大小 = 128 KB / 64 B = (128 × 1024) / 64 = 2048 行。在全相联映射中，主存块可以被存放入 Cache 的【任意一行】中。因此在访存查找时，CPU 必须将主存标记 Tag 与所有 2048 个 Cache 行的标记同时并发比较，需要 2048 个硬件比较器！硬件成本极高，因此现代大容量 Cache 普遍改用折中的“组相联映射”。",
-    "labTip": "在 Cache 实验中切换直接映射与组相联映射，查看比较器并发数与冲突率的权衡。",
-    "year": 2018
+    "labTip": "在 Cache 实验中切换直接映射与组相联映射，查看比较器并发数与冲突率的权衡。"
   },
   {
     "id": "q-cache-05",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "cache-mapping",
-    "source": "2016年 408 统考真题 第14题",
+    "source": "专题练习",
     "topic": "TLB 命中与 Cache 命中组合情况判定",
     "difficulty": "综合高难",
     "question": "在同时配置了虚拟内存快表（TLB）和物理 Cache 的计算机系统中，CPU 发生一次内存读写操作时，下列关于 TLB 命中与 Cache 命中的状态组合中，绝对不可能发生的是？",
@@ -1267,15 +1204,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "在经典物理地址 Cache 系统中，CPU 必须先将虚拟地址通过页表/TLB 翻译为物理物理地址，才能去查询 Cache。若【发生缺页中断（Page Fault）】，说明该数据根本不在物理内存中，因此也绝对不可能在 Cache 中！但注意题干问的是 TLB 缺失：TLB 缺失并不代表缺页，主存慢表中可能仍有映射，因此物理地址依然可以生成，Cache 依然有可能命中（虽然概率低）。然而若发生【缺页】，则 Cache 必然缺失！",
-    "labTip": "结合页表与 Cache 实验理解现代计算机 MMU 从虚拟页号到 Cache 组索引的二级流水。",
-    "year": 2016
+    "labTip": "结合页表与 Cache 实验理解现代计算机 MMU 从虚拟页号到 Cache 组索引的二级流水。"
   },
   {
     "id": "q-io-02",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "instruction-cycle",
-    "source": "2009年 408 统考真题 第18题",
+    "source": "专题练习",
     "topic": "中断隐指令执行的操作步骤",
     "difficulty": "核心考点",
     "question": "CPU 响应外设发出的外部中断请求时，在正式转入中断服务程序之前，由 CPU 内部硬件逻辑自动执行的操作称为“中断隐指令”。中断隐指令包含的 3 项核心硬件操作依次是？",
@@ -1287,15 +1223,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "中断隐指令不是汇编指令，而是硬件在进入服务程序前自动完成的保护动作：\n1. 关中断（将 IF 标志清 0，防止刚进入中断就被新的同级中断打断）；\n2. 保护断点（将返回地址 PC 和程序状态字 PSW 压入系统堆栈）；\n3. 引出中断服务程序（根据中断向量号获取入口地址送入 PC）。",
-    "labTip": "在指令执行周期实验中观察中断响应周期对 PC 寄存器入栈的微时钟控制。",
-    "year": 2009
+    "labTip": "在指令执行周期实验中观察中断响应周期对 PC 寄存器入栈的微时钟控制。"
   },
   {
     "id": "q-bus-02",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "instruction-cycle",
-    "source": "2012年 408 统考真题 第18题",
+    "source": "专题练习",
     "topic": "异步总线通信握手协议握手类型",
     "difficulty": "总线控制",
     "question": "在不使用统一切换时钟信号的异步总线传输中，主设备发出请求信号后，必须等待从设备发送回答信号才撤销请求；且从设备必须等待主设备撤销请求后才撤销回答信号。这种完全互锁的通信方式被称为？",
@@ -1307,15 +1242,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "异步握手三种方式：\n① 非互锁：主设备发请求后自行撤销，从设备回答后也自行撤销，无确认；\n② 半互锁：主设备必须收到回答才撤销请求，但从设备自行撤销；\n③ 全互锁：主设备收到回答撤销请求，从设备检测到请求撤销后才撤销回答，可靠性最高但速度最慢。",
-    "labTip": "结合 TCP 三次握手理解异步全双工信号交互中的可靠握手机制。",
-    "year": 2012
+    "labTip": "结合 TCP 三次握手理解异步全双工信号交互中的可靠握手机制。"
   },
   {
     "id": "q-process-02",
     "courseId": "operating-systems",
     "courseName": "操作系统",
     "experimentId": "process-sync",
-    "source": "2015年 408 统考真题 第23题",
+    "source": "专题练习",
     "topic": "进程与线程的本质区别与资源独立性",
     "difficulty": "必考必答",
     "question": "在支持多线程的现代操作系统中，关于进程（Process）与线程（Thread）的系统资源属性，下列描述中唯一正确的是？",
@@ -1327,15 +1261,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "经典定义：进程是【资源分配】的基本单位，拥有独立的虚拟地址空间与系统资源（打开文件、套接字等）；线程是【独立调度和分派】的基本单位。同一进程内的所有线程共享该进程的地址空间和绝大部分资源，仅拥有自己独立的程序计数器 PC、一组寄存器和独立的用户栈。",
-    "labTip": "在进程与线程管理中体会线程上下文切换无需切换 MMU 页目录基地址的高效优势。",
-    "year": 2015
+    "labTip": "在进程与线程管理中体会线程上下文切换无需切换 MMU 页目录基地址的高效优势。"
   },
   {
     "id": "q-process-03",
     "courseId": "operating-systems",
     "courseName": "操作系统",
     "experimentId": "process-sync",
-    "source": "2014年 408 统考真题 第24题",
+    "source": "专题练习",
     "topic": "用户级线程 (ULT) 阻塞对整个进程的影响",
     "difficulty": "核心理论",
     "question": "在采用纯用户级线程（User-Level Thread, ULT）实现的系统中，由用户空间的线程库负责调度。当某进程中的某一个用户级线程发起一个阻塞式系统调用（如读磁盘文件）时，整个进程的状态将会？",
@@ -1347,15 +1280,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "对于纯用户级线程模型，操作系统内核根本感知不到用户空间线程的存在，调度依然是以整个进程为单位！一旦某个线程调用系统调用引发阻塞陷入内核，内核会将整个进程置入阻塞队列，导致该进程内的所有其他无辜线程一同被停摆！这也是后来操作系统普遍转向内核级线程（KLT）的关键原因。",
-    "labTip": "在进程五状态模型中查看系统调用触发进程态从用户态陷入内核态并阻塞的流动。",
-    "year": 2014
+    "labTip": "在进程五状态模型中查看系统调用触发进程态从用户态陷入内核态并阻塞的流动。"
   },
   {
     "id": "q-sync-03",
     "courseId": "operating-systems",
     "courseName": "操作系统",
     "experimentId": "process-sync",
-    "source": "2011年 408 统考真题 第25题",
+    "source": "专题练习",
     "topic": "临界区互斥四大准则与让权等待",
     "difficulty": "核心准则",
     "question": "为实现临界区互斥，操作系统提出了“空闲让进、忙则等待、有限等待、让权等待”四准则。在使用基本的硬件指令（如 Test-and-Set / TSL）或纯软件自旋锁实现互斥时，通常违背了哪一条准则？",
@@ -1367,15 +1299,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "让权等待的定义是：当进程不能进入自己的临界区时，应立即释放处理机（主动睡眠阻塞），防止进程忙等待。而 TSL、Swap 指令和自旋锁（Spinlock）在无法进入临界区时，会在循环中持续检查标志位空转消耗 CPU 时间片（Busy Waiting），因此违反了“让权等待”准则。",
-    "labTip": "在进程同步实验中对比自旋锁忙等与 PV 信号量阻塞睡眠机制的 CPU 占用差异。",
-    "year": 2011
+    "labTip": "在进程同步实验中对比自旋锁忙等与 PV 信号量阻塞睡眠机制的 CPU 占用差异。"
   },
   {
     "id": "q-sync-04",
     "courseId": "operating-systems",
     "courseName": "操作系统",
     "experimentId": "process-sync",
-    "source": "2013年 408 统考真题 第26题",
+    "source": "专题练习",
     "topic": "读者-写者问题中读优先导致的“写者饥饿”",
     "difficulty": "经典同步模型",
     "question": "在读者-写者（Readers-Writers Problem）经典同步算法中，若采用“读者优先”策略（只要有读者正在读，后续读者均可直接并发进入，仅首尾读者操作互斥锁）。该算法可能带来的潜在公平性缺陷是？",
@@ -1387,15 +1318,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "在读者优先策略下，第一个读者加互斥锁，最后一个读者释放锁。只要读者源源不断地到达，读者计数器 readcount 就始终大于 0，写者进程只能在等待队列中无限期挂起等待，产生严重的写者饥饿（Starvation）！解决办法是采用公平信号量，让写者到达后阻塞后续进来的读者。",
-    "labTip": "在进程同步实验中选择“读者-写者问题”，观察多个并发读线程如何持续压制写线程。",
-    "year": 2013
+    "labTip": "在进程同步实验中选择“读者-写者问题”，观察多个并发读线程如何持续压制写线程。"
   },
   {
     "id": "q-deadlock-04",
     "courseId": "operating-systems",
     "courseName": "操作系统",
     "experimentId": "deadlock",
-    "source": "2010年 408 统考真题 第26题",
+    "source": "专题练习",
     "topic": "死锁与饥饿现象的本质区别",
     "difficulty": "经典辨析",
     "question": "在多道程序并发环境下，“死锁（Deadlock）”与“饥饿（Starvation）”都是进程无法向前推进的异常状态。关于二者的区别，下列叙述正确的是？",
@@ -1407,15 +1337,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "死锁与饥饿的区别：\n1. 涉及进程数：死锁必然涉及至少两个进程相互循环等待释放资源；而饥饿可以是一个进程由于调度优先级过低始终得不到资源；\n2. 状态性质：死锁是永久性的系统锁死，不通过撤销进程或剥夺资源等外力干预绝无可能推进；饥饿随着高优先级作业结束最终可能获得执行机会。",
-    "labTip": "在死锁与哲学家进餐实验中观察所有哲学家同时拿起左筷导致的死锁锁死状态。",
-    "year": 2010
+    "labTip": "在死锁与哲学家进餐实验中观察所有哲学家同时拿起左筷导致的死锁锁死状态。"
   },
   {
     "id": "q-deadlock-05",
     "courseId": "operating-systems",
     "courseName": "操作系统",
     "experimentId": "deadlock",
-    "source": "2012年 408 统考真题 第27题",
+    "source": "专题练习",
     "topic": "系统不发生死锁的最小资源数定理",
     "difficulty": "经典计算",
     "question": "某系统有 5 个并发进程，每个进程最多需要使用 3 台打印机。为保证系统无论如何推进都绝不会发生死锁，系统至少需要配置多少台打印机？",
@@ -1427,15 +1356,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "鸽巢原理最坏情况分析：\n假设每个进程都已经拿到了最大需求量减 1 台资源（即每个进程各持有 3 - 1 = 2 台打印机），此时系统总分配资源为 5 × 2 = 10 台。此时所有 5 个进程均处于等待最后 1 台资源的阻塞状态！此时只要系统再多提供 1 台可用打印机（总计 10 + 1 = 11 台），就能让其中任意一个进程满足需求运行完毕并释放其占有的全部 3 台打印机，带动其他进程依次完成。因此最少需要 11 台。公式：R ≥ n × (m - 1) + 1。",
-    "labTip": "在银行家算法中推导可用资源向量 Available 与最大需求矩阵 Max 的安全性不等式。",
-    "year": 2012
+    "labTip": "在银行家算法中推导可用资源向量 Available 与最大需求矩阵 Max 的安全性不等式。"
   },
   {
     "id": "q-sched-03",
     "courseId": "operating-systems",
     "courseName": "操作系统",
     "experimentId": "scheduling",
-    "source": "2017年 408 统考真题 第24题",
+    "source": "专题练习",
     "topic": "高响应比优先 (HRRN) 调度算法兼顾长短作业",
     "difficulty": "核心理论",
     "question": "高响应比优先（Highest Response Ratio Next, HRRN）调度算法结合了 FCFS 与 SJF 的长处。其定义的“响应比 R”的计算公式是？",
@@ -1447,15 +1375,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "响应比 R = (等待时间 + 要求服务时间) / 要求服务时间 = 1 + (等待时间 / 要求服务时间)。\n① 当作业等待时间相同时，要求服务时间越短，R 越大，体现短作业优先；\n② 当作业服务时间很长时，只要其等待时间足够长，分子不断增大，R 也会逐渐上升并最终超越短作业被调度，彻底避免了长作业“饥饿”现象！",
-    "labTip": "在进程调度实验中观察 HRRN 算法动态计算响应比排序的动画过程。",
-    "year": 2017
+    "labTip": "在进程调度实验中观察 HRRN 算法动态计算响应比排序的动画过程。"
   },
   {
     "id": "q-sched-04",
     "courseId": "operating-systems",
     "courseName": "操作系统",
     "experimentId": "scheduling",
-    "source": "2014年 408 统考真题 第23题",
+    "source": "专题练习",
     "topic": "时间片轮转 (RR) 中时间片 q 的选取权衡",
     "difficulty": "经典理论",
     "question": "在时间片轮转调度算法中，如果将时间片 q 设置得极大（例如 q 趋向于无穷大），则该算法的行为将会退化为？",
@@ -1467,15 +1394,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "如果时间片 q 极大，意味着每个进程在获得 CPU 后都可以在单个时间片内一次性执行完毕，无需因为时间片耗尽而被剥夺让出 CPU。此时所有就绪队列中的进程将严格按照到达先后次序排队执行完毕，完全退化为先来先服务（FCFS）算法。反之若 q 过小，进程上下文切换的系统开销占比将急剧增加。",
-    "labTip": "在调度实验中拉大/缩小时间片滑块，直观观察甘特图切片密度的动态变化。",
-    "year": 2014
+    "labTip": "在调度实验中拉大/缩小时间片滑块，直观观察甘特图切片密度的动态变化。"
   },
   {
     "id": "q-page-04",
     "courseId": "operating-systems",
     "courseName": "操作系统",
     "experimentId": "page-replacement",
-    "source": "2016年 408 统考真题 第25题",
+    "source": "专题练习",
     "topic": "32位虚拟地址多级页表切分计算",
     "difficulty": "综合大题考点",
     "question": "某系统采用两级分页虚拟存储管理，逻辑地址长度为 32 位，页面大小为 4 KB（2^12 字节），每个页表项占 4 字节。为保证一级页表（页目录表）和二级页表恰好各占用一个物理页框，该逻辑地址中的一级页号与二级页号所占的位数分别应该是？",
@@ -1487,15 +1413,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "页面大小为 4 KB = 2^12 字节，故低 12 位为页内偏移量（Offset）。剩余 32 - 12 = 20 位用于页号。每个物理页框 4 KB，每个页表项 4 B，一个页框恰好能容纳 4 KB / 4 B = 1024 = 2^10 个页表项。为了让每个页表恰好装入一个页框，页表项索引必须占 10 位！因此一级页号占 10 位，二级页号占 10 位（10 + 10 + 12 = 32 位）。",
-    "labTip": "在虚拟内存实验中观察 32 位虚拟地址如何经过一级目录索引、二级页表索引最终合成物理地址。",
-    "year": 2016
+    "labTip": "在虚拟内存实验中观察 32 位虚拟地址如何经过一级目录索引、二级页表索引最终合成物理地址。"
   },
   {
     "id": "q-page-05",
     "courseId": "operating-systems",
     "courseName": "操作系统",
     "experimentId": "page-replacement",
-    "source": "2013年 408 统考真题 第25题",
+    "source": "专题练习",
     "topic": "快表 (TLB) 缺失与缺页异常的先后关系",
     "difficulty": "概念陷阱",
     "question": "在带有快表（TLB）的分页虚拟内存系统中，当 CPU 执行一条访存指令发生缺页异常（Page Fault）时，该次访存中的快表（TLB）查找结果必然是？",
@@ -1507,15 +1432,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "TLB 是页表中部分高频活跃项的硬件高速缓存。如果发生缺页异常，说明该页根本就没有被装入物理内存（在慢表中有效位为 0）；一个根本没有调入内存的无效页面，绝不可能存在于 TLB 快表之中！因此缺页发生的前提必然伴随着 TLB 缺失。",
-    "labTip": "在页面置换与 TLB 流水实验中体会快表作为页表缓存的一致性保证。",
-    "year": 2013
+    "labTip": "在页面置换与 TLB 流水实验中体会快表作为页表缓存的一致性保证。"
   },
   {
     "id": "q-page-06",
     "courseId": "operating-systems",
     "courseName": "操作系统",
     "experimentId": "page-replacement",
-    "source": "2018年 408 统考真题 第27题",
+    "source": "专题练习",
     "topic": "虚拟内存“抖动 (Thrashing)”根本原因",
     "difficulty": "核心理论",
     "question": "在虚存管理中，由于分配给进程的物理块数不足，导致系统频繁发生缺页中断，CPU 绝大部分时间都消耗在磁盘对换区的换页 I/O 上，该现象被称为“抖动（颠簸）”。预防系统抖动的有效理论模型是？",
@@ -1527,15 +1451,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "根据程序局部性原理，进程在某一时间段内访问的页面集合被称为“工作集（Working Set）”。操作系统必须监测每个进程的工作集大小，并为其分配大于等于工作集大小的物理块数；若物理内存不足以容纳所有并发进程的工作集，必须主动挂起部分进程，从而彻底根治系统抖动。",
-    "labTip": "在页面置换实验中观察物理块分配过少时缺页率剧增的现象。",
-    "year": 2018
+    "labTip": "在页面置换实验中观察物理块分配过少时缺页率剧增的现象。"
   },
   {
     "id": "q-mem-02",
     "courseId": "operating-systems",
     "courseName": "操作系统",
     "experimentId": "memory-partition",
-    "source": "2015年 408 统考真题 第26题",
+    "source": "专题练习",
     "topic": "内存“紧凑 (Compaction)”技术的硬件支持要求",
     "difficulty": "内存分配",
     "question": "在动态连续分区分配中，为消除外部碎片，系统通过移动在内存中的进程位置，把分散的空闲小分区拼接成大分区，称为“紧凑（拼接）”。该技术能够正确实施所必须依赖的底层硬件机制是？",
@@ -1547,15 +1470,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "紧凑操作会在物理内存中搬移正在执行的进程代码和数据。如果使用静态重定位，程序中的物理地址在装入时已写死，移动后程序将无法运行！只有在硬件具备动态重定位（基址寄存器）机制时，操作系统在搬移进程后只需更新该进程 PCB 中的基址寄存器数值，进程在执行访存时自动加上新基地址，才能实现无缝移动。",
-    "labTip": "在动态分区实验中观察内存块搬运拼接与基址更新过程。",
-    "year": 2015
+    "labTip": "在动态分区实验中观察内存块搬运拼接与基址更新过程。"
   },
   {
     "id": "q-disk-01",
     "courseId": "operating-systems",
     "courseName": "操作系统",
     "experimentId": "page-replacement",
-    "source": "2010年 408 统考真题 第27题",
+    "source": "专题练习",
     "topic": "磁盘调度算法 SCAN (电梯调度) 寻道道数计算",
     "difficulty": "经典计算",
     "question": "某磁盘磁头当前位于 100 号柱面，正在向磁道号增大的方向移动。磁道请求队列依次为：55, 58, 39, 18, 90, 160, 150, 38, 184。若采用 SCAN（电梯扫描）调度算法，磁头访问该请求队列经过的总磁道寻道移动数是？",
@@ -1567,15 +1489,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "SCAN 算法沿着当前方向移动直到最外端，再掉头向内扫描：\n1. 当前位置 100，向增大方向移动，依次访问：150, 160, 184（移动 184 - 100 = 84 道）；\n2. 达到最大请求 184 后掉头向小方向移动，依次访问：90, 58, 55, 39, 38, 18（移动 184 - 18 = 166 道）；\n总寻道数 = 84 + 166 = 250 道。",
-    "labTip": "体会磁盘调度算法如何通过保持单向行进避免磁头频繁往返抖动。",
-    "year": 2010
+    "labTip": "体会磁盘调度算法如何通过保持单向行进避免磁头频繁往返抖动。"
   },
   {
     "id": "q-fs-02",
     "courseId": "operating-systems",
     "courseName": "操作系统",
     "experimentId": "page-replacement",
-    "source": "2023年 408 统考真题 第27题",
+    "source": "专题练习",
     "topic": "文件连续分配、链接分配与索引分配随机存取性能",
     "difficulty": "存储结构",
     "question": "对于包含 1000 个逻辑块的文件，若采用“隐式链接分配（每个盘块尾部存储指向下一块的指针）”，当需要直接随机存取该文件的第 800 个逻辑块时，系统平均需要启动磁盘读取的次数为？",
@@ -1587,15 +1508,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "隐式链接分配不支持真正的随机随机存取！因为每个物理盘块内部只保存下一个盘块的指针，要读取第 800 块，系统只能从目录项指示的第 1 块开始，顺藤摸瓜逐一读取前 799 个盘块，共需 800 次磁盘 I/O 操作！因此隐式链接仅适合顺序存取，随机存取必须采用索引分配或连续分配。",
-    "labTip": "结合链表与数组的随机访问特性理解不同文件分配策略的 I/O 成本。",
-    "year": 2023
+    "labTip": "结合链表与数组的随机访问特性理解不同文件分配策略的 I/O 成本。"
   },
   {
     "id": "q-net-01",
     "courseId": "networks",
     "courseName": "计算机网络",
     "experimentId": "sliding-window",
-    "source": "2009年 408 统考真题 第33题",
+    "source": "专题练习",
     "topic": "OSI 七层参考模型与功能分工",
     "difficulty": "体系结构",
     "question": "在 OSI 参考模型中，负责提供端到端进程间通信、差错控制和流量控制，且只存在于端系统主机中、通信子网各节点通常不具备的层次是？",
@@ -1607,15 +1527,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "这是计算机网络体系结构的核心界限：\n- 物理层、数据链路层和网络层属于【通信子网】，网络中的路由器和交换机必须实现这三层功能；\n- 传输层是高层【资源子网】的最底层，也是第一个真正的【端到端（进程到进程）】通信层，只运行在通信源和目的宿主机操作系统中，中继设备通常不需要实现。",
-    "labTip": "在 TCP 实验中查看端到端主机状态机如何脱离中间路由跳数独立维持可靠性。",
-    "year": 2009
+    "labTip": "在 TCP 实验中查看端到端主机状态机如何脱离中间路由跳数独立维持可靠性。"
   },
   {
     "id": "q-crc-01",
     "courseId": "networks",
     "courseName": "计算机网络",
-    "experimentId": "sliding-window",
-    "source": "2011年 408 统考真题 第34题",
+    "experimentId": null,
+    "source": "专题练习",
     "topic": "CRC 循环冗余校验码模 2 除法计算",
     "difficulty": "经典计算",
     "question": "要发送的数据比特串为 1101 0110 11，采用的 CRC 生成多项式为 G(x) = x^4 + x + 1（对应二进制 10011）。经过模 2 除法运算后，最终附加在数据末尾的 4 位 FCS 冗余校验序列是？",
@@ -1627,15 +1546,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "多项式最高次幂为 4，因此在原始数据 1101011011 后面追加 4 个 0 得：11010110110000。除数是 10011。执行模 2 除法（异或运算，不借位）：\n11010110110000 模 2 除以 10011，逐步异或，最终计算出的 4 位余数为 1110！这就是要随数据一起发送的帧检验序列 FCS。",
-    "labTip": "体会数据链路层如何利用多项式除法在硬件移位寄存器中以纳秒级速度检出突发错误。",
-    "year": 2011
+    "labTip": ""
   },
   {
     "id": "q-stop-wait-01",
     "courseId": "networks",
     "courseName": "计算机网络",
     "experimentId": "sliding-window",
-    "source": "2013年 408 统考真题 第35题",
+    "source": "专题练习",
     "topic": "停止-等待协议信道利用率计算公式",
     "difficulty": "经典计算",
     "question": "主机甲向主机乙发送数据，采用停止-等待协议。数据帧长度为 1000 字节，信道传输速率为 10 Mbps，单向传播时延为 20 ms。若确认帧极短可忽略其发送时延，且信道无差错。则该信道的最大信道利用率约为？",
@@ -1647,15 +1565,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "发送时延 t_frame = (1000 × 8 bit) / (10 × 10^6 bps) = 0.8 ms。\n往返时延 RTT = 2 × 20 ms = 40 ms。\n发送一帧的总周期 = t_frame + RTT = 0.8 ms + 40 ms = 40.8 ms。\n信道利用率 U = t_frame / 总周期 = 0.8 / 40.8 ≈ 0.0196 = 1.96%！\n这说明在长肥管道（高带宽时延积）中，停等协议的信道利用率极低，必须使用流水线滑动窗口协议。",
-    "labTip": "在滑动窗口实验中对比窗口大小 W=1（停等）与 W=8 时的信道数据吞吐率。",
-    "year": 2013
+    "labTip": "在滑动窗口实验中对比窗口大小 W=1（停等）与 W=8 时的信道数据吞吐率。"
   },
   {
     "id": "q-tcp-fast-01",
     "courseId": "networks",
     "courseName": "计算机网络",
     "experimentId": "sliding-window",
-    "source": "2015年 408 统考真题 第36题",
+    "source": "专题练习",
     "topic": "TCP 快速重传 3 个冗余重复 ACK 机制",
     "difficulty": "核心理论",
     "question": "在 TCP 传输中，若发送方连续收到接收方发来的 3 个重复确认报文段（Duplicate ACK），发送方无需等待超时重传定时器（RTO）到期，立即重传该报文段。这种优化机制被称为？",
@@ -1667,15 +1584,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "快速重传机制规定：当接收方收到一个失序报文段时，立即向发送方发送重复的 ACK。当发送方连续收到 3 个相同的冗余 ACK 时，判定该段报文丢失，在 RTO 定时器到期前立即重传丢失报文，避免了长达数百毫秒的超时等待，大幅提高了传输效率。",
-    "labTip": "在滑动窗口实验中模拟单帧丢包，观察接收端连续发送 3 次 ACK 触发快速重传。",
-    "year": 2015
+    "labTip": "在滑动窗口实验中模拟单帧丢包，观察接收端连续发送 3 次 ACK 触发快速重传。"
   },
   {
     "id": "q-tcp-aimd-01",
     "courseId": "networks",
     "courseName": "计算机网络",
     "experimentId": "sliding-window",
-    "source": "2014年 408 统考真题 第37题",
+    "source": "专题练习",
     "topic": "TCP 拥塞控制 AIMD“加法增大、乘法减小”法则",
     "difficulty": "经典理论",
     "question": "TCP 拥塞控制算法的核心原则是 AIMD（Additive Increase, Multiplicative Decrease）。关于 AIMD 的工程设计目的，下列叙述正确的是？",
@@ -1687,15 +1603,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "AIMD 具有优雅的数学稳定性证明：加法增大（每过一个 RTT，cwnd 增加 1 个 MSS）可以让各连接缓慢争夺富余带宽；乘法减小（一旦拥塞，ssthresh 减半）可以让出巨大的网络余量防止网络雪崩，并驱动不同 RTT 的并发连接最终收敛于公平共享瓶颈链路带宽。",
-    "labTip": "在滑动窗口实验中查看 cwnd 锯齿形动态曲线在超时丢包时的骤降与线性回升。",
-    "year": 2014
+    "labTip": "在滑动窗口实验中查看 cwnd 锯齿形动态曲线在超时丢包时的骤降与线性回升。"
   },
   {
     "id": "q-tcp-flow-01",
     "courseId": "networks",
     "courseName": "计算机网络",
     "experimentId": "sliding-window",
-    "source": "2012年 408 统考真题 第37题",
+    "source": "专题练习",
     "topic": "流量控制与拥塞控制的本质区别",
     "difficulty": "高频辨析",
     "question": "在 TCP 协议规范中，“流量控制（Flow Control）”与“拥塞控制（Congestion Control）”的受控对象与控制动机的核心区别在于？",
@@ -1707,15 +1622,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "二者是完全不同维度的控制：\n① 流量控制：由接收方通过报头中的 rwnd 字段告知发送方“不要发太快，我的接收缓冲区快满了”，解决点到点发送与接收速率不匹配；\n② 拥塞控制：由发送方根据丢包和 RTT 自行维护 cwnd，防止过多数据注入网络导致中间路由器缓冲区溢出和网络崩溃。有效窗口 = min(rwnd, cwnd)。",
-    "labTip": "在 TCP 实验中调节接收窗口 rwnd 与拥塞窗口 cwnd，观察发送上限如何取两者较小值。",
-    "year": 2012
+    "labTip": "在 TCP 实验中调节接收窗口 rwnd 与拥塞窗口 cwnd，观察发送上限如何取两者较小值。"
   },
   {
     "id": "q-nat-01",
     "courseId": "networks",
     "courseName": "计算机网络",
     "experimentId": "ip-subnet",
-    "source": "2010年 408 统考真题 第38题",
+    "source": "专题练习",
     "topic": "网络地址端口转换 (NAPT) 机制",
     "difficulty": "网络层核心",
     "question": "在企业局域网中，多台拥有专用私网 IP 地址的主机（如 192.168.1.X）能够同时共享单个公网 IP 访问外部互联网，所依赖的核心网络技术及其在 NAT 路由器中记录的表项是？",
@@ -1727,15 +1641,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "网络地址端口转换（NAPT）通过利用传输层的“端口号（Port）”来复用同一个公有 IP 地址。当内部数据包经过 NAT 路由器时，路由器将其源 IP 替换为公网 IP，并将源端口替换为一个分配的公网临时端口，在 NAT 转换表中保存映射。当外部回包到达时，根据目的端口查表反向还原出私网 IP 与内部端口。",
-    "labTip": "在 IP 子网与分组转发实验中查看私网 IP 地址段分类（10/8, 172.16/12, 192.168/16）。",
-    "year": 2010
+    "labTip": "在 IP 子网与分组转发实验中查看私网 IP 地址段分类（10/8, 172.16/12, 192.168/16）。"
   },
   {
     "id": "q-icmp-01",
     "courseId": "networks",
     "courseName": "计算机网络",
     "experimentId": "ip-subnet",
-    "source": "2015年 408 统考真题 第37题",
+    "source": "专题练习",
     "topic": "ICMP 报文类型与 Traceroute 路径探测原理",
     "difficulty": "经典考点",
     "question": "在计算机网络排错工具中，Traceroute（跟踪数据包到达目的主机所经过的所有路由器）工具能够逐跳探明中间路由器 IP 地址所巧妙利用的底层网络机制是？",
@@ -1747,15 +1660,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "Traceroute 构思极其精妙：\n1. 首先发送 TTL=1 的 UDP 数据包，第一跳路由器将 TTL 减 1 变为 0，丢弃该包并向源主机发送【ICMP 超时差错报文】，源主机由此获知第 1 跳路由器 IP；\n2. 接着发送 TTL=2，得到第 2 跳路由器 IP……以此类推，直到数据包最终到达目的主机，目的主机因端口不可达回复【ICMP 终点不可达报文】，探测结束！",
-    "labTip": "在 IP 子网与协议实验中查看 IP 数据报中 TTL 减 1 归 0 时的丢包处理。",
-    "year": 2015
+    "labTip": "在 IP 子网与协议实验中查看 IP 数据报中 TTL 减 1 归 0 时的丢包处理。"
   },
   {
     "id": "q-rip-01",
     "courseId": "networks",
     "courseName": "计算机网络",
     "experimentId": "ip-subnet",
-    "source": "2013年 408 统考真题 第38题",
+    "source": "专题练习",
     "topic": "RIP 路由协议“坏消息传得慢”收敛缺陷",
     "difficulty": "路由算法",
     "question": "路由信息协议（RIP）采用距离向量算法，以“跳数（Hop Count）”作为度量指标。当网络发生故障导致某个网段不可达时，RIP 协议可能出现路由环路并导致跳数缓慢累加到某一上限才判定不可达。RIP 规定的最大跳数上限是？",
@@ -1767,15 +1679,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "RIP 协议只适用于小型网络，规定跳数最大为 15，当距离达到 16 时即表示该路由不可达！在距离向量算法中，由于“好消息传得快，坏消息传得慢”，两个相邻路由器可能在互相交换路由表时形成乒乓环路，跳数不断加 1，直到累加至 16 时才最终识别故障，收敛速度较慢。",
-    "labTip": "在拓扑图路径推导中体会距离向量算法 Bellman-Ford 与链路状态算法的差异。",
-    "year": 2013
+    "labTip": "在拓扑图路径推导中体会距离向量算法 Bellman-Ford 与链路状态算法的差异。"
   },
   {
     "id": "q-ospf-01",
     "courseId": "networks",
     "courseName": "计算机网络",
     "experimentId": "dijkstra",
-    "source": "2014年 408 统考真题 第38题",
+    "source": "专题练习",
     "topic": "OSPF 链路状态路由协议与 Dijkstra 算法",
     "difficulty": "路由协议核心",
     "question": "开放最短路径优先协议（OSPF）是自治系统内部广泛使用的链路状态协议。关于 OSPF 协议的工作原理，下列叙述正确的是？",
@@ -1787,18 +1698,17 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "OSPF 核心特征：\n1. 使用链路状态算法，每个路由器都向全网广播与本路由器直接相连的所有链路状态；\n2. 全网所有路由器拥有完全一致的全局网络拓扑地图（LSDB）；\n3. 每个路由器以自身为根，利用 Dijkstra 算法独立计算到达所有网段的最短路径树；\n4. 报文直接封装在 IP 数据报中（协议号 89），收敛速度极快且绝无路由环路。",
-    "labTip": "在 Dijkstra 最短路径算法实验中观察加权图单源最短路径树的收敛生成。",
-    "year": 2014
+    "labTip": "在 Dijkstra 最短路径算法实验中观察加权图单源最短路径树的收敛生成。"
   },
   {
     "id": "q-arp-01",
     "courseId": "networks",
     "courseName": "计算机网络",
     "experimentId": "ip-subnet",
-    "source": "2011年 408 统考真题 第37题",
+    "source": "专题练习",
     "topic": "ARP 地址解析协议请求与应答类型",
     "difficulty": "链路与网络映射",
-    "question": "主机甲知道主机乙的 IPv4 地址，但本地 ARP 缓存中没有主机乙的物理硬件地址（MAC 地址）。主机甲解析主机乙 MAC 地址时，发送的 ARP 请求报文与主机乙回复的 ARP 响应报文分别采用的传输方式是？",
+    "question": "同一以太网广播域、同一IPv4子网内，甲首次解析乙的MAC地址。普通ARP请求与乙的应答通常分别采用什么方式？",
     "options": [
       "ARP 请求采用广播（Broadcast）发送，ARP 响应采用单播（Unicast）发送",
       "两者均采用广播方式发送",
@@ -1807,15 +1717,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "① 请求广播：因为甲根本不知道乙的 MAC 地址，只能将以太网目的 MAC 填为全 1 广播地址 FF:FF:FF:FF:FF:FF 发送，局域网内所有主机都会收到并检查其中的目标 IP；\n② 响应单播：主机乙收到请求后，发现目标 IP 正是自己，而请求报文中已经包含了主机甲的 MAC 地址，因此乙无需打扰其他主机，直接通过单播方式将自身 MAC 回传给甲。",
-    "labTip": "在 IP 子网实验中体会网络层逻辑 IP 地址与数据链路层物理 MAC 地址的解耦映射。",
-    "year": 2011
+    "labTip": "在 IP 子网实验中体会网络层逻辑 IP 地址与数据链路层物理 MAC 地址的解耦映射。"
   },
   {
     "id": "q-dhcp-01",
     "courseId": "networks",
     "courseName": "计算机网络",
     "experimentId": "sliding-window",
-    "source": "2018年 408 统考真题 第38题",
+    "source": "专题练习",
     "topic": "DHCP 动态主机配置协议四步握手时序",
     "difficulty": "应用层协议",
     "question": "新接入局域网的主机若未配置静态 IP，需要通过 DHCP 协议自动获取 IP 地址、子网掩码与默认网关。DHCP 协议客户端与服务器之间的标准四步交互时序依次是？",
@@ -1827,15 +1736,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "DHCP 标准四步交互（DORA 原则）：\n1. Discover（发现）：客户端广播“有 DHCP 服务器在吗？”；\n2. Offer（提供）：服务器回复“我这里有可用的 IP，参数如下”；\n3. Request（请求）：客户端选择其中一个 Offer 广播“我就要这个 IP 了”；\n4. ACK（确认）：服务器确认并将该 IP 正式租用给客户端。",
-    "labTip": "在应用层与全双工信道中观察基于 UDP 广播的应用协议交互。",
-    "year": 2018
+    "labTip": "在应用层与全双工信道中观察基于 UDP 广播的应用协议交互。"
   },
   {
     "id": "q-sec-01",
     "courseId": "networks",
     "courseName": "计算机网络",
     "experimentId": "tcp-connection",
-    "source": "2020年 408 统考真题 第40题",
+    "source": "专题练习",
     "topic": "HTTPS/TLS 加密中非对称加密与对称加密混合协商",
     "difficulty": "网络安全考点",
     "question": "现代互联网在传输机密敏感数据时普遍采用 HTTPS（HTTP over TLS/SSL）。关于 HTTPS 在建立安全会话时的加密密钥机制，下列描述正确的是？",
@@ -1847,15 +1755,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "这是密码学在工程落地的经典权衡：\n- 非对称加密（如 RSA、ECC）安全性高、支持身份认证，但计算速度极其缓慢；\n- 对称加密（如 AES）加解密速度极快，适合大数据量传输，但密钥无法安全分发。\n因此 HTTPS 结合二者长处：【在握手时用非对称公钥安全协商对称密钥，后续正式通信全部用该对称密钥高速加密】。",
-    "labTip": "在 TCP 连接建立后体会应用层安全协议如何对传输数据负载透明加密。",
-    "year": 2020
+    "labTip": "在 TCP 连接建立后体会应用层安全协议如何对传输数据负载透明加密。"
   },
   {
     "id": "q-ds-link-01",
     "courseId": "data-structures",
     "courseName": "数据结构与算法",
     "experimentId": "stack-queue",
-    "source": "2012年 408 统考真题 第01题",
+    "source": "专题练习",
     "topic": "顺序表与单链表操作的时间复杂度对比",
     "difficulty": "经典基础",
     "question": "对于长度为 n 的线性表，在顺序表和带头结点的单链表两种存储结构中，下列操作的时间复杂度均为 O(1) 的是？",
@@ -1867,15 +1774,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "① 顺序表支持随机随机存取，访问第 i 个元素只需下标地址偏移：addr = base + i * size，时间为 O(1)；\n② 单链表若已知某结点指针 p，在其后插入新节点只需修改指针：new->next = p->next; p->next = new，时间也是 O(1)！而单链表访问第 i 个元素需要从头遍历耗时 O(n)；顺序表删除需要前移元素耗时 O(n)。",
-    "labTip": "在数据结构实验中体会数组内存连续性与链表指针离散分布的性能权衡。",
-    "year": 2012
+    "labTip": "在数据结构实验中体会数组内存连续性与链表指针离散分布的性能权衡。"
   },
   {
     "id": "q-ds-stack-02",
     "courseId": "data-structures",
     "courseName": "数据结构与算法",
     "experimentId": "stack-queue",
-    "source": "2013年 408 统考真题 第02题",
+    "source": "专题练习",
     "topic": "中缀算术表达式转后缀表达式（逆波兰式）",
     "difficulty": "经典栈操作",
     "question": "利用操作符栈将中缀表达式“a + b * (c - d) - e / f”转换为等价的后缀表达式（逆波兰式），转换后的正确后缀序列是？",
@@ -1887,15 +1793,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "手算后缀转换规则：根据运算符优先级加括号并后移运算符：\n1. 中缀加完整括号：((a + (b * (c - d))) - (e / f))\n2. 将运算符移动到对应闭括号后侧：\n- (c - d) -> cd-\n- (b * (cd-)) -> bcd-*\n- (a + (bcd-*)) -> abcd-*+\n- (e / f) -> ef/\n- 最后减号 -> abcd-*+ ef/ -\n最终后缀表达式为：a b c d - * + e f / -。",
-    "labTip": "在栈与队列实验中观察操作符栈在遇到括号和高优先级符号时的压栈出栈规则。",
-    "year": 2013
+    "labTip": "在栈与队列实验中观察操作符栈在遇到括号和高优先级符号时的压栈出栈规则。"
   },
   {
     "id": "q-tree-04",
     "courseId": "data-structures",
     "courseName": "数据结构与算法",
     "experimentId": "tree-traversal",
-    "source": "2014年 408 统考真题 第05题",
+    "source": "专题练习",
     "topic": "二叉树叶子节点数与双分支节点数定理",
     "difficulty": "二叉树性质",
     "question": "对于任何一棵非空的二叉树，若叶子结点（度为 0 的结点）总数为 n0，度为 2 的结点（双分支结点）总数为 n2。则 n0 与 n2 恒满足的数学关系定理是？",
@@ -1907,15 +1812,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "二叉树第一基本定理证明：\n设结点总数为 n，度为 1 的结点数为 n1，总分支边数为 B。\n① 结点与度数关系：n = n0 + n1 + n2；\n② 边数计算：除根节点外每个结点都有一条入边，故 B = n - 1；同时边由分支引出，B = 0*n0 + 1*n1 + 2*n2 = n1 + 2*n2；\n③ 联立得：n1 + 2*n2 = (n0 + n1 + n2) - 1 => 整理消去 n1，得 n2 = n0 - 1，即【n0 = n2 + 1】。",
-    "labTip": "在二叉树遍历实验中任意添加/删除叶子与分支节点，验证叶子节点数与度2节点的数学规律。",
-    "year": 2014
+    "labTip": "在二叉树遍历实验中任意添加/删除叶子与分支节点，验证叶子节点数与度2节点的数学规律。"
   },
   {
     "id": "q-tree-05",
     "courseId": "data-structures",
     "courseName": "数据结构与算法",
     "experimentId": "tree-traversal",
-    "source": "2016年 408 统考真题 第07题",
+    "source": "专题练习",
     "topic": "二叉排序树 (BST) 查找成功平均查找长度 ASL",
     "difficulty": "经典计算",
     "question": "依次将关键字序列 {50, 30, 80, 20, 40, 90} 插入一棵初始为空的二叉排序树（BST）中。在等概率前提下，该二叉排序树查找成功的平均查找长度（ASL_succ）是？",
@@ -1927,15 +1831,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "依次构建 BST 树形结构与各节点所处层数：\n- 根节点 50（第 1 层，比较 1 次）；\n- 30 在 50 左边，80 在 50 右边（第 2 层，各比较 2 次，共 2+2=4 次）；\n- 20 在 30 左边，40 在 30 右边，90 在 80 右边（第 3 层，各比较 3 次，共 3+3+3=9 次）；\n总查找比较次数 = 1 + 2*2 + 3*3 = 1 + 4 + 9 = 14 次。\n平均查找长度 ASL = 14 / 6 ≈ 2.33。",
-    "labTip": "在树实验中输入该关键字序列，实时生成 BST 树形并标注各节点深度。",
-    "year": 2016
+    "labTip": "在树实验中输入该关键字序列，实时生成 BST 树形并标注各节点深度。"
   },
   {
     "id": "q-graph-02",
     "courseId": "data-structures",
     "courseName": "数据结构与算法",
     "experimentId": "dijkstra",
-    "source": "2017年 408 统考真题 第08题",
+    "source": "专题练习",
     "topic": "有向无环图 (DAG) 拓扑排序唯一性判定",
     "difficulty": "图算法",
     "question": "对于一个有向无环图（DAG），若要保证其拓扑排序序列是【唯一存在】的，该图在拓扑排序推进过程中必须满足的充要条件是？",
@@ -1947,15 +1850,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "拓扑排序算法每次从图中挑选入度为 0 的顶点输出。如果在某一步挑选时，图中同时存在两个或更多入度为 0 的顶点，那么先选哪一个都可以，必然会导致生成多个不同的合法拓扑序列！只有在每一步中，入度为 0 的顶点有且仅有 1 个，拓扑序列才是唯一的。",
-    "labTip": "在图算法实验中逐步删除入度为 0 节点的出边，观察拓扑序列的生成动态。",
-    "year": 2017
+    "labTip": "在图算法实验中逐步删除入度为 0 节点的出边，观察拓扑序列的生成动态。"
   },
   {
     "id": "q-graph-03",
     "courseId": "data-structures",
     "courseName": "数据结构与算法",
     "experimentId": "dijkstra",
-    "source": "2018年 408 统考真题 第08题",
+    "source": "专题练习",
     "topic": "最小生成树 Prim 算法 vs Kruskal 算法对比",
     "difficulty": "经典辨析",
     "question": "关于求带权无向连通图最小生成树（MST）的两种经典算法，下列关于 Prim 算法与 Kruskal 算法适用场景的叙述中，正确的是？",
@@ -1967,15 +1869,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "① Prim 算法以点为中心贪心扩散，时间复杂度与边数关系不大，适合边较多的稠密图；\n② Kruskal 算法以边为中心，先对所有边按权值排序，利用并查集判环，时间复杂度主要消耗在边的排序上，更适合边较少的稀疏图；\n③ 若图中所有边的权值均不相同，两种算法生成的最小生成树形状完全唯一且权值和必然相同。",
-    "labTip": "在最短路径与图遍历实验中观察贪心策略在图结构上的局部最优选择。",
-    "year": 2018
+    "labTip": "在最短路径与图遍历实验中观察贪心策略在图结构上的局部最优选择。"
   },
   {
     "id": "q-sort-03",
     "courseId": "data-structures",
     "courseName": "数据结构与算法",
     "experimentId": "sorting",
-    "source": "2013年 408 统考真题 第09题",
+    "source": "专题练习",
     "topic": "内部排序算法的稳定性判定",
     "difficulty": "核心理论",
     "question": "算法的“稳定性”是指在待排序序列中若存在多个关键字相同的元素，排序后它们的相对前后顺序保持不变。下列 4 组内部排序算法中，全部属于【不稳定】排序算法的一组是？",
@@ -1987,15 +1888,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "408 稳定性经典口诀：“考（快）研选（简选）希（希尔）堆，不稳定”！\n- 快速排序：跨越枢轴交换破坏顺序；\n- 堆排序：自底向上筛选跨层交换破坏顺序；\n- 简单选择排序：如序列 (2, 2*, 1)，选择最小 1 与第一个 2 交换，导致 2* 跑到 2 前面；\n- 希尔排序：跨步长分组排序破坏相对次序；\n而冒泡排序、直接插入排序、归并排序、基数排序均为稳定排序。",
-    "labTip": "在排序实验中观察包含相同数值的彩色柱状条，查看快速排序后相同颜色柱子的位置错动。",
-    "year": 2013
+    "labTip": "在排序实验中观察包含相同数值的彩色柱状条，查看快速排序后相同颜色柱子的位置错动。"
   },
   {
     "id": "q-sort-04",
     "courseId": "data-structures",
     "courseName": "数据结构与算法",
     "experimentId": "sorting",
-    "source": "2016年 408 统考真题 第09题",
+    "source": "专题练习",
     "topic": "归并排序 (Merge Sort) 辅助空间与复杂度",
     "difficulty": "经典理论",
     "question": "在经典二路归并排序算法（2-Way Merge Sort）对包含 n 个元素的数组进行排序时，其时间复杂度与所需的辅助空间复杂度分别是？",
@@ -2007,15 +1907,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "二路归并排序无论在最好、最坏还是平均情况下，划分树深度恒为 ⌈log2 n⌉ 层，每层合并耗时 O(n)，总时间复杂度极为稳定，恒为 O(n log n)！但在将两个有序子表合并为一个完整有序表时，必须借助一个与原数组等长的大临时数组来暂存合并结果，因此辅助空间复杂度为 O(n)。",
-    "labTip": "在排序算法实验中选择“归并排序”，观察分治拆分后双指针拉取暂存区合并动画。",
-    "year": 2016
+    "labTip": "在排序算法实验中选择“归并排序”，观察分治拆分后双指针拉取暂存区合并动画。"
   },
   {
     "id": "q-db-05",
     "courseId": "databases",
     "courseName": "数据库系统",
     "experimentId": "transactions",
-    "source": "数据库经典考研试题",
+    "source": "专题练习",
     "topic": "数据库崩溃恢复 WAL 预写日志与检查点",
     "difficulty": "核心理论",
     "question": "关系型数据库系统为保障事务的原子性（Atomicity）与持久性（Durability），广泛采用“预写日志协议 (Write-Ahead Logging, WAL)”。WAL 协议的核心约束规则是？",
@@ -2027,15 +1926,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "WAL 预写日志协议是数据库存储引擎的基石：\n磁盘随机写数据块效率极低，而日志是追加式顺序写，速度极快。WAL 严格要求：必须先将对应 Redo/Undo 日志刷盘，之后内存中的脏数据页才能在后台异步刷盘。若系统在脏页刷盘前突然掉电，重启时只需根据持久化的 Redo 日志重放修改，保证已提交的数据绝不丢失。",
-    "labTip": "在数据库事务实验中观察 Commit 提交触发日志落盘的动画流程。",
-    "year": 2021
+    "labTip": "在数据库事务实验中观察 Commit 提交触发日志落盘的动画流程。"
   },
   {
     "id": "q-db-06",
     "courseId": "databases",
     "courseName": "数据库系统",
     "experimentId": "transactions",
-    "source": "经典期末与研究生入学试题",
+    "source": "专题练习",
     "topic": "多粒度封锁与意向锁 (Intent Lock) 的必要性",
     "difficulty": "锁机制",
     "question": "在支持多粒度封锁（支持行锁与表锁）的数据库管理系统中，当事务欲对某行记录加排他锁（X 锁）时，必须先在包含该记录的高层表节点上加上哪种锁？为什么？",
@@ -2047,15 +1945,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "意向锁的引入完全是为了大幅提升加表锁时的冲突检测效率！若没有意向锁，某事务要申请给整张表加表锁时，系统必须费时费力地遍历整张表的数百万行记录去检查有没有哪一行被锁住了。有了意向排他锁（IX），只需检查表头上的 IX 锁标记，瞬间就能判定是否有冲突，时间复杂度从 O(n) 骤降为 O(1)。",
-    "labTip": "在事务锁机制实验中查看行锁与意向锁的相容矩阵表。",
-    "year": 2021
+    "labTip": "在事务锁机制实验中查看行锁与意向锁的相容矩阵表。"
   },
   {
     "id": "q-ai-01",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "attention",
-    "source": "计算机前沿与智能系统",
+    "source": "专题练习",
     "topic": "Transformer 自注意力机制矩阵点积与缩放因子",
     "difficulty": "AI计算架构",
     "question": "在现代大语言模型底层核心的缩放点积注意力机制（Scaled Dot-Product Attention）中，计算公式为 Attention(Q, K, V) = softmax(Q * K^T / √d_k) * V。其中除以缩放因子 √d_k 的最核心数学目的是？",
@@ -2067,15 +1964,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "当向量维度 d_k 较大时，Q 和 K 的点积方差会随之增大到 d_k 量级。如果不进行缩放，点积数值会非常大，导致经过 Softmax 之后，极少数最大值接近 1，其余几乎全为 0，Softmax 函数的导数（梯度）趋向于 0，引发严重的反向传播“梯度消失”！除以 √d_k 将方差重新归一化为 1，保持健康的梯度流动。",
-    "labTip": "在注意力机制实验中观察 Q 与 K 矩阵点积计算与 Softmax 归一化热力图。",
-    "year": 2021
+    "labTip": "在注意力机制实验中观察 Q 与 K 矩阵点积计算与 Softmax 归一化热力图。"
   },
   {
     "id": "q-ai-02",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "gradient-descent",
-    "source": "计算机前沿与智能系统",
+    "source": "专题练习",
     "topic": "梯度下降算法学习率 (Learning Rate) 过大的后果",
     "difficulty": "优化理论",
     "question": "在训练神经网络或优化模型参数时，若将梯度下降（Gradient Descent）的学习率（Learning Rate, α）设置得过大，优化过程在损失曲面上通常会表现为？",
@@ -2087,15 +1983,14 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "梯度下降更新公式为 θ_new = θ - α * ∇L(θ)。梯度 ∇L(θ) 指明了下降最快的方向，而步长由学习率 α 决定。若 α 过小，收敛极其缓慢；但若 α 过大，一步跨度直接越过了山谷底部并冲到了对侧更高处，引发来回震荡并持续向外发散（Loss 飙升到 NaN 或无穷大）。",
-    "labTip": "在梯度下降实验中调大学习率滑块，直观观察球体在三维损失曲面上来回弹跳发散的动画。",
-    "year": 2021
+    "labTip": "在梯度下降实验中调大学习率滑块，直观观察球体在三维损失曲面上来回弹跳发散的动画。"
   },
   {
     "id": "q-ai-03",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "convolution",
-    "source": "计算机前沿与智能系统",
+    "source": "专题练习",
     "topic": "卷积神经网络 (CNN) 特征图输出尺寸计算",
     "difficulty": "图像计算",
     "question": "输入图像尺寸为 32 × 32，使用 5 × 5 大小的卷积核进行卷积运算，步长 Stride = 1，填充 Padding = 0。经过该层卷积后生成的特征图（Feature Map）的尺寸是？",
@@ -2107,798 +2002,797 @@ const rawQuestions = [
     ],
     "answer": 0,
     "explanation": "卷积输出特征图尺寸公式：Output = ⌊(Input - Kernel + 2*Padding) / Stride⌋ + 1。\n代入数值：Output = (32 - 5 + 2*0) / 1 + 1 = 27 + 1 = 28！\n因此输出特征图的尺寸为 28 × 28。",
-    "labTip": "在卷积实验中修改输入维度、卷积核大小与步长，观察卷积滑动窗口与特征图生成过程。",
-    "year": 2021
+    "labTip": "在卷积实验中修改输入维度、卷积核大小与步长，观察卷积滑动窗口与特征图生成过程。"
   },
   {
-    "id": "q-2026-01",
-    "courseId": "data-structure",
+    "id": "practice-2026-01",
+    "revisionOf": "q-2026-01",
+    "courseId": "data-structures",
     "courseName": "数据结构与算法",
-    "experimentId": "tree-traversal",
-    "source": "2026年 408 统考真题 第1题",
-    "year": 2026,
-    "topic": "数据结构与经典算法",
-    "difficulty": "最新统考",
-    "question": "当存储空间有足够的空闲空间时，在保持表内元素顺序，相对不变的情况下，下列哪 些操作会必然导致产生移动次数（这考的是c 语言数组的内存复制的知识）Ⅰ. 在表头 插入一个元素Ⅱ. 在表头删除一个元素Ⅲ. 在表尾插入一个元素Ⅳ. 在表尾删除一个元 素",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "长度12的顺序表在第4项前插入元素",
+    "difficulty": "专项练习",
+    "question": "长度12的顺序表在第4项前插入元素，原有几项需要后移？",
     "options": [
-      "Ⅰ、Ⅱ",
-      "Ⅰ、Ⅲ",
-      "Ⅱ、Ⅳ",
-      "Ⅲ、Ⅳ"
+      "12",
+      "8",
+      "4",
+      "9"
+    ],
+    "answer": 3,
+    "explanation": "第4项到第12项含两端，共9项。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2026-02",
+    "revisionOf": "q-2026-02",
+    "courseId": "data-structures",
+    "courseName": "数据结构与算法",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "双向链表中删除有前驱和后继的结点p",
+    "difficulty": "专项练习",
+    "question": "双向链表中删除有前驱和后继的结点p，需修改几个邻居的链接域才能接通两侧？",
+    "options": [
+      "2",
+      "1",
+      "4",
+      "3"
     ],
     "answer": 0,
-    "explanation": "顺序表在表头插入或删除时，需要移动后续元素以保持连续和有序。空间足够时，表尾插入或删除无需搬移原有元素。",
-    "labTip": "可在对应微观实验中单步推演验证。"
+    "explanation": "前驱的next和后继的prev都需调整。",
+    "labTip": ""
   },
   {
-    "id": "q-2026-02",
-    "courseId": "data-structure",
-    "courseName": "数据结构与算法",
-    "experimentId": "stack-queue",
-    "source": "2026年 408 统考真题 第2题",
-    "year": 2026,
-    "topic": "栈与队列微观时序操作仿真",
-    "difficulty": "最新统考",
-    "question": "设有一个双向链表L，结构为[p2,d,p1]，头结点为head，初始时head=cu。 现要将每个结点的p2 指向p1 指向结点的直接后继，应该进行的操作是()",
-    "options": [
-      "while (cu != NULL) {cu->p2 = cu->p1->p1; cu = cu->p1;}",
-      "while (cu != NULL && cu->p2 != NULL) {cu->p2 = cu->p1->p1; cu = cu->p1;}",
-      "while (cu != NULL) {if (cu->p1 != NULL) {cu->p2 = cu->p1->p1; cu = cu->p1;}}",
-      "while (cu != NULL) {if (cu->p1 != NULL) cu->p2 = cu->p1->p1; cu = cu->p1;}"
-    ],
-    "answer": 1,
-    "explanation": "需要判断cu->p1 是否为空才能访问cu->p1->p1，但每次都要移动cu = cu->p1。 选项D 的逻辑正确。",
-    "labTip": "可在对应微观实验中单步推演验证。"
-  },
-  {
-    "id": "q-2026-03",
-    "courseId": "data-structure",
+    "id": "practice-2026-03",
+    "revisionOf": "q-2026-03",
+    "courseId": "data-structures",
     "courseName": "数据结构与算法",
     "experimentId": "tree-traversal",
-    "source": "2026年 408 统考真题 第3题",
-    "year": 2026,
-    "topic": "二叉树多维遍历与平衡树旋转",
-    "difficulty": "最新统考",
-    "question": "已知二叉树T 的中序序列为{b,c,d,f,c,a,g}，层次遍历序列为{a,b,g,c,d,e,f}， 则后序遍历序列为（）",
+    "source": "考点改编练习",
+    "topic": "根A、左孩子B、右孩子C的三结点树",
+    "difficulty": "专项练习",
+    "question": "根A、左孩子B、右孩子C的三结点树，后序序列为？",
     "options": [
-      "c,e,d,f,b,g,a",
-      "c,e,f,d,b,g,a",
-      "e,f,d,c,b,g,a",
-      "e,g,f,d,b,c,a 根据中序和层次遍历重建二叉树，然后求后序遍历"
+      "CAB",
+      "BCA",
+      "ABC",
+      "BAC"
     ],
     "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中单步推演验证。"
+    "explanation": "先左再右，最后访问根A。",
+    "labTip": "可对照相关实验观察这一原理。"
   },
   {
-    "id": "q-2026-04",
-    "courseId": "data-structure",
+    "id": "practice-2026-04",
+    "revisionOf": "q-2026-04",
+    "courseId": "data-structures",
     "courseName": "数据结构与算法",
-    "experimentId": "tree-traversal",
-    "source": "2026年 408 统考真题 第4题",
-    "year": 2026,
-    "topic": "二叉树多维遍历与平衡树旋转",
-    "difficulty": "最新统考",
-    "question": "森林中有5 棵树，其结点个数分别为2、3、4、5、7，森林中树的次序可以任意， 问二叉树的最小高度为（）",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "森林按左孩子右兄弟法转成二叉树",
+    "difficulty": "专项练习",
+    "question": "森林按左孩子右兄弟法转成二叉树，第一棵树根的右孩子对应什么（至少两棵）？",
     "options": [
+      "最深叶子",
+      "第一棵树末个孩子",
+      "第二棵树的根",
+      "第一棵树首个孩子"
+    ],
+    "answer": 2,
+    "explanation": "森林各树的根按兄弟关系向右串联。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2026-05",
+    "revisionOf": "q-2026-05",
+    "courseId": "data-structures",
+    "courseName": "数据结构与算法",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "权重2、3、7的三个叶子构造哈夫曼树",
+    "difficulty": "专项练习",
+    "question": "权重2、3、7的三个叶子构造哈夫曼树，加权路径长度为多少？",
+    "options": [
+      "17",
+      "19",
+      "12",
+      "24"
+    ],
+    "answer": 0,
+    "explanation": "合并代价依次为5和12，总和17。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2026-06",
+    "revisionOf": "q-2026-06",
+    "courseId": "data-structures",
+    "courseName": "数据结构与算法",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "有向图出边邻接表中",
+    "difficulty": "专项练习",
+    "question": "有向图出边邻接表中，顶点v在所有边结点的目标字段出现5次，v的入度为？",
+    "options": [
+      "无法确定",
+      "0",
       "5",
-      "6",
+      "10"
+    ],
+    "answer": 2,
+    "explanation": "每个以v为终点的弧贡献一次入度。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2026-07",
+    "revisionOf": "q-2026-07",
+    "courseId": "data-structures",
+    "courseName": "数据结构与算法",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "无向连通图有8个顶点且无环",
+    "difficulty": "专项练习",
+    "question": "无向连通图有8个顶点且无环，边数是多少？",
+    "options": [
+      "7",
+      "9",
       "8",
-      "105 棵树，节点数2,3,4,5,7，总共21 个节 点。最小高度策略：将节点多的树放前面作为兄弟。最优排列：7,5,4,3,2，高度为6。"
+      "16"
     ],
-    "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中单步推演验证。"
+    "answer": 0,
+    "explanation": "连通无环图是一棵树，边数等于顶点数减一。",
+    "labTip": ""
   },
   {
-    "id": "q-2026-05",
-    "courseId": "data-structure",
+    "id": "practice-2026-08",
+    "revisionOf": "q-2026-08",
+    "courseId": "data-structures",
     "courseName": "数据结构与算法",
-    "experimentId": "tree-traversal",
-    "source": "2026年 408 统考真题 第5题",
-    "year": 2026,
-    "topic": "数据结构与经典算法",
-    "difficulty": "最新统考",
-    "question": "已知字符串abcdefg 对应权值为1,2,4,5,8,10,12，使得带权路径长度最小，与e 同层的结点有（）",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "空树高度0",
+    "difficulty": "专项练习",
+    "question": "空树高度0，叶高1，高度4的AVL树最少几个结点？",
     "options": [
-      "d",
-      "g",
-      "d 和f",
-      "f 和g 权值：a=1, b=2, c=4, d=5, e=8, f=10, g=12 构建哈夫曼树，e(权值8)与f(权值10)在同一层。"
+      "8",
+      "7",
+      "15",
+      "6"
     ],
     "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中单步推演验证。"
+    "explanation": "最少结点数依次为0、1、2、4、7，每次合并高度相差1的最小子树。",
+    "labTip": ""
   },
   {
-    "id": "q-2026-06",
-    "courseId": "data-structure",
-    "courseName": "数据结构与算法",
-    "experimentId": "dijkstra",
-    "source": "2026年 408 统考真题 第6题",
-    "year": 2026,
-    "topic": "Dijkstra 最短路径与图算法推演",
-    "difficulty": "最新统考",
-    "question": "采用邻接表存储有向图G，求图G 一个顶点入度的时间复杂度为（）",
-    "options": [
-      "O (|V|)",
-      "O (min (|V|, |E|))",
-      "O (|E|)",
-      "O (max (|V|, |E|))邻接表存储有向图，求一个顶点 入度需要遍历所有邻接表，时间复杂度O(|V|+|E|) = O(max(|V|,|E|))"
-    ],
-    "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中单步推演验证。"
-  },
-  {
-    "id": "q-2026-07",
-    "courseId": "data-structure",
-    "courseName": "数据结构与算法",
-    "experimentId": "dijkstra",
-    "source": "2026年 408 统考真题 第7题",
-    "year": 2026,
-    "topic": "Dijkstra 最短路径与图算法推演",
-    "difficulty": "最新统考",
-    "question": "设有向图中顶点数为n，只有一个初始顶点S，有多个标记顶点T，图中每条边有一 个字符，S 到T 的所有字符串构成集合S，则以下说法中错误的是（）",
-    "options": [
-      "若G 无环， S 为有穷集合",
-      "若G 无环，S 有长度等于n 的串",
-      "若G 有环，S 有长度大于n 的 串",
-      "若G 有环，S 有小于2n 的串若G 无环，从S 到T 的路径长度最多为n-1（不可 能等于n）。"
-    ],
-    "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中单步推演验证。"
-  },
-  {
-    "id": "q-2026-08",
-    "courseId": "data-structure",
-    "courseName": "数据结构与算法",
-    "experimentId": "tree-traversal",
-    "source": "2026年 408 统考真题 第8题",
-    "year": 2026,
-    "topic": "二叉树多维遍历与平衡树旋转",
-    "difficulty": "最新统考",
-    "question": "在高度为4 的平衡二叉树中，根的左、右子树结点数相差最多的是（）",
-    "options": [
-      "1",
-      "2",
-      "3",
-      "5 高度4 的AVL 树根节点左右子树高度差为1（3 和2），最大节点数差为高度3 满 二叉树（7 个）与高度2 最小AVL 树（2 个）之差，即5，"
-    ],
-    "answer": 1,
-    "explanation": "。",
-    "labTip": "可在对应微观实验中单步推演验证。"
-  },
-  {
-    "id": "q-2026-09",
-    "courseId": "data-structure",
+    "id": "practice-2026-09",
+    "revisionOf": "q-2026-09",
+    "courseId": "data-structures",
     "courseName": "数据结构与算法",
     "experimentId": "sorting",
-    "source": "2026年 408 统考真题 第9题",
-    "year": 2026,
-    "topic": "经典排序算法时空复杂度比对沙盒",
-    "difficulty": "最新统考",
-    "question": "使用直接插入排序对序列进行升序排序，以下比较次数最少的是（）",
+    "source": "考点改编练习",
+    "topic": "直接插入排序",
+    "difficulty": "专项练习",
+    "question": "直接插入排序，已排序段为2、5、8，插入4需要后移几项？",
     "options": [
-      "30,27,56,41,80,95,69",
-      "31,43,26,55,63,99,77",
-      "61,84,51,23,34,91,40",
-      "93,32,48,81,50,21,72"
+      "3",
+      "1",
+      "0",
+      "2"
     ],
-    "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中单步推演验证。"
+    "answer": 3,
+    "explanation": "5和8都大于4，需要右移。",
+    "labTip": "可对照相关实验观察这一原理。"
   },
   {
-    "id": "q-2026-10",
-    "courseId": "data-structure",
+    "id": "practice-2026-10",
+    "revisionOf": "q-2026-10",
+    "courseId": "data-structures",
     "courseName": "数据结构与算法",
-    "experimentId": "tree-traversal",
-    "source": "2026年 408 统考真题 第10题",
-    "year": 2026,
-    "topic": "数据结构与经典算法",
-    "difficulty": "最新统考",
-    "question": "有两门科目，成绩分别为C1、C2，由成绩C1、C2 和总成绩保存在数组M 中。排 名是按照总成绩由高到低，总成绩相同的按照C1 的乘积由高到低，C1 相同的按照原 始次序排名。对数组M 先按照C1，再按照总乘积排序，这种排序算法是（）",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "用十进制最低位优先基数排序处理四位非负整数",
+    "difficulty": "专项练习",
+    "question": "用十进制最低位优先基数排序处理四位非负整数，标准算法需几趟？",
     "options": [
-      "基数 排序",
-      "快速排序",
-      "希尔排序",
-      "选择排序按C1 和总成绩分别排序，保持原始次序， 是基数排序的特点。"
+      "1",
+      "4",
+      "10",
+      "40"
     ],
     "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中单步推演验证。"
+    "explanation": "个位、十位、百位、千位各进行一趟稳定分配收集。",
+    "labTip": "可对照相关实验观察这一原理。"
   },
   {
-    "id": "q-2026-11",
-    "courseId": "data-structure",
+    "id": "practice-2026-11",
+    "revisionOf": "q-2026-11",
+    "courseId": "data-structures",
     "courseName": "数据结构与算法",
-    "experimentId": "tree-traversal",
-    "source": "2026年 408 统考真题 第11题",
-    "year": 2026,
-    "topic": "数据结构与经典算法",
-    "difficulty": "最新统考",
-    "question": "使用k 路归并对外存中的数据进行排序，归并趟数为d，以下说法正确的是（）Ⅰ. 增大k 可以减少d 的值Ⅱ. 归并趟数d 不受初始归并段影响Ⅲ. 可用内存的大小限 制初始归并段的长度",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "81个初始归并段每趟做三路归并",
+    "difficulty": "专项练习",
+    "question": "81个初始归并段每趟做三路归并，需几趟得到一个段？",
     "options": [
-      "Ⅰ",
-      "Ⅰ、Ⅱ",
-      "Ⅰ、Ⅲ",
-      "Ⅱ、Ⅲk 路归并趟数d 与k 成反 比，初始归并段数影响d，内存大小限制段长度，Ⅰ、Ⅲ正确，"
+      "27",
+      "3",
+      "9",
+      "4"
     ],
-    "answer": 1,
-    "explanation": "。",
-    "labTip": "可在对应微观实验中单步推演验证。"
+    "answer": 3,
+    "explanation": "段数依次变成27、9、3、1。",
+    "labTip": ""
   },
   {
-    "id": "q-2026-12",
+    "id": "practice-2026-12",
+    "revisionOf": "q-2026-12",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
-    "experimentId": "cpu-pipeline",
-    "source": "2026年 408 统考真题 第12题",
-    "year": 2026,
-    "topic": "计算机体系结构微架构核心",
-    "difficulty": "最新统考",
-    "question": "关于计算机的系统层次的叙述，错误的是（）",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "以下哪项通常属于指令集体系结构明确规定的内容",
+    "difficulty": "专项练习",
+    "question": "以下哪项通常属于指令集体系结构明确规定的内容？",
     "options": [
-      "最上层是应用软件层",
-      "指令集体 系统结构是软件和硬件的接口",
-      "计算机组成（即微架构）属于指令集体系统结构的物 理实现层",
-      "操作系统可通过ISA 进行抽象，向上层软件提供服务计算机组成是指令集 体系结构（ISA）的逻辑实现，而非物理实现层，选项C 表述错误。"
+      "流水线物理级数",
+      "散热器尺寸",
+      "晶体管工艺",
+      "可见寄存器编号"
     ],
-    "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中单步推演验证。"
+    "answer": 3,
+    "explanation": "机器程序需要根据可见寄存器编码构造指令。",
+    "labTip": ""
   },
   {
-    "id": "q-2026-13",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "cpu-pipeline",
-    "source": "2026年 408 统考真题 第13题",
-    "year": 2026,
-    "topic": "计算机体系结构微架构核心",
-    "difficulty": "最新统考",
-    "question": "对机器数10100110B 先算术右移3 位再算术左移2 位，最终结果是（）",
-    "options": [
-      "1101 0000B",
-      "1101 0011B",
-      "0101 0000B",
-      "0101 0011B10100110B →算术右移3 位→ 11110100B →算术左移2 位→11010000B"
-    ],
-    "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中单步推演验证。"
-  },
-  {
-    "id": "q-2026-14",
+    "id": "practice-2026-13",
+    "revisionOf": "q-2026-13",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "number-representation",
-    "source": "2026年 408 统考真题 第14题",
-    "year": 2026,
-    "topic": "IEEE 754 浮点与数值表示",
-    "difficulty": "最新统考",
-    "question": "已知float 型变量用IEEE754 单精度浮点数表示，采用就近舍入（中间值取偶数）， 若float 型变量x 为12.1，则x 的机器数是（）",
+    "source": "考点改编练习",
+    "topic": "8位补码10100110先算术右移3位",
+    "difficulty": "专项练习",
+    "question": "8位补码10100110先算术右移3位，再左移2位，结果为？",
     "options": [
-      "41419999H",
-      "4141999AH",
-      "41E0 CCCCH",
-      "41E0 CCCDH12.1 转换为IEEE754 单精度浮点数，经就近舍入（中间值取偶数） 处理后，机器数为4141999AH，"
+      "11110100",
+      "10110000",
+      "11010000",
+      "01010000"
     ],
-    "answer": 1,
-    "explanation": "。",
-    "labTip": "可在对应微观实验中单步推演验证。"
+    "answer": 2,
+    "explanation": "补符号位右移后为11110100，左移补零得到11010000。",
+    "labTip": "可对照相关实验观察这一原理。"
   },
   {
-    "id": "q-2026-15",
+    "id": "practice-2026-14",
+    "revisionOf": "q-2026-14",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
-    "experimentId": "instruction-cycle",
-    "source": "2026年 408 统考真题 第15题",
-    "year": 2026,
-    "topic": "指令周期时序打拍与总线控制",
-    "difficulty": "最新统考",
-    "question": "用8 个64M×8 位的DRAM 芯片按交叉编上方式构成主存储器，并与一个宽度为 64 位的存储总线相连，主存每次最多每次读写64 位，且按字编址，则下列地址中， 与主存地址0018 001DH 位于同一芯片中的是（）",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "按最近偶数舍入",
+    "difficulty": "专项练习",
+    "question": "按最近偶数舍入，2.5舍入到整数的结果为？",
     "options": [
-      "0000 01D5H",
-      "000F A020H",
-      "0018 001EH",
-      "0F02 0014H"
+      "3",
+      "4",
+      "2",
+      "1"
     ],
-    "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中单步推演验证。"
+    "answer": 2,
+    "explanation": "到2与3距离相同，选偶数2。",
+    "labTip": ""
   },
   {
-    "id": "q-2026-16",
+    "id": "practice-2026-15",
+    "revisionOf": "q-2026-15",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
-    "experimentId": "cpu-pipeline",
-    "source": "2026年 408 统考真题 第16题",
-    "year": 2026,
-    "topic": "计算机体系结构微架构核心",
-    "difficulty": "最新统考",
-    "question": "下列不是由指令集体系统结构规定的是（）",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "四体低位交叉编址",
+    "difficulty": "专项练习",
+    "question": "四体低位交叉编址，按字编址且编号从0起，地址13在哪个体？",
     "options": [
-      "输入输出指令",
-      "采用向量中断",
-      "虚拟存储管理方式",
-      "指令流水线是否使用超级流水线技术这是微架构层面的实现细节，不由ISA 规定。"
+      "0",
+      "2",
+      "1",
+      "3"
     ],
-    "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中单步推演验证。"
+    "answer": 2,
+    "explanation": "体号由地址低两位决定，13除4余1。",
+    "labTip": ""
   },
   {
-    "id": "q-2026-17",
+    "id": "practice-2026-16",
+    "revisionOf": "q-2026-16",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
-    "experimentId": "cpu-pipeline",
-    "source": "2026年 408 统考真题 第17题",
-    "year": 2026,
-    "topic": "计算机体系结构微架构核心",
-    "difficulty": "最新统考",
-    "question": "下列指令中执行后有可能按存放顺序执行其下一条指令的是（） Ⅰ. 条件跳转指令 Ⅱ. 过程调用指令 Ⅲ. 陷阱（Trap）指令 Ⅳ. 过程返回指令",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "同一指令集的两款处理器通常允许哪项不同",
+    "difficulty": "专项练习",
+    "question": "同一指令集的两款处理器通常允许哪项不同？",
     "options": [
-      "仅Ⅰ、Ⅱ",
-      "仅Ⅰ、Ⅳ",
-      "仅Ⅱ、Ⅲ",
-      "仅Ⅲ、Ⅳ条件跳转不满足条件时顺序执行，过程返回指令在特殊内存布局下可顺序 执行，Ⅰ、Ⅳ符合，"
+      "软件可见寻址语义",
+      "流水线级数",
+      "指令操作码含义",
+      "通用寄存器指令编码"
     ],
     "answer": 1,
-    "explanation": "。",
-    "labTip": "可在对应微观实验中单步推演验证。"
+    "explanation": "流水级划分属于具体实现，对程序可见的语义保持一致。",
+    "labTip": ""
   },
   {
-    "id": "q-2026-18",
+    "id": "practice-2026-17",
+    "revisionOf": "q-2026-17",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "约定下一条地址为100",
+    "difficulty": "专项练习",
+    "question": "约定下一条地址为100，分支偏移为−12字节，条件满足时目标地址为？",
+    "options": [
+      "112",
+      "100",
+      "12",
+      "88"
+    ],
+    "answer": 3,
+    "explanation": "相对转移将有符号位移加到基准地址。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2026-18",
+    "revisionOf": "q-2026-18",
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "cache-mapping",
-    "source": "2026年 408 统考真题 第18题",
-    "year": 2026,
-    "topic": "Cache 组相联映射与颠簸冲突",
-    "difficulty": "最新统考",
-    "question": "某计算机按字节编址，数据cache 共有1024 行，采用4 路组相联映射，主存块 大小为32B，若访问主存地址为1028 的4 字节数据，则该数据所在主存块对应的组 号为（）",
+    "source": "考点改编练习",
+    "topic": "32KiB数据容量的四路组相联Cache",
+    "difficulty": "专项练习",
+    "question": "32KiB数据容量的四路组相联Cache，块长64B，有多少组？",
     "options": [
+      "64",
+      "256",
+      "128",
+      "512"
+    ],
+    "answer": 2,
+    "explanation": "共有512块，每四块组成一组。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2026-19",
+    "revisionOf": "q-2026-19",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "全相联TLB有32项",
+    "difficulty": "专项练习",
+    "question": "全相联TLB有32项，每项映射4KiB页，最多覆盖多少KiB？",
+    "options": [
+      "256",
+      "32",
+      "128",
+      "64"
+    ],
+    "answer": 2,
+    "explanation": "32个不同页面各4KiB，共128KiB。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2026-20",
+    "revisionOf": "q-2026-20",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "两类指令占比各一半",
+    "difficulty": "专项练习",
+    "question": "两类指令占比各一半，CPI分别为1和3，平均CPI为？",
+    "options": [
+      "1",
+      "2",
       "4",
+      "3"
+    ],
+    "answer": 1,
+    "explanation": "按动态指令比例加权，0.5乘1加0.5乘3。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2026-21",
+    "revisionOf": "q-2026-21",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "独立编址的I/O端口一般需要什么来访问",
+    "difficulty": "专项练习",
+    "question": "独立编址的I/O端口一般需要什么来访问？",
+    "options": [
+      "条件转移",
+      "专用I/O指令",
+      "空操作",
+      "普通整数加法"
+    ],
+    "answer": 1,
+    "explanation": "端口空间独立于内存，需指令区分目标空间。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2026-22",
+    "revisionOf": "q-2026-22",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "正在处理低优先级中断",
+    "difficulty": "专项练习",
+    "question": "正在处理低优先级中断，允许高优先级中断嵌套，抢占后先返回到哪里？",
+    "options": [
+      "空闲进程",
+      "系统引导程序",
+      "用户程序起点",
+      "被打断的低级服务程序"
+    ],
+    "answer": 3,
+    "explanation": "中断现场按后进先出恢复，先完成被暂停的低级服务。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2026-23",
+    "revisionOf": "q-2026-23",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "执行时动态重定位",
+    "difficulty": "专项练习",
+    "question": "执行时动态重定位，基址500、合法逻辑偏移36，物理地址为？",
+    "options": [
+      "36",
+      "500",
+      "536",
+      "464"
+    ],
+    "answer": 2,
+    "explanation": "硬件把重定位基址与偏移相加。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2026-24",
+    "revisionOf": "q-2026-24",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "对只读且不支持写时复制的页面非法写入通常触发什么",
+    "difficulty": "专项练习",
+    "question": "对只读且不支持写时复制的页面非法写入通常触发什么？",
+    "options": [
+      "时钟中断",
+      "正常写入",
+      "DMA完成中断",
+      "保护异常"
+    ],
+    "answer": 3,
+    "explanation": "映射存在但权限不允许写，硬件报告访问违规。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2026-25",
+    "revisionOf": "q-2026-25",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "多对一用户线程模型中",
+    "difficulty": "专项练习",
+    "question": "多对一用户线程模型中，内核能独立调度几个对应的内核线程？",
+    "options": [
+      "0",
+      "2",
+      "1",
+      "每个用户线程一个"
+    ],
+    "answer": 2,
+    "explanation": "多个用户线程共享同一个内核调度实体。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2026-26",
+    "revisionOf": "q-2026-26",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": "sync",
+    "source": "考点改编练习",
+    "topic": "计数信号量初值5",
+    "difficulty": "专项练习",
+    "question": "计数信号量初值5，连续成功P三次后执行一次V，值为？",
+    "options": [
+      "1",
+      "4",
+      "2",
+      "3"
+    ],
+    "answer": 3,
+    "explanation": "P减一、V加一，5减3再加1。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2026-27",
+    "revisionOf": "q-2026-27",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "两个线程同时读同一共享变量",
+    "difficulty": "专项练习",
+    "question": "两个线程同时读同一共享变量，均不写，仅此两次访问是否形成数据竞争？",
+    "options": [
+      "仅多核会",
+      "仅单核会",
+      "不会",
+      "必然"
+    ],
+    "answer": 2,
+    "explanation": "数据竞争要求冲突访问中至少有一次写操作。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2026-28",
+    "revisionOf": "q-2026-28",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "三级页表全部驻留",
+    "difficulty": "专项练习",
+    "question": "三级页表全部驻留，无快表和缓存，读取一个不跨页的数据需访存几次？",
+    "options": [
+      "3",
+      "4",
+      "2",
+      "1"
+    ],
+    "answer": 1,
+    "explanation": "逐级读三个表项，最后读一次数据。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2026-29",
+    "revisionOf": "q-2026-29",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "全相联TLB有8项",
+    "difficulty": "专项练习",
+    "question": "全相联TLB有8项，LRU替换，顺序循环访问9个不同页且无其他访问，第二轮命中几次？",
+    "options": [
+      "0",
+      "8",
+      "9",
+      "1"
+    ],
+    "answer": 0,
+    "explanation": "每个页重用前已经访问其余8页，恰好将它淘汰。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2026-30",
+    "revisionOf": "q-2026-30",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "两个进程对同一文件区域进行共享可写映射",
+    "difficulty": "专项练习",
+    "question": "两个进程对同一文件区域进行共享可写映射，修改一般通过什么实现共享？",
+    "options": [
+      "私有寄存器",
+      "不同文件副本",
+      "独立用户栈",
+      "相同文件页"
+    ],
+    "answer": 3,
+    "explanation": "共享映射让不同虚拟地址引用相同的文件数据页。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2026-31",
+    "revisionOf": "q-2026-31",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "设备驱动要启动一次具体的设备操作",
+    "difficulty": "专项练习",
+    "question": "设备驱动要启动一次具体的设备操作，通常直接配置哪个部件？",
+    "options": [
+      "编译器",
+      "文件目录",
+      "设备控制器",
+      "页表基址寄存器"
+    ],
+    "answer": 2,
+    "explanation": "控制器寄存器接收驱动写入的命令和参数。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2026-32",
+    "revisionOf": "q-2026-32",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "鼠标控制器向CPU报告新输入",
+    "difficulty": "专项练习",
+    "question": "鼠标控制器向CPU报告新输入，通常属于什么事件？",
+    "options": [
+      "除零异常",
+      "外部中断",
+      "缺页异常",
+      "非法指令"
+    ],
+    "answer": 1,
+    "explanation": "输入由外设异步产生，与当前指令无直接因果关系。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2026-33",
+    "revisionOf": "q-2026-33",
+    "courseId": "networks",
+    "courseName": "计算机网络",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "路由器按照目的IP地址转发数据报",
+    "difficulty": "专项练习",
+    "question": "路由器按照目的IP地址转发数据报，主要工作在哪层？",
+    "options": [
+      "网络层",
+      "应用层",
+      "传输层",
+      "表示层"
+    ],
+    "answer": 0,
+    "explanation": "IP寻址和跨网络转发属于网络层。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2026-34",
+    "revisionOf": "q-2026-34",
+    "courseId": "networks",
+    "courseName": "计算机网络",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "信道带宽200kHz",
+    "difficulty": "专项练习",
+    "question": "信道带宽200kHz，信噪比真值1023，按香农极限发送1500字节至少需多少毫秒？",
+    "options": [
+      "3",
+      "6",
+      "60",
+      "12"
+    ],
+    "answer": 1,
+    "explanation": "容量为200000乘log₂1024即2Mbit/s，12000位需要6毫秒。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2026-35",
+    "revisionOf": "q-2026-35",
+    "courseId": "networks",
+    "courseName": "计算机网络",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "无线局域网发送前侦听并随机退避",
+    "difficulty": "专项练习",
+    "question": "无线局域网发送前侦听并随机退避，主要目的是什么？",
+    "options": [
+      "降低碰撞概率",
+      "消除所有误码",
+      "提高光速",
+      "替代地址解析"
+    ],
+    "answer": 0,
+    "explanation": "随机退避可以错开多个站点的发送时间。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2026-36",
+    "revisionOf": "q-2026-36",
+    "courseId": "networks",
+    "courseName": "计算机网络",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "802.1Q标签中VLAN标识符字段有几位",
+    "difficulty": "专项练习",
+    "question": "802.1Q标签中VLAN标识符字段有几位？",
+    "options": [
+      "12",
       "16",
       "32",
-      "64 组数= 1024/4=256，块内地址5 位，组号=(1028>>5)%256=32"
+      "8"
     ],
-    "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中单步推演验证。"
+    "answer": 0,
+    "explanation": "标签控制信息中优先级占3位、丢弃指示占1位，余12位标识VLAN。",
+    "labTip": ""
   },
   {
-    "id": "q-2026-19",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "cache-mapping",
-    "source": "2026年 408 统考真题 第19题",
-    "year": 2026,
-    "topic": "Cache 组相联映射与颠簸冲突",
-    "difficulty": "最新统考",
-    "question": "某计算机按字节编址，虚拟地址为16 位，页大小为256B，页表项中包含装入位 （P），页框号（PPN）等字段，TLB 采用4 路组相联映射，共有16 个页表项，TLB 表 项中包含标记（Tag）/ 有效位（V）等字段，在TLB 表项与主存页表同步后，若主存 页表中页号22 对应的页表项中P=0，PPN=2AH，则下列不可能出现在组号为2 的 TLB 表项中的是（）",
-    "options": [
-      "Tag=05H，V=1，PPN=1CH",
-      "Tag=06H，V=1，PPN=2AH",
-      "Tag=16H，V=0，PPN=2AH",
-      "Tag=1AH，V=0，PPN=1CH"
-    ],
-    "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中单步推演验证。"
-  },
-  {
-    "id": "q-2026-20",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "cpu-pipeline",
-    "source": "2026年 408 统考真题 第20题",
-    "year": 2026,
-    "topic": "CPU 五级流水线与冒险处理",
-    "difficulty": "最新统考",
-    "question": "在不考虑异常中断处理和访存的额外开销下，下列关于数据通路结构与CPI 之间的 关系是正确的为（） Ⅰ. 单周期数据通路计算机的CPI 等于1 Ⅱ. 多周期数据通路计算机的CPI 大于1 Ⅲ. 流水线数据通路计算机的CPI 等于1",
-    "options": [
-      "仅Ⅰ、Ⅱ",
-      "仅Ⅰ、Ⅲ",
-      "仅Ⅱ、Ⅲ",
-      "Ⅰ、Ⅱ、Ⅲ"
-    ],
-    "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中单步推演验证。"
-  },
-  {
-    "id": "q-2026-21",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "instruction-cycle",
-    "source": "2026年 408 统考真题 第21题",
-    "year": 2026,
-    "topic": "指令周期时序打拍与总线控制",
-    "difficulty": "最新统考",
-    "question": "在I/O 子系统，由驱动程序和中断服务程序直接控制外设与主机之间的输入/ 输 出操作，其中需要用到一些特权指令。下列指令中，不是特权指令的是（）",
-    "options": [
-      "I/O 指令",
-      "关中断指令",
-      "中断返回指令",
-      "系统调用指令系统调用是用户态的陷阱指令，不是特权指令。"
-    ],
-    "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中单步推演验证。"
-  },
-  {
-    "id": "q-2026-22",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "instruction-cycle",
-    "source": "2026年 408 统考真题 第22题",
-    "year": 2026,
-    "topic": "指令周期时序打拍与总线控制",
-    "difficulty": "最新统考",
-    "question": "中断控制I/O 方式下，实现I/O 需要硬件和软件协同完成，中断响应和处理过程 中所包含的下列工作中，必须由硬件完成的是（）",
-    "options": [
-      "开中断",
-      "中断判优",
-      "保存断点",
-      "保存通用寄存器中断响应过程中，保存断点的操作由硬件自动完成，开中断、中断 判优、保存通用寄存器可由软件实现"
-    ],
-    "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中单步推演验证。"
-  },
-  {
-    "id": "q-2026-23",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "process-sync",
-    "source": "2026年 408 统考真题 第23题",
-    "year": 2026,
-    "topic": "操作系统核心时序机理",
-    "difficulty": "最新统考",
-    "question": "下列操作中，在内核态执行的是（）",
-    "options": [
-      "编译程序",
-      "链接程序",
-      "装入程序",
-      "命令解释程序装入程序涉及内存地址映射和权限管理，需运行在内核态，其余程序 均运行在用户态"
-    ],
-    "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中单步推演验证。"
-  },
-  {
-    "id": "q-2026-24",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "process-sync",
-    "source": "2026年 408 统考真题 第24题",
-    "year": 2026,
-    "topic": "操作系统核心时序机理",
-    "difficulty": "最新统考",
-    "question": "在支持虚拟存储器系统下的指令执行过程中，正确的是（）",
-    "options": [
-      "地址转换由操作系统完成",
-      "页表项的内容由编译器确定",
-      "虚拟地址的长度必须与物理地址长度相同",
-      "异常由操 作系统处理虚拟存储器的地址转换由MMU 硬件完成，异常由操作系统处理"
-    ],
-    "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中单步推演验证。"
-  },
-  {
-    "id": "q-2026-25",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "process-sync",
-    "source": "2026年 408 统考真题 第25题",
-    "year": 2026,
-    "topic": "操作系统核心时序机理",
-    "difficulty": "最新统考",
-    "question": "下列的线程描述中，正确的是（）",
-    "options": [
-      "内核级线程和用户级线程都由操作系统创建",
-      "多个内核级线程可以映射到一个用户级线程",
-      "同一个进程下的多个内核级线程共享 进程栈",
-      "同一个进程下的多个线程共享进程堆同一进程内的所有线程共享进程堆资源，线程 栈为线程私有"
-    ],
-    "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中单步推演验证。"
-  },
-  {
-    "id": "q-2026-26",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "process-sync",
-    "source": "2026年 408 统考真题 第26题",
-    "year": 2026,
-    "topic": "操作系统核心时序机理",
-    "difficulty": "最新统考",
-    "question": "系统中有8 个进程，执行右图的操作，资源S 的初始值为5，若此时S 的值为- 2，m 表示执行到访问资源的进程个数，n 表示阻塞的进程个数，则m 和n 的值是 （） wait（S） 访问资源 signal（S）",
-    "options": [
-      "5,2",
-      "5,1",
-      "6,2",
-      "7,1"
-    ],
-    "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中单步推演验证。"
-  },
-  {
-    "id": "q-2026-27",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "process-sync",
-    "source": "2026年 408 统考真题 第27题",
-    "year": 2026,
-    "topic": "操作系统核心时序机理",
-    "difficulty": "最新统考",
-    "question": "假设进程P 的读、写进程集合分别是R (P) 和W (P)，进程Q 的读写进程集合分 别为R (Q) 和W (Q)，则进程P 和Q 并发执行中，不会发生错误的并发执行冲突的 充要条件是（） Ⅰ. R (Q) ∩W (P) = ∅ Ⅱ. R (P) ∩R (Q) = ∅ Ⅲ. W (P) ∩W (Q) = ∅ Ⅳ. R (P) ∩W (Q) = ∅",
-    "options": [
-      "Ⅰ、Ⅱ",
-      "Ⅰ、Ⅱ、Ⅲ",
-      "Ⅰ、Ⅲ、Ⅳ",
-      "Ⅱ、Ⅲ"
-    ],
-    "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中单步推演验证。"
-  },
-  {
-    "id": "q-2026-28",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "page-replacement",
-    "source": "2026年 408 统考真题 第28题",
-    "year": 2026,
-    "topic": "虚拟存储分页与页面置换算法",
-    "difficulty": "最新统考",
-    "question": "若64 位的系统采用三级虚拟分页存储管理方式，其结构如下图所示，第三级页表 所占的页框数是（）",
-    "options": [
-      "512",
-      "32K",
-      "256K",
-      "128M"
-    ],
-    "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中单步推演验证。"
-  },
-  {
-    "id": "q-2026-29",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "page-replacement",
-    "source": "2026年 408 统考真题 第29题",
-    "year": 2026,
-    "topic": "虚拟存储分页与页面置换算法",
-    "difficulty": "最新统考",
-    "question": "下列方法中能够有效降低系统平均访问时间的是（） Ⅰ. TLB Ⅱ. 多级页表 Ⅲ. 工作集概念 Ⅳ. 页表缓冲队列",
-    "options": [
-      "Ⅰ、Ⅲ",
-      "Ⅱ、Ⅲ",
-      "Ⅰ、Ⅲ、Ⅳ",
-      "Ⅰ、Ⅱ、ⅣTLB 加速地址转换，工作集减少缺页率，页表缓冲队列缩短访问时间， Ⅰ、Ⅲ、Ⅳ均可降低平均访问时间，"
-    ],
-    "answer": 1,
-    "explanation": "。",
-    "labTip": "可在对应微观实验中单步推演验证。"
-  },
-  {
-    "id": "q-2026-30",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "page-replacement",
-    "source": "2026年 408 统考真题 第30题",
-    "year": 2026,
-    "topic": "虚拟存储分页与页面置换算法",
-    "difficulty": "最新统考",
-    "question": "进程P1 和P2 共享一个文件R，该文件的页表项分别是R1 和R2，其在2 个进 程中的虚拟地址分别是W1 和W2，则下列说法中正确的是（）",
-    "options": [
-      "页表项R1 和R2 的内容完全不同",
-      "W1 和W2 映射的物理地址相同",
-      "进程P1 对W1 的修改不会影响P2 对W2 的访问",
-      "W1 和W2 虚拟地址相同共享文件的物理存储唯一，因此不同进程的虚拟地址W1、 W2 映射的物理地址相同"
-    ],
-    "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中单步推演验证。"
-  },
-  {
-    "id": "q-2026-31",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "process-sync",
-    "source": "2026年 408 统考真题 第31题",
-    "year": 2026,
-    "topic": "操作系统核心时序机理",
-    "difficulty": "最新统考",
-    "question": "下列关于驱动程序的描述中，错误的是（）",
-    "options": [
-      "驱动程序是硬件与操作系统之间的接口程序",
-      "驱动程序需根据硬件特性定制开发",
-      "驱动程序需要设置统一的接口",
-      "字符设备，块设备都是同一种I/O 方式字符设备（如鼠标、键盘）采用流式I/O， 按字节流传输数据；块设备（如磁盘、U 盘）采用块级I/O，按固定大小的块传输数据， 二者I/O 方式差异显著。"
-    ],
-    "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中单步推演验证。"
-  },
-  {
-    "id": "q-2026-32",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "process-sync",
-    "source": "2026年 408 统考真题 第32题",
-    "year": 2026,
-    "topic": "操作系统核心时序机理",
-    "difficulty": "最新统考",
-    "question": "下列操作中，鼠标中断处理程序完成的是（）",
-    "options": [
-      "解析鼠标的输入指令含义",
-      "将鼠标数据同步到用户应用程序缓冲区",
-      "将数据从输入设备传输到数据寄存器",
-      "将数据从数据寄存器传输到内核缓冲区选项D（正确）：鼠标触发中断后，中断处 理程序的核心工作是读取数据寄存器中的鼠标数据，并将其写入内核缓冲区暂存，供后 续处理。"
-    ],
-    "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中单步推演验证。"
-  },
-  {
-    "id": "q-2026-33",
-    "courseId": "computer-network",
+    "id": "practice-2026-38",
+    "revisionOf": "q-2026-38",
+    "courseId": "networks",
     "courseName": "计算机网络",
-    "experimentId": "dns-resolution",
-    "source": "2026年 408 统考真题 第33题",
-    "year": 2026,
-    "topic": "DNS 递归与迭代分层解析沙盒",
-    "difficulty": "最新统考",
-    "question": "下列关于分层网络体系结构的叙述中，错误的是（）",
+    "experimentId": "dijkstra",
+    "source": "考点改编练习",
+    "topic": "OSPF在同一区域内主要用什么算法计算最短路径树",
+    "difficulty": "专项练习",
+    "question": "OSPF在同一区域内主要用什么算法计算最短路径树？",
     "options": [
-      "每层都有明确的功能边界",
-      "层次越多效率越高",
-      "有利于各层技术独立演化",
-      "上层无需关心下层的具体实现细节层次并非越多越好，每增加一层就会引入一次封装 / 解封装的开销，过多层次会显著降低数据传输效率。"
+      "哈夫曼编码",
+      "二分查找",
+      "冒泡排序",
+      "Dijkstra"
     ],
-    "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中单步推演验证。"
+    "answer": 3,
+    "explanation": "链路状态数据库构成带权图，从本路由器向外求最短路径。",
+    "labTip": "可对照相关实验观察这一原理。"
   },
   {
-    "id": "q-2026-34",
-    "courseId": "computer-network",
-    "courseName": "计算机网络",
-    "experimentId": "dns-resolution",
-    "source": "2026年 408 统考真题 第34题",
-    "year": 2026,
-    "topic": "DNS 递归与迭代分层解析沙盒",
-    "difficulty": "最新统考",
-    "question": "若在带宽200kHz，信噪比S/N=1023 的信道上，发送一个长度为1500B 的分组， 则发送该分组的传输时延至少是（）",
-    "options": [
-      "1ms",
-      "2ms",
-      "3ms",
-      "6ms"
-    ],
-    "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中单步推演验证。"
-  },
-  {
-    "id": "q-2026-35",
-    "courseId": "computer-network",
-    "courseName": "计算机网络",
-    "experimentId": "dns-resolution",
-    "source": "2026年 408 统考真题 第35题",
-    "year": 2026,
-    "topic": "DNS 递归与迭代分层解析沙盒",
-    "difficulty": "最新统考",
-    "question": "假设采用CSMA/CA 的IEEE802.11 无线局域网，其数据传输速率为300 Mbps， DIFS=128μs，SIFS=28μs。忽略除数据帧以外的其他帧的传输时延及信号传播时延，主 机H 发送一个总长度为1500B 的数据帧，则H 从开始发送数据帧至确认接收收到所 需的时间至少（）",
-    "options": [
-      "40μs",
-      "68μs",
-      "168μs",
-      "200μs"
-    ],
-    "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中单步推演验证。"
-  },
-  {
-    "id": "q-2026-36",
-    "courseId": "computer-network",
-    "courseName": "计算机网络",
-    "experimentId": "tcp-connection",
-    "source": "2026年 408 统考真题 第36题",
-    "year": 2026,
-    "topic": "TCP 全双工三次握手与四次挥手时序",
-    "difficulty": "最新统考",
-    "question": "支持VLAN 划分的以太网交换机，已按端口划分了两个VLAN。VLAN 划分结果及部 分端口连接主机的MAC 地址如图所示。下列具有不同目的MAC 地址（DA）和源MAC 地 址（SA）的以太网帧F1-F4 中，H3 会接收到的是（） F1：（DA）00-1A-2B-3C-4D-03；（SA）00-1A-2B-3C-4D-01F2：（DA）00-1A-2B-3C-4D-04； （SA）00-1A-2B-3C-4D-05F3：（DA）FF-FF-FF-FF-FF-FF；（SA）00-1A-2B-3C-4D-02F4： （DA）00-1A-2B-3C-4D-06；（SA） 00-1A-2B-3C-4D-03",
-    "options": [
-      "仅F2、F4",
-      "仅F1、F3",
-      "仅F1、F2",
-      "仅F3、F4"
-    ],
-    "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中单步推演验证。"
-  },
-  {
-    "id": "q-2026-38",
-    "courseId": "computer-network",
+    "id": "practice-2026-39",
+    "revisionOf": "q-2026-39",
+    "courseId": "networks",
     "courseName": "计算机网络",
     "experimentId": "ip-subnet",
-    "source": "2026年 408 统考真题 第38题",
-    "year": 2026,
-    "topic": "IP 子网掩码与 CIDR 超网编址",
-    "difficulty": "最新统考",
-    "question": "下列路由协议中，能将一个自治系统划分为多个区域内的内部网关协议是（） Ⅰ. OSPF Ⅱ. RIP Ⅲ. BGP",
+    "source": "考点改编练习",
+    "topic": "一个/22网络等分为32个相同子网",
+    "difficulty": "专项练习",
+    "question": "一个/22网络等分为32个相同子网，子网前缀为？",
     "options": [
-      "仅Ⅰ",
-      "仅Ⅱ",
-      "仅Ⅰ、Ⅲ",
-      "仅Ⅱ、ⅢOSPF 是支持自治系统内区域划分的内部网关协议，RIP 不支持，BGP 为 外部网关协议"
+      "/28",
+      "/29",
+      "/27",
+      "/26"
     ],
-    "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中单步推演验证。"
+    "answer": 2,
+    "explanation": "32个子网需要5位，22加5为27。",
+    "labTip": "可对照相关实验观察这一原理。"
   },
   {
-    "id": "q-2026-39",
-    "courseId": "computer-network",
+    "id": "practice-2026-40",
+    "revisionOf": "q-2026-40",
+    "courseId": "networks",
     "courseName": "计算机网络",
-    "experimentId": "ip-subnet",
-    "source": "2026年 408 统考真题 第39题",
-    "year": 2026,
-    "topic": "IP 子网掩码与 CIDR 超网编址",
-    "difficulty": "最新统考",
-    "question": "若将IP 网络123.4.4.0/22 划分为规模均衡的32 个子网，则IP 地址 123.4.5.11 所在的子网是（）",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "HTTP服务器通过哪个响应头通知浏览器保存Cookie",
+    "difficulty": "专项练习",
+    "question": "HTTP服务器通过哪个响应头通知浏览器保存Cookie？",
     "options": [
-      "123.4.4.0/27",
-      "123.4.4.32/27",
-      "123.4.5.0/27",
-      "123.4.5.192/27"
+      "Host",
+      "Accept",
+      "Set-Cookie",
+      "Cookie"
     ],
-    "answer": 1,
-    "explanation": "2026 年计算机 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中单步推演验证。"
-  },
-  {
-    "id": "q-2026-40",
-    "courseId": "computer-network",
-    "courseName": "计算机网络",
-    "experimentId": "tcp-connection",
-    "source": "2026年 408 统考真题 第40题",
-    "year": 2026,
-    "topic": "计算机网络协议时序",
-    "difficulty": "最新统考",
-    "question": "下列叙述中不属于cookie 的技术典型用途的是（）",
-    "options": [
-      "用户跟踪",
-      "个性化推荐",
-      "构建虚拟购物车",
-      "缩短web 对象的响应时间Cookie 的典型用途包括用户跟踪、个性化推荐、构建虚 拟购物车，无法缩短Web 对象响应时间，"
-    ],
-    "answer": 1,
-    "explanation": "。 这题刚好是皮皮灰模板题目 统计计算类 皮皮灰点评：这题在往年选择题考过，卡特兰树求栈的数量 常规题型 点评：眼都看花了 换成彩色的看的顺眼点",
-    "labTip": "可在对应微观实验中单步推演验证。"
+    "answer": 2,
+    "explanation": "响应使用Set-Cookie，浏览器后续请求通过Cookie回送。",
+    "labTip": ""
   },
   {
     "id": "q-2024-01",
     "courseId": "data-structure",
     "courseName": "数据结构与算法",
     "experimentId": "stack-queue",
-    "source": "2024年 408 统考真题 第1题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "栈与队列微观时序操作仿真",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "已知带头结点的非空单链表L 的头指针为h，结点结构为 ，其中 next 是指向直 接后继结点的指针。现有指针p 和q， 若 p 指向L 中非首且非尾的任意一个结点，则执行语 句序列“q=p->next； p->next=q->next；q->next= h->next;；h->next=q；”的结果是（ ）。",
     "options": [
       "在p 所指结点后插入q 所指结点",
@@ -2915,10 +2809,10 @@ const rawQuestions = [
     "courseId": "data-structure",
     "courseName": "数据结构与算法",
     "experimentId": "stack-queue",
-    "source": "2024年 408 统考真题 第2题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "栈与队列微观时序操作仿真",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "与表达式x+y*(z-u) / v 等价的后缀表达式是（ ）。",
     "options": [
       "xyzu-*v/+",
@@ -2935,10 +2829,10 @@ const rawQuestions = [
     "courseId": "data-structure",
     "courseName": "数据结构与算法",
     "experimentId": "tree-traversal",
-    "source": "2024年 408 统考真题 第3题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "二叉树多维遍历与平衡树旋转",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "若p 、q 和v 均为二叉树 T 中的结点，v 有两个孩子结点，T 的中序遍历序列形如：“...， p，v，q，...”，则下列叙述中，正确的是（ ）。",
     "options": [
       "p 没有右孩子，q 没左孩子",
@@ -2951,34 +2845,34 @@ const rawQuestions = [
     "labTip": "可在对应微观实验中进行单步推演以加深理解。"
   },
   {
-    "id": "q-2024-04",
-    "courseId": "data-structure",
+    "id": "practice-2024-04",
+    "revisionOf": "q-2024-04",
+    "courseId": "data-structures",
     "courseName": "数据结构与算法",
-    "experimentId": "dijkstra",
-    "source": "2024年 408 统考真题 第4题",
-    "year": 2024,
-    "topic": "Dijkstra 最短路径与图算法推演",
-    "difficulty": "高频真题",
-    "question": "若无向图G = (V，E)的邻接多重表如下图所示，则G 中顶点b 与d 的度分别是（ ）。",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "无向图边集为AB、AC、BC、CD",
+    "difficulty": "专项练习",
+    "question": "无向图边集为AB、AC、BC、CD，顶点C的度是多少？",
     "options": [
-      "0，2",
-      "2，4",
-      "2，5",
-      "3，4"
+      "1",
+      "4",
+      "2",
+      "3"
     ],
-    "answer": 1,
-    "explanation": "本题考查无向图邻接多重表的存储方式。 1． D 2． A 3． A 4． B 5． D 6． A 7． D 8． A 9． B 10． C 11． D 12． B 13． B 14． C 15． D 16． D 17． C 18． B 19． C 20． B 21． A 22． C 23． A 24． A 25． D 26． A 27． A 28． B 29． A 30． C 31． C 32． C 33． B 34． C 35． D 36． B 37． D 38． D 39． C 40． D 本题有两种做法，一种是根据邻接多重表还原图，另一种是直接数出abcd 对应的1234 出现的 次数，由下图可知，b 对应的1 出现了2 次，度为2，d 对应的3 出现了4 次。度为4。故本题 选B。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
+    "answer": 3,
+    "explanation": "AC、BC、CD都以C为端点，各贡献1。",
+    "labTip": ""
   },
   {
     "id": "q-2024-05",
     "courseId": "data-structure",
     "courseName": "数据结构与算法",
     "experimentId": "stack-queue",
-    "source": "2024年 408 统考真题 第5题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "栈与队列微观时序操作仿真",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "下列数据结构中, 不适合直接使用折半查找的是（ ）。 data next I.有序链表 II.无序数组 III.有序静态链表 IV.无序静态链表",
     "options": [
       "仅I 、III",
@@ -2995,10 +2889,10 @@ const rawQuestions = [
     "courseId": "data-structure",
     "courseName": "数据结构与算法",
     "experimentId": "tree-traversal",
-    "source": "2024年 408 统考真题 第6题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "数据结构与经典算法",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "KMP 算法使用修正后的next 数组进行模式匹配，模式串 S= “aabaab”，当主串中某字符与 S 中某字符失配时， S 将向右滑动的最长距离是（ ）。",
     "options": [
       "5",
@@ -3011,34 +2905,34 @@ const rawQuestions = [
     "labTip": "可在对应微观实验中进行单步推演以加深理解。"
   },
   {
-    "id": "q-2024-07",
-    "courseId": "data-structure",
+    "id": "practice-2024-07",
+    "revisionOf": "q-2024-07",
+    "courseId": "data-structures",
     "courseName": "数据结构与算法",
-    "experimentId": "dijkstra",
-    "source": "2024年 408 统考真题 第7题",
-    "year": 2024,
-    "topic": "Dijkstra 最短路径与图算法推演",
-    "difficulty": "高频真题",
-    "question": "一棵二叉搜索树如题7 图所示，k1、k2、k3 分别是对应结点保存的关键字，子树T 的任一 结点中保存的关键字x 满足的是（ ）。",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "二叉搜索树根为20",
+    "difficulty": "专项练习",
+    "question": "二叉搜索树根为20，左孩子10，键15插入空位置后是谁的孩子？",
     "options": [
-      "x< k1",
-      "x > k2",
-      "k1 < x < k3",
-      "k3 < x < k2"
+      "10的左孩子",
+      "15的左孩子",
+      "10的右孩子",
+      "20的右孩子"
     ],
-    "answer": 3,
-    "explanation": "本题考查二叉搜索树的基本性质。二叉搜索树，即二叉排序树。由二叉排序（搜索） 树的性质：若它的左子树不空，则左子树上所有结点的值均小于它的根结点的值；若它的右子 树不空，则右子树上所有结点的值均大于它的根结点的值。那么大小顺序应该是：K1<K3<T<K2， T 中任意结点均满足该大小顺序。而X 是T 中的一个结点，故本题选D。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
+    "answer": 2,
+    "explanation": "先与20比较向左，再与10比较向右。",
+    "labTip": ""
   },
   {
     "id": "q-2024-08",
     "courseId": "data-structure",
     "courseName": "数据结构与算法",
     "experimentId": "sorting",
-    "source": "2024年 408 统考真题 第8题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "经典排序算法时空复杂度比对沙盒",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "使用快速排序算法对含n(n≥3)个元素的数组 M 进行排序， 若第一趟排序将 M 中除枢轴 外的n-1 个元素划分为均不为空的 P 和Q 两块，则下列叙述中，正确的是（ ）。",
     "options": [
       "P 与Q 块间有序",
@@ -3055,10 +2949,10 @@ const rawQuestions = [
     "courseId": "data-structure",
     "courseName": "数据结构与算法",
     "experimentId": "dijkstra",
-    "source": "2024年 408 统考真题 第9题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "Dijkstra 最短路径与图算法推演",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "已知关键字序列 28，22，20，19，8，12，15，5 是大根堆 (最大堆)，对该堆进行两次删除 操作后， 得到的新堆是（ ）。",
     "options": [
       "20，19，15，12，8，5",
@@ -3075,10 +2969,10 @@ const rawQuestions = [
     "courseId": "data-structure",
     "courseName": "数据结构与算法",
     "experimentId": "sorting",
-    "source": "2024年 408 统考真题 第10题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "经典排序算法时空复杂度比对沙盒",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "现有由关键字组成的3 个有序序列（3，5）、（7，9）和（6），若按从左至右的次序选择 有序序列进行二路归并排序， 则关键字之间的总比较次数是（ ）。",
     "options": [
       "3",
@@ -3095,10 +2989,10 @@ const rawQuestions = [
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "number-representation",
-    "source": "2024年 408 统考真题 第12题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "IEEE 754 浮点与数值表示",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "C 语言代码如下。 int i=32777； short si=i； int j=si； 执行上述代码段后，j 的值是（ ）。",
     "options": [
       "-32 777",
@@ -3115,10 +3009,10 @@ const rawQuestions = [
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "instruction-cycle",
-    "source": "2024年 408 统考真题 第13题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "指令周期时序打拍与总线控制",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "通常情况下，将汇编语言程序中实现特定功能的指令序列定义成一条伪指令 (pseudoinstruction)。下列选项中，CPU 能理解并直接执行的是（ ）。 I.伪指令 II.微指令 III.机器指令 IV.汇编指令",
     "options": [
       "仅I、 IV",
@@ -3135,10 +3029,10 @@ const rawQuestions = [
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "number-representation",
-    "source": "2024年 408 统考真题 第14题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "IEEE 754 浮点与数值表示",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "某科学实验中，需要使用大量的整型参数，为了保证表数精度的基础上提高运算速度， 需 要选择合理的数据表示方法。若整型参数 α 、β 的取值范围分别为- 220~220、- 240~240，则下列 选项中，α 、β 最适宜采用的数据表示方法分别是（ ）。",
     "options": [
       "32 位整数、32 位整数",
@@ -3155,10 +3049,10 @@ const rawQuestions = [
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "cpu-pipeline",
-    "source": "2024年 408 统考真题 第15题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "计算机体系结构微架构核心",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "下列关于整数乘法运算的叙述中，错误的是（ ）。",
     "options": [
       "用阵列乘法器实现乘运算可以在一个时钟周期内完成",
@@ -3175,10 +3069,10 @@ const rawQuestions = [
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "cache-mapping",
-    "source": "2024年 408 统考真题 第16题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "Cache 组相联映射与颠簸冲突",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "对于页式虚拟存储管理系统，下列关于存储器层次结构的叙述中, 错误的是（ ）。",
     "options": [
       "Cache-主存层次的交换单位为主存块，主存-外存层次的交换单位为页",
@@ -3195,10 +3089,10 @@ const rawQuestions = [
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "cache-mapping",
-    "source": "2024年 408 统考真题 第17题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "Cache 组相联映射与颠簸冲突",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "某计算机按字节编址，采用页式虚拟存储管理方式，虚拟地址为32 位，主存地址为30 位， 页大小为1KB。若TLB 共有32 个表项，采用4 路组相联映射方式，则TLB 表项中标记字段 的位数至少是（ ）。",
     "options": [
       "17",
@@ -3215,10 +3109,10 @@ const rawQuestions = [
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "cache-mapping",
-    "source": "2024年 408 统考真题 第18题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "Cache 组相联映射与颠簸冲突",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "下列事件中，不是在MMU 地址转换过程中检测的是（ ）。",
     "options": [
       "访问越权",
@@ -3235,10 +3129,10 @@ const rawQuestions = [
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "cpu-pipeline",
-    "source": "2024年 408 统考真题 第19题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "CPU 五级流水线与冒险处理",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "对于采用“取指、译码/取数、执行、访存、写回” 5 段流水线的 RISC 数据通路， 下列 关于指令流水线数据冒险处理的叙述中，错误的是（ ）。",
     "options": [
       "相邻两条指令中的操作数相关可能引起数据冒险",
@@ -3255,10 +3149,10 @@ const rawQuestions = [
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "instruction-cycle",
-    "source": "2024年 408 统考真题 第21题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "指令周期时序打拍与总线控制",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "下列关于中断I/O 方式的叙述中，错误的是（ ）。",
     "options": [
       "中断屏蔽字用于确定中断响应的优先级",
@@ -3275,10 +3169,10 @@ const rawQuestions = [
     "courseId": "computer-organization",
     "courseName": "计算机组成原理",
     "experimentId": "instruction-cycle",
-    "source": "2024年 408 统考真题 第22题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "指令周期时序打拍与总线控制",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "DMA 控制 I/O 方式下，设备的输入/输出由DMA 控制器控制完成，此时，DMA 控制器控 制的数据传输通路位于（ ）。",
     "options": [
       "CPU 和主存之间",
@@ -3295,10 +3189,10 @@ const rawQuestions = [
     "courseId": "operating-system",
     "courseName": "操作系统",
     "experimentId": "process-sync",
-    "source": "2024年 408 统考真题 第23题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "操作系统核心时序机理",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "下列关于中断、异常和系统调用的叙述中，错误的是（ ）。",
     "options": [
       "中断或异常发生时，CPU 处于内核态",
@@ -3315,10 +3209,10 @@ const rawQuestions = [
     "courseId": "operating-system",
     "courseName": "操作系统",
     "experimentId": "process-sync",
-    "source": "2024年 408 统考真题 第24题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "操作系统核心时序机理",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "下列选项中，操作系统在终止进程时不一定执行的是（ ）。",
     "options": [
       "终止子进程",
@@ -3335,10 +3229,10 @@ const rawQuestions = [
     "courseId": "operating-system",
     "courseName": "操作系统",
     "experimentId": "page-replacement",
-    "source": "2024年 408 统考真题 第25题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "虚拟存储分页与页面置换算法",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "在支持页式存储管理的系统中，进程切换时操作系统需要执行的操作是（ ）。 I. 更新程序计数器的值 II.更新栈基址寄存器的值 Ⅲ.更新页表基地址寄存器的值",
     "options": [
       "仅Ⅲ",
@@ -3355,10 +3249,10 @@ const rawQuestions = [
     "courseId": "operating-system",
     "courseName": "操作系统",
     "experimentId": "process-sync",
-    "source": "2024年 408 统考真题 第26题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "操作系统核心时序机理",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "文件系统需占用部分外存空间记录空闲块位置。下列方法中，占用外存空间的大小与当前空 闲块数量无关的是（ ）。",
     "options": [
       "位图法",
@@ -3375,10 +3269,10 @@ const rawQuestions = [
     "courseId": "operating-system",
     "courseName": "操作系统",
     "experimentId": "process-sync",
-    "source": "2024年 408 统考真题 第27题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "操作系统核心时序机理",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "下列算法中，每次回收分区时仅合并大小相等的空闲分区的是（ ）。",
     "options": [
       "伙伴算法",
@@ -3395,10 +3289,10 @@ const rawQuestions = [
     "courseId": "operating-system",
     "courseName": "操作系统",
     "experimentId": "process-sync",
-    "source": "2024年 408 统考真题 第28题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "操作系统核心时序机理",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "若进程P 中的线程T 先打开文件，得到文件描述符fd，再创建两个线程 Ta 和 Tb，则下列 资源中，Ta 与Tb 可共享的是（ ）。 I.进程 P 的地址空间 Ⅱ.线程T 的栈 Ⅲ.文件描述符fd",
     "options": [
       "仅I",
@@ -3415,10 +3309,10 @@ const rawQuestions = [
     "courseId": "operating-system",
     "courseName": "操作系统",
     "experimentId": "scheduling",
-    "source": "2024年 408 统考真题 第29题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "CPU 进程调度算法模拟器",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "下列系统调用的实现中，包含文件按名查找功能的是（ ）。",
     "options": [
       "open( )",
@@ -3435,19 +3329,19 @@ const rawQuestions = [
     "courseId": "operating-system",
     "courseName": "操作系统",
     "experimentId": "scheduling",
-    "source": "2024年 408 统考真题 第30题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "CPU 进程调度算法模拟器",
-    "difficulty": "高频真题",
-    "question": "假设某系统使用时间片轮转调度算法进行CPU 调度，时间片大小为5ms，系统共有10 个进 程，初始时均处于就绪队列，执行结束前仅处于执行态或就绪态。若队尾的进程P 所需CPU 时间最短，时间为25ms，在不考虑系统开销的情况下，则进程P 的周转时间为（ ）。",
+    "difficulty": "专项练习",
+    "question": "假设某系统使用时间片轮转调度算法进行CPU 调度，时间片大小为5ms，系统共有10 个进程，初始时均处于就绪队列，执行结束前仅处于执行态或就绪态。若队尾的进程P 所需CPU 时间最短，时间为25ms，在不考虑系统开销的情况下，则进程P 的周转时间为（ ）。",
     "options": [
       "200ms",
       "205ms",
       "250ms",
       "295ms"
     ],
-    "answer": 0,
-    "explanation": "2024年 408 统考真题标准官方解析。",
+    "answer": 2,
+    "explanation": "P需要25÷5＝5个时间片。它排在队尾，其他进程所需时间均不少于25ms，因此前五轮每轮都需10×5＝50ms。P在第五轮末完成，周转时间为250ms。",
     "labTip": "可在对应微观实验中进行单步推演以加深理解。"
   },
   {
@@ -3455,10 +3349,10 @@ const rawQuestions = [
     "courseId": "operating-system",
     "courseName": "操作系统",
     "experimentId": "process-sync",
-    "source": "2024年 408 统考真题 第31题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "操作系统核心时序机理",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "键盘中断服务例程执行结束时，所输入数据的存放位置是（ ）。",
     "options": [
       "用户缓冲区",
@@ -3475,10 +3369,10 @@ const rawQuestions = [
     "courseId": "operating-system",
     "courseName": "操作系统",
     "experimentId": "scheduling",
-    "source": "2024年 408 统考真题 第32题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "CPU 进程调度算法模拟器",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "某磁盘的磁道数为400(磁道号为0~399)，采用循环扫描算法（CSCAN）进行磁盘调度，完 成对200 号磁道的请求后，磁头向磁道号减小的方向移动。若还有7 个磁盘请求，对应的磁道 号分别为300，120，110，0，160，210，399，则完成上述磁盘访问请求后磁头移动的距离是 （ ）。",
     "options": [
       "599",
@@ -3491,34 +3385,34 @@ const rawQuestions = [
     "labTip": "可在对应微观实验中进行单步推演以加深理解。"
   },
   {
-    "id": "q-2024-33",
-    "courseId": "computer-network",
+    "id": "practice-2024-33",
+    "revisionOf": "q-2024-33",
+    "courseId": "networks",
     "courseName": "计算机网络",
-    "experimentId": "sliding-window",
-    "source": "2024年 408 统考真题 第33题",
-    "year": 2024,
-    "topic": "滑动窗口协议与拥塞控制动态曲线",
-    "difficulty": "高频真题",
-    "question": "若某分组交换网络及每段链路的带宽如下图所示，则H1 到H2 的最大吞吐量约为（ ）。",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "源到目的经过两条串联链路",
+    "difficulty": "专项练习",
+    "question": "源到目的经过两条串联链路，速率分别为10和40Mbit/s，理想稳态吞吐上限是多少Mbit/s？",
     "options": [
-      "1 Mb/s",
-      "10 Mb/s",
-      "100 Mb/s",
-      "1000 Mb/s"
+      "50",
+      "10",
+      "25",
+      "40"
     ],
     "answer": 1,
-    "explanation": "带宽指的是网络或通信链路在单位时间内能够承载或传输的最大数据量，吞吐量指的 是实际在某一段时间内成功传输的数据量。如果链路的传输速率限制了数据的发送或接收速度， 那么即使其他链路可以更快地传输数据，也无法提升整体的吞吐量。 在本题中，H1 和H2 之间的数据传输有三种可能的路径：1、经过两条带宽为1000Mb/s 的路 径；2、经过一条带宽为1Mb/s 的路径；3、经过两条100Mb/s 的路径。无论选择哪种路径，数 据传输都必须经过带宽为10Mb/s 的链路（H1 到路由）和10Mb/s 的链路（路由到H2）。在理 想环境下（即未提及拥塞或数据包丢失的情况），整体吞吐量由瓶颈链路的带宽决定。因此， 这三种不同路径的整体数据吞吐量分别为：10Mb/s、1Mb/s、10Mb/s，因此，最大吞吐量为10Mb/s。 选项B 是正确答案。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
+    "explanation": "串联链路受最慢一段限制。",
+    "labTip": ""
   },
   {
     "id": "q-2024-34",
     "courseId": "computer-network",
     "courseName": "计算机网络",
     "experimentId": "tcp-connection",
-    "source": "2024年 408 统考真题 第34题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "计算机网络协议时序",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "在下列二进制数字调制方法中，需要2 个不同频率载波的是（ ）。",
     "options": [
       "ASK",
@@ -3531,34 +3425,34 @@ const rawQuestions = [
     "labTip": "可在对应微观实验中进行单步推演以加深理解。"
   },
   {
-    "id": "q-2024-35",
-    "courseId": "computer-network",
+    "id": "practice-2024-35",
+    "revisionOf": "q-2024-35",
+    "courseId": "networks",
     "courseName": "计算机网络",
-    "experimentId": "tcp-connection",
-    "source": "2024年 408 统考真题 第35题",
-    "year": 2024,
-    "topic": "TCP 全双工三次握手与四次挥手时序",
-    "difficulty": "高频真题",
-    "question": "如题35 图所示的支持VLAN 划分的交换机，已按端口划分了3 个VLAN，部分端口连接主 机的IP 地址和MAC 地址如图中所示，ARP 表结构为<IP 地址，MAC 地址，TTL>。下列选项 中，不会出现在 H4 的ARP 表中的是（ ）。",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "普通二层交换机将端口1、2划到VLAN10",
+    "difficulty": "专项练习",
+    "question": "普通二层交换机将端口1、2划到VLAN10，3、4划到VLAN20，端口1收到广播帧后仅转发到哪一端口？",
     "options": [
-      "192.168.3.81，00-18-A2-3B-36-21， 14: 32:00",
-      "192.168.3.91，00-3E-C2-39-12-B5， 14: 37:00",
-      "192.168.3.125，00-E5-78-4A-09-B2，14:45:00",
-      "192.168.3.129，00-08-6E-05-A7-82，14:52:00"
+      "3",
+      "4",
+      "全部其他端口",
+      "2"
     ],
     "answer": 3,
-    "explanation": "H4 与其他主机通过支持VLAN 划分的交换机连接，该交换机按端口划分了不同的 VLAN，因此不同VLAN 之间的主机无法直接通信。ARP 表中仅存储与H4 处于同一VLAN 内 的主机的IP 地址与MAC 地址映射关系。因此，H4 只能通过ARP 获得与其处于同一VLAN 的主机信息，跨VLAN 的主机不会出现在H4 的ARP 表中。H4 位于VLAN1，选项D 中的主 机H6 位于VLAN3，无法与H4 直接通信，因此不会出现在H4 的ARP 表中。而选项A、B、 C 中的主机H2、H1 和H3 都与H4 同处VLAN1，可能出现在H4 的ARP 表中。选项D 是正 确答案。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
+    "explanation": "广播限于VLAN10且不发回入端口。",
+    "labTip": ""
   },
   {
     "id": "q-2024-36",
     "courseId": "computer-network",
     "courseName": "计算机网络",
     "experimentId": "tcp-connection",
-    "source": "2024年 408 统考真题 第36题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "TCP 全双工三次握手与四次挥手时序",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "在采用 CSMA/CA 的802.11 无线局域网中，DIFS=128μs，SIFS=28μs，RTS、CTS 和ACK 帧的传输时延分别是3μs、2μs 和2μs，忽略信号传播时延。若主机A 欲向AP 发送一个总长度 为1998 B 的数据帧，无线链路带宽为54Mb/s，则隐藏站B 收到 AP 发送的 CTS 帧时，设置 的网络分配向量NAV 的值是（ ）。",
     "options": [
       "326μs",
@@ -3571,34 +3465,34 @@ const rawQuestions = [
     "labTip": "可在对应微观实验中进行单步推演以加深理解。"
   },
   {
-    "id": "q-2024-37",
-    "courseId": "computer-network",
+    "id": "practice-2024-37",
+    "revisionOf": "q-2024-37",
+    "courseId": "networks",
     "courseName": "计算机网络",
-    "experimentId": "tcp-connection",
-    "source": "2024年 408 统考真题 第37题",
-    "year": 2024,
-    "topic": "TCP 全双工三次握手与四次挥手时序",
-    "difficulty": "高频真题",
-    "question": "主机甲通过选择重传(SR)滑动窗口协议向主机乙发送帧的部分过程如题37 图所示，Fx 为数 据帧，ACKx 为确认帧，x 是位数为3 比特的序号。乙只对正确接收的数据帧进行独立确认， 发送窗口与接收窗口大小相同且均为最大值。甲在t1 时刻和t2 时刻发送的数据帧分别是（ ）。",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "SR接收窗口从帧2开始、大小4",
+    "difficulty": "专项练习",
+    "question": "SR接收窗口从帧2开始、大小4，先正确收到帧3，通常怎样处理？",
     "options": [
-      "F1，F3",
-      "F1，F4",
-      "F3，F1",
-      "F4，F1"
+      "立即按序交付3",
+      "缓存并确认3",
+      "要求重传全部帧",
+      "丢弃3且不确认"
     ],
-    "answer": 3,
-    "explanation": "本题使用的是选择重传（SR）滑动窗口协议，且序号的位数为3 比特，发送窗口和接 收窗口大小相同且均为最大值，故发送窗口与接收窗口的大小均为4。 根据图示，甲首先发送了F0 至F3 四个连续的数据帧，其中F1 在传输过程中丢失。此时，甲 的滑动窗口内的数据帧已全部发送。t1 时刻，甲收到乙对F0 的确认帧，滑动窗口向后移动， 发送数据帧F4；t2 时刻，甲收到乙对F2 的确认帧，但由于未收到F1 的确认帧，滑动窗口未 继续滑动，此时F1 超时，甲重新发送F1。综上，t1 和t2 时刻甲分别发送了F4 和F1，选项D 是正确答案。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
+    "answer": 1,
+    "explanation": "3在接收窗口内，需等待2到达才能按序交付。",
+    "labTip": ""
   },
   {
     "id": "q-2024-38",
     "courseId": "computer-network",
     "courseName": "计算机网络",
     "experimentId": "tcp-connection",
-    "source": "2024年 408 统考真题 第38题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "TCP 全双工三次握手与四次挥手时序",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "假设主机H 通过TCP 向服务器发送长度为3000B 的报文，往返时间RTT=10ms，最长报 文段寿命MSL=30s，最大报文段长度MSS=1 000 B，忽略TCP 段的传输时延，报文传输结束 后H 首先请求断开连接，则从H 请求建立TCP 连接时刻起，到H 进入 CLOSED 状态为止， 所需的时间至少是（ ）。",
     "options": [
       "30.03 s",
@@ -3615,10 +3509,10 @@ const rawQuestions = [
     "courseId": "computer-network",
     "courseName": "计算机网络",
     "experimentId": "tcp-connection",
-    "source": "2024年 408 统考真题 第39题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "TCP 全双工三次握手与四次挥手时序",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "若UDP 协议在计算校验和过程中，计算得到中间结果为1011 1001 1011 0110 时，还需要 加上最后一个16 位数0110 0101 1100 0101，则最终计算得到的校验和是（ ）。",
     "options": [
       "0001 1111 0111 1011",
@@ -3635,10 +3529,10 @@ const rawQuestions = [
     "courseId": "computer-network",
     "courseName": "计算机网络",
     "experimentId": "tcp-connection",
-    "source": "2024年 408 统考真题 第40题",
+    "source": "2024 年考点练习",
     "year": 2024,
     "topic": "TCP 全双工三次握手与四次挥手时序",
-    "difficulty": "高频真题",
+    "difficulty": "专项练习",
     "question": "若浏览器不支持并行 TCP 连接，使用非持久的HTTP/1.0 协议请求浏览1 个Web 页，该 页中引用同一网站上7 个小图像文件，则从浏览器为传输 Web 页请求建立TCP 连接开始， 到接收完所有内容为止，所需要的往返时间RTT 数至少是（ ）。",
     "options": [
       "4",
@@ -3651,2664 +3545,2664 @@ const rawQuestions = [
     "labTip": "可在对应微观实验中进行单步推演以加深理解。"
   },
   {
-    "id": "q-2022-08",
-    "courseId": "data-structure",
+    "id": "practice-2022-08",
+    "revisionOf": "q-2022-08",
+    "courseId": "data-structures",
     "courseName": "数据结构与算法",
-    "experimentId": "dijkstra",
-    "source": "2022年 408 统考真题 第8题",
-    "year": 2022,
-    "topic": "Dijkstra 最短路径与图算法推演",
-    "difficulty": "高频真题",
-    "question": "在下图所示的5 阶B 树T 中，删除关键字260之后需要进行必要的调整，得到新的B 树T1。 下列选项中，不可能是T1根结点中关键字序列的是（ ）。 L 6。90 260々0 」 30 50 ] 170 80 85〕 [ 100 110 ] [ 280 300 ] [ 400 500",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "B树删除后非根结点关键字不足",
+    "difficulty": "专项练习",
+    "question": "B树删除后非根结点关键字不足，且相邻兄弟有富余时可怎样处理？",
     "options": [
-      "60,90,280",
-      "60, 90, 350",
-      "60, 85,110, 350",
-      "60,90, 110,350 0 9 . 下列因素中，影响散列（哈希）方法平均查找长度的是（ ）0 I . 装填因子 I I . 散列函数 i n . 冲突解决策略 A . 仅 I、II B . 仅 I、III C . 仅 n 、III D. I、IL III 第2 页（共8 页）"
+      "直接删除根",
+      "清空兄弟",
+      "删除整棵子树",
+      "经父结点借键"
     ],
-    "answer": 0,
-    "explanation": "2022年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
+    "answer": 3,
+    "explanation": "用父分隔键补入不足结点，再用兄弟边界键更新父结点。",
+    "labTip": ""
   },
   {
-    "id": "q-2022-10",
-    "courseId": "data-structure",
+    "id": "practice-2022-10",
+    "revisionOf": "q-2022-10",
+    "courseId": "data-structures",
     "courseName": "数据结构与算法",
-    "experimentId": "sorting",
-    "source": "2022年 408 统考真题 第10题",
-    "year": 2022,
-    "topic": "经典排序算法时空复杂度比对沙盒",
-    "difficulty": "高频真题",
-    "question": "使用二路归并排序对含九个元素的数组M 进行排序时，二路归并操作的功能是《 ）0 A . 将两个有序表合并为一个新的有序表 B . 将M 划分为两部分，两部分的元素个数大致相等 C 将M 划分为几个部分,每个部分中仅含有一个元素 D . 将乂划分为两部分，一部分元素的值均小于另一部分元素的值 对数据进行排序时，若采用直接插入排序而不采用快速排序,则可能的原因是（ ）。 L 大部分元素已有序 I L 待排序元素数量很少 i n . 要求空间复杂度为o （D I V . 要求排序算法是稳定的 A , 仅 I、II B , 仅 HI、IV C . 仅 I、n 、IV D. I、II、in、IV 12 . 某计算机主频为1 G H z , 程序P 运行过程中，共执行了 10000条指令，其中，80%的指令执 行平均需1 个时钟周期，20% 的指令执行平均需10个时钟周期。程序P 的平均CPI和CPU 执行时间分别是（ ）o",
-    "options": [
-      "2.8,2811s",
-      "28,28 pis",
-      "2.8, 28 ms 13 . 32位补码所能表示的整数范围是（ ）o A. -232- 231-1 B. -231- 2 31-1 C. -232- 2 32-l 14 . -04375的IEEE 754单精度浮点数表示为（ ）。 A. BEEO 0000H B. BF60 0000H C. BF70 0000H",
-      "28, 28 ms D. -231- 2 32-l D. COEO 0000H 15 . 某计算机主存地址为24位，采用分页虚拟存储管理方式，虚拟地址空间大小为4 G B , 页大小为 4 K B , 按字节编址。某进程的页表部分内容如下表所示。 C . 得到主存地址01 8840H D . 检测到缺页异常 16 .若计算机主存地址为32位，按字节编址，某Cache的数据区容量为32 K B , 主存块大小为64 B , 采用8 路组相联映射方式？该Cache中比较器的个数和位数分别为（ ）。 A. 8, 20 B. 8, 23 C. 64,20 D. 64, 23 17 . 某内存条包含8 个8192x8192x8位的D R A M 芯片，按字节编址，支持突发（burst）传送方式, 对应存储器总线宽度为64 位，每个D R A M 芯片内有一个行缓冲区（row buffer）。下列关于 该内存条的叙述中，不正确的是（ ）。 A . 内存条的容量为512 M B B . 采用多模块交叉编址方式 C . 芯片的地址引脚为26位 D . 芯片内行缓冲有8192x8位 18 . 下列选项中，属于指令集体系结构（ISA）规定的内容是（ ）。 L 指令字格式和指令类型 IL C P U 的时钟周期 III.通用寄存器个数和位数 I V . 加法器的进位方式 A . 仅 I、II B . 仅 I、in c . 仅 n 、iv D. 仅 I、in、IV / 1 9 . 设计某指令系统时，假设采用16位定长指令字格式，操作码使用扩展编码方式，地址码为6 位，包含零地址、一地址和二地址3 种格式的指令。若二地址指令有1 2 条，一地址指令有 254条，则零地址指令的条数最多为（ ）。 A. 0 B. 2 C. 64 D. 128 2 0 . 将高级语言源程序转换为可执行目标文件的主要过程是（ A . 预处理- 编译一汇编一链接 B . 预处理f 汇编一编译一链接 第3 页（共8 页） C . 预处理f 编译f 链接f 汇编 D . 预处理f 汇编f 链接f 编译 21 . 下列关于中断I/O方式的叙述中，不正确的是（ ）。 A . 适用于键盘、针式打印机等字符型设备 B . 外设和主机之间的数据传送通过软件完成 C . 外设准备数据的时间应小于中断处理时间 D . 外设为某进程准备数据时CPU可运行其他进程 22 . 下列关于并行处理技术的叙述中，不正确的是（ ）。 A . 多核处理器属于MIMD结构 B . 向量处理器属于SIMD结构 C . 硬件多线程技术只可用于多核处理器 D. SMP中所有处理器共享单一物理地址空间 23 . 下列关于多道程序系统的叙述中，不正确的是（ ）。 A . 支持进程的并发执行 B . 不必支持虚拟存储管理 C . 需要实现对共享资源的管理 D . 进程数越多CPU利用率越高 24 . 下列选项中，需要在操作系统进行初始化过程中创建的是（ ）。 A . 中断向量表 B . 文件系统的根目录 C , 硬盘分区表 D . 文件系统的索引结点表 25 . 进程PO、P l、P2和P3进入就绪队列的时亥IJ、优先级（值越小优先权越高）及CPU执行时间 如下表所示。 进程 进入就绪队列的时刻 优先级 CPU执行时间 P0 0 ms 15 100 ms P1 10 ms 20 60 ms P2 10 ms 10 20 ms P3 15 ms 6 10 ms 若系统采用基于优先权的抢占式进程调度算法，则从0 m s时刻开始调度，到4 个进程都 运行结束为止，发生进程调度的总次数为（ A. 4 B. 5 C. 6 D. 7 26 . 系统中有三个进程P0、P l、P 2 及三类资源A、B、C o 若某时刻系统分配资源的情况如下表 所示，则此时系统中存在的安全序列的个数为（ ）0 进程 已分配资源数 尚需资源数 可用资源数 A B C A B C A B C P0 2 0 1 0 2 1 1 3 2 Pl 0 2 0 1 2 3 P2 1 0 1 0 1 3 A. 1 B. 2 C. 3 D. 4 27 . 下列关于CPU模式的叙述中，正确的是（ ）o A. CPU处于用户态时只能执行特权指令 , B. CPU处于内核态时只能执行特权指令 C. CPU处于用户态时只能执行非特权指令 D. CPU处于内核态时只能执行非特权指令 28 . 下列事件或操作中，可能导致进程P 由执行态变为阻塞态的是（ ）。 I . 进程P 读文件 I I . 进程P 的时间片用完 I I L 进程P 申请外设 I V .进程P 执行信号量的wait（）操作 A . 仅 I、IV B . 仅 n 、III C . 仅皿、IV D , 仅 I、IIL IV 第4 页（共8 页） 29 .某进程访问的页b 不在内存中,导致产生缺页异常，该缺页异常处理过程中不一定包含的操 作是（ ）。 • A . 淘汰内存中的页 B . 建立页号与页框号的对应关系 C . 将页b 从外存读入内存 D . 修改页表中页b 对应的存在位 30 . 下列选项中，不会影响系统缺页率的是（ ）。 A , 页置换算法 B . 工作集的大小 C . 进程的数量 31 . 执行系统调用的过程涉及下列操作, D . 页缓冲队列的长度 其中由操作系统完成的是（ I . 保存断点和程序状态字 I I I . 执行系统调用服务例程 A . 仅 I、III B . 仅 II、III I I . 保存通用寄存器的内容 I V . 将CPU模式改为内核态 C . 仅 II、IV D . 仅 II、IIL IV 32 . 下列关于驱动程序的叙述中,不正确的是（ ）。 A . 驱动程序与I/O 控制方式无关 B . 初始化设备是由驱动程序控制完成的 C . 进程在执行驱动程序时可能进入阻塞态 D . 读/写设备的操作是由驱动程序控制完成的 33 . 在ISO/OSI参考模型中，实现两个相邻结点间流量控制功能的是（ ）o A . 物理层 B . 数据链路层 C . 网络层 D . 传输层 34 . 在一条带宽为200 kH z的无噪声信道上，若采用4 个幅值的A SK 调制，则该信道的最大数据 传输速率是（ ）。 A. 200 kbps B. 400 kbps C. 800 kbps D. 1600 kbps 35 . 若某主机的I P 地址是183.80.72.48,子网掩码是255.255.192.0,则该主机所在网络的网络地 址是（ ）0 A. 183.80.0.0 B. 183.80.64.0 C. 183.80.72.0 D. 183.80.192.0 36 . 下图所示网络中的主机H 的子网掩码与默认网关分别是（ ）。 Internet r_ 喀理幽 1 \" 2 _ 信 路由器 [192.168.1.62/27 交换机 H 192.168.1.60 B. 255.255.255,192, 192.168.1.62 D. 255.255.255.224,192.168.1.62 A. 255.255.255.192, 192.168.1.1 C. 255.255.255.224,192.168.1.1 37 . 在SD N 网络体系结构中，SD N 控制器向数据平面的SD N 交换机下发流表时所使用的接口是 A , 东向接口 B . 南向接口 C . 西向接口 D . 北向接口 38 . 假设主机甲和主机乙已建立一个TCP连接，最大段长MSS = 1 K B ,甲一直有数据向乙发送, 当甲的拥塞窗口为16K B 时，计时器发生了超时，则甲的拥塞窗口再次增长到16K B所需要 的时间至少是（ ）o A. 4RTT B. 5RTT C. 11 RTT D. 16RTT 39 .假设客户C 和服务器S 已建立一个TCP连接，通信往返时间RTT = 50 m s , 最长报文段寿命 MSL = 8 0 0 m s ,数据传输结束后，C 主动请求断开连接。若从C 主动向S 发出FIN段时刻算 起，则。和S 进入CLOSED状态所需的时间至少分别是（ 工 A. 850 ms, 50 ms B. 1650 ms, 50 ms C. 850 ms, 75 ms D. 1650 ms, 75 ms 4 0 . 假设主机H 通过HTTP/1.1请求浏览某W eb服务器S 上的W eb页news408.htal, news408.html 第5 页（共8 页） 引用了同目录下的1 幅图像，news408.html文件大小为1 MSS （最大段长），图像文件大小为 3 MSS, H 访问S 的往返时间RTT = 10 m s ,忽略HTTP响应报文的首部开销和TCP段传输时 延。若H 已完成域名解析，则从H 请求与S 建立TC P连接时刻起，到接收到全部内容止， 所需的时间至少是（ ）o A. 30 ms B. 40 ms C. 50 ms D. 60 ms"
-    ],
-    "answer": 0,
-    "explanation": "2022年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2020-01",
-    "courseId": "data-structure",
-    "courseName": "数据结构与算法",
-    "experimentId": "tree-traversal",
-    "source": "2020年 408 统考真题 第1题",
-    "year": 2020,
-    "topic": "数据结构与经典算法",
-    "difficulty": "高频真题",
-    "question": "将一个10x10对称矩阵” 的上三角部分的元素叫力（1WZW/W10）按列优先存入C 语言的 一维数组N 中，元素加7,2在N 中的下标是（ ）。",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "长度3和5的有序段做标准二路归并",
+    "difficulty": "专项练习",
+    "question": "长度3和5的有序段做标准二路归并，最多比较几次？",
     "options": [
       "15",
-      "16",
+      "7",
+      "8",
+      "5"
+    ],
+    "answer": 1,
+    "explanation": "每次比较输出一个元素，剩最后一个时无需再比较。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2020-01",
+    "revisionOf": "q-2020-01",
+    "courseId": "data-structures",
+    "courseName": "数据结构与算法",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "对称矩阵上三角按列压缩",
+    "difficulty": "专项练习",
+    "question": "对称矩阵上三角按列压缩，下标从1开始，M(7,2)在零基数组下标多少？",
+    "options": [
+      "28",
       "22",
-      "23 0 2 . 对空栈 S 进行 Push 和 Pop 操作，入栈序列为 a, b, c, d, e , 经过 Push, Push, Pop, Push, Pop, Push, Push, Pop操作后得到的出栈序列是（ ）。 A. b, a, c B. b, a, e C. b, c, a D. b, c, e"
+      "23",
+      "21"
     ],
-    "answer": 0,
-    "explanation": "2020年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
+    "answer": 1,
+    "explanation": "利用对称性访问第7列第2项，前6列共21项，再加1。",
+    "labTip": ""
   },
   {
-    "id": "q-2020-03",
-    "courseId": "data-structure",
+    "id": "practice-2020-03",
+    "revisionOf": "q-2020-03",
+    "courseId": "data-structures",
     "courseName": "数据结构与算法",
     "experimentId": "tree-traversal",
-    "source": "2020年 408 统考真题 第3题",
-    "year": 2020,
-    "topic": "二叉树多维遍历与平衡树旋转",
-    "difficulty": "高频真题",
-    "question": "对于任意一棵高度为5 且有10个结点的二叉树，若采用顺序存储结构保存，每个结点占1 个存储单元（仅存放结点的数据信息），则存放该二叉树需要的存储单元数量至少是（ ）o",
-    "options": [
-      "31",
-      "16",
-      "15",
-      "10 0 4 . 已知森林尸及与之对应的二叉树T , 若尸的先根遍历序列是见瓦中根遍历序列是 b, a , d , f , e , c ,则T 的后根遍历序列是（ ）。 A. b ,a ,d ,f,e ,c B. b, d ,f,e ,c ,a C. b,f, e, d, c, a D. / e, d, c, b, a 0 5 . 下列给定的关键字输入序列中，不能生成如下二叉排序树的是（ ）o A. 4,5,2, 1,3 B. 4, 5, 1,2,3 C. 4, 2, 5, 3, 1 D. 4, 2, 1,3,5"
-    ],
-    "answer": 0,
-    "explanation": "2020年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2020-06",
-    "courseId": "data-structure",
-    "courseName": "数据结构与算法",
-    "experimentId": "dijkstra",
-    "source": "2020年 408 统考真题 第6题",
-    "year": 2020,
-    "topic": "Dijkstra 最短路径与图算法推演",
-    "difficulty": "高频真题",
-    "question": "修改递归方式实现的图的深度优先搜索（DFS）算法，将输出（访问）顶点信息的语句移 到退出递归前（即执行输出语句后立刻退出递归）。采用修改后的算法遍历有向无环图G, 若输出结果中包含G 中的全部顶点，则输出的顶点序列是G 的（ ）0 A . 拓扑有序序列 B . 逆拓扑有序序列 C . 广度优先搜索序列 D . 深度优先搜索序列 0 7 . 已知无向图G 如下所示，使用克鲁斯卡尔（Kruskal）算法 求图G 的最小生成树,加到最小生成树中的边依次是（ ）0",
-    "options": [
-      "（6,力,（瓦的,（a, e）, （c, e）, （4 e） B . （瓦力,（6 ,八（瓦 e）, （a ,e ）, （c, e） 18 c. (a, e), (b, e), (c, e), (b, d), (b,f) D. (a, e), (c, e), (6, e),(“力,(A J) 0 8 . 若使用A O E 网估算工程进度，则下列叙述中正确的是（ ）o A . 关键路径是从原点到汇点边数最多的一条路径 B . 关键路径是从原点到汇点路径长度最长的路径 C . 增加任一关键活动的时间不会延长工程的工期 D . 缩短任一关键活动的时间将会缩短工程的工期 0 9 . 下列关于大根堆（至少含2 个元素）的叙述中，正确的是（ ）0 I . 可以将堆视为一棵完全二叉树 II.可以采用顺序存储方式保存堆 III.可以将堆视为一棵二叉排序树 I V . 堆中的次大值一定在根的下一层 A . 仅 I、II B . 仅 II、in c . 仅 I、n 和 iv D. I、in 和 iv 10 . 依次将关键字5, 6, 9, 13, 8,2, 12, 15插入初始为空的4 阶B 树后，根结点中包含的关键字 是（ ）o A. 8",
-      "6,9",
-      "8, 13",
-      "9, 12 11 . 对大部分元素已有序的数组进行排序时，直接插入排序比简单选择排序效率更高，其原因 是（ ）o I . 直接插入排序过程中元素之间的比较次数更少 II . 直接插入排序过程中所需要的辅助空间更少 III . 直接插入排序过程中元素的移动次数更少 A . 仅 I B . 仅 ni c . 仅 I、II D. I、n 和 in 12 . 下列给出的部件中，其位数（宽度）一定与机器字长相同的是（ ）o I. A L U II.指令寄存器 III.通用寄存器 I V . 浮点寄存器 A . 仅 I、II B . 仅 I、ill c . 仅 II、ill D . 仅 n 、in、iv 13 . 已知带符号整数用补码表示，float型数据用IEEE 754标准表示，假定变量x 的类型只可能 是int或float,当x 的机器数为C800 0000H时，x 的值可能是（ ）。 A. -7x227 B. -216 C. 217 D. 25x227 14 . 在按字节编址，采用小端方式的3 2 位计算机中，按边界对齐方式为以下C 语言结构型变 量a 分配存储空间： Struct record{ short xl; int x2; } a; 若a 的首地址为2020 FE00H, a 的成员变量x 2 的机器数为1234 0 0 0 0 H ,则其中3 4 H 所在 存储单元的地址是（ ）。 ・ 022 • A. 2020 FE03H B. 2020 FE04H C. 2020 FE05H D. 2020 FE06H 15 . 下列关于TLB和Cache的叙述中，错误的是（ ）。 A . 命中率都与程序局部性有关 B . 缺失后都需要去访问主存 C . 缺失处理都可以由硬件实现 D . 都由DRAM存储器组成 16 . 某计算机采用16位定长指令字格式，操作码位数和寻址方式位数固定，指令系统有4 8 条 指令，支持直接、间接、立即、相对4 种寻址方式。单地址指令中，直接寻址方式的可寻 址范围是（ ）o A. 0—255 B. 0-1023 C. -128-127 D. —512〜511 17 . 下列给出的处理器类型中，理想情况下，CPI为1 的是（ ）。 I . 单周期CPU I I . 多周期CPU I I I . 基本流水线CPU I V .超标量流水线CPU A . 仅 I、II B . 仅 I、III C . 仅 II、IV D . 仅 n i、IV 18 . 下列关于“自陷”（T ra p ,也称陷阱）的叙述中，错误的是（ ）。 A . 自陷是通过陷阱指令预先设定的一类外部中断事件 B . 自陷可用于实现程序调试时的断点设置和单步跟踪 C . 自陷发生后CPU将转去执行操作系统内核相应程序 D . 自陷处理完成后返回到陷阱指令的下一条指令执行 19 . Q P I总线是一种点对点全工同步串行总线，总线上的设备可同时接收和发送信息，每个方 向可同时传输20位信息（16位数据+4位校验位），每个QPI数据包有80位信息，分2 个 时钟周期传送，每个时钟周期传递2 次。因此，Q P I总线带宽为：每秒传送次数x2Bx2。 若QPI时钟频率为2.4G H z,则总线带宽为（ ）o A. 4.8GBps B. 9.6GBps C. 19.2GBps D. 38.4GBps 20 . 下列事件中，属于外部中断事件的是（ ）o i . 访存时缺页 I I . 定时器到时 i n . 网络数据包到达 A . 仅 I、II B . 仅 I、HI c . 仅 n 、iii D. I、n 和 ni 21 . 外部中断包括不可屏蔽中断（NMI）和可屏蔽中断，下列关于外部中断的叙述中，错误的 是（ ）。 A. C P U 处于关中断状态时，也能响应NMI请求 B. 一旦可屏蔽中断请求信号有效，CPU将立即响应 C . 不可屏蔽中断的优先级比可屏蔽中断的优先级高 D . 可通过中断屏蔽字改变可屏蔽中断的处理优先级 22 . 若设备采用周期挪用DMA方式进行输入和输出，每次DMA传送的数据块大小为5 1 2 字 节，相应的I/O接口中有一个32位数数据缓冲寄存器。对于数据输入过程，下列叙述中， 错误的是（ ）o ・023・ A . 每准备好32位数据，DMA控制器就发出一次总线请求 B . 相对于CPU, DMA控制器的总线使用权的优先级更高 C . 在整个数据块的传送过程中，CPU不可以访问主存储器 D . 数据块传送结束时，会产生“DMA传送结束”中断请求 23 . 若多个进程共享同一个文件F , 则下列叙述中，正确的是（ ）o A . 各进程只能用“读”方式打开文件F B . 在系统打开文件表中仅有一个表项包含F 的属性 C . 各进程的用户打开文件表中关于F 的表项内容相同 D . 进程关闭F 时，系统删除F 在系统打开文件表中的表项 24 . 下列选项中，支持文件长度可变、随机访问的磁盘存储空间分配方式是（ ）o A . 索引分配 B . 链接分配 C . 连续分配 D . 动态分区分配 25 . 下列与中断相关的操作中，由操作系统完成的是（ ）o I .保存被中断程序的中断点 I I . 提供中断服务 I I I . 初始化中断向量表 I V .保存中断屏蔽字 A . 仅 I、II B . 仅 I、n 、IV C . 仅皿、IV D . 仅 n 、IIL IV 26 . 下列与进程调度有关的因素中，在设计多级反馈队列调度算法时需要考虑的是（ ）o L 就绪队列的数量 I I . 就绪队列的优先级 I I I . 各就绪队列的调度算法 I V .进程在就绪队列间的迁移条件 A . 仅 I、II B . 仅皿、IV C . 仅 n 、IIL IV D. I、IL III 和 IV 27 . 某系统中有A、B 两类资源各6 个，/时刻资源分配及需求情况如下表所示。 进程 A 已分配数量 B 已分配数量 A 需求总量 B 需求总量 P1 2 3 4 4 P2 2 1 3 1 P3 1 2 3 4 Z时刻安全性检测结果是（ ）o A . 存在安全序列P l、P2、P3 B . 存在安全序列P2、P l、P3 C . 存在安全序列P2、P3、Pl D . 不存在安全序列 28 . 下列因素中，影响请求分页系统有效（平均）访存时间的是（ ）o i . 缺页率 I I . 磁盘读写时间 m . 内存访问时间 I V .执行缺页处理程序的CPU时间 A . 仅 n 、III B . 仅 I、iv c . 仅 I、IIL IV D. I、IL in 和 IV 2 9 . 下列关于父进程与子进程的叙述中，错误的是（ ）o • 024 • A . 父进程与子进程可以并发执行 B . 父进程与子进程共享虚拟地址空间 C . 父进程与子进程有不同的进程控制块 D . 父进程与子进程不能同时使用同一临界资源 30 . 对于具备设备独立性的系统，下列叙述中，错误的是（ ）。 A . 可以使用文件名访问物理设备 B . 用户程序使用逻辑设备名访问物理设备 C . 需要建立逻辑设备与物理设备之间的映射关系 D . 更换物理设备后必须修改访问该设备的应用程序 31 . 某文件系统的目录项由文件名和索引结点号构成。若每个目录项长度为6 4 字节，其中4 字节存放索引结点号，60字节存放文件名。文件名由小写英文字母构成，则该文件系统能 创建的文件数量的上限为（ ）o 32 . 下列准则中，实现临界区互斥机制必须遵循的是（ ）0 I . 两个进程不能同时进入临界区 I I . 允许进程访问空闲的临界资源 III . 进程等待进入临界区的时间是有限的 IV . 不能进入临界区的执行态进程立即放弃CPU A . 仅 I、IV B . 仅 H、III C . 仅 I、II、III D . 仅 I、IIL IV 33 . 下图描述的协议要素是（ ）o i . 语法 n . 语义 i l l . 时序 A . 仅 I B . 仅 n c . 仅 ni D. I、ii iii 34 . 下列关于虚电路网络的叙述中，错误的是（ ）o A . 可以确保数据分组传输顺序 B . 需要为每条虚电路预分配带宽 C . 建立虚电路时需要进行路由选择 D . 依据虚电路号（VCID）进行数据分组转发 35 . 在下图所示的网络中，冲突域和广播域的个数分别是（ ）。 • 025 • 以太网交换机 路由器 3 6 .假设主机甲采用停-等协议向主机乙发送数据帧，数据帧长与确认帧长均为1000B,数据传 输速率是10kbps,单项传播延时是200ms。则甲的最大信道利用率为（ ）。 A. 80% B. 66.7% C. 44.4% D. 40% 37 . 某IEEE 802.11无线局域网中，主机H 与A P之间发送或接收CSMA/CA帧的过程如下图 所示。在H 或A P发送帧前所等待的帧间间隔时间（IFS）中，最长的是（ ）0 A. IFS1 B. IFS2 C. IFS3 D. IFS4 38 . 若主机甲与主机乙已建立一条TCP连接，最大段长（MSS）为1K B ,往返时间（RTT）为 2 m s,则在不出现拥塞的前提下，拥塞窗口从8KB增长到32KB所需的最长时间是（ ）0 A. 4ms B. 8ms C. 24ms D. 48ms 39 . 若主机甲与主机乙建立TCP连接时，发送的SYN段中的序号为1 0 00 ,在断开连接时，甲 发送给乙的FIN段中的序号为5001,则在无任何重传的情况下，甲向乙已经发送的应用层 数据的字节数为（ ）o • 026 • A. 4002 B. 4001 C. 4000 D. 3999 4 0 . 假设下图所示网络中的本地域名服务器只提供递归查询服务，其他域名服务器均只提供迭 代查询服务；局域网内主机访问Internet上各服务器的往返时间（RTT）均为10m s,忽略 其他各种时延。若主机H 通过超链接http://www.abc.com/index.html请求浏览纯文本Web 页index.html,则从点击超链接开始到浏览器接收到index.html页面为止，所需的最短时间 与最长时间分别是（ ）。"
-    ],
-    "answer": 0,
-    "explanation": "2020年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2017-02",
-    "courseId": "data-structure",
-    "courseName": "数据结构与算法",
-    "experimentId": "stack-queue",
-    "source": "2017年 408 统考真题 第2题",
-    "year": 2017,
-    "topic": "栈与队列微观时序操作仿真",
-    "difficulty": "高频真题",
-    "question": "下列关千栈的叙述中，错误的是 I. 采用非递归方式重写递归程序时必须使用栈 II. 函数调用时，系统要用栈保存必要的信息 III. 只要确定了入栈次序，就可确定出栈次序 IV. 栈是一种受限的线性表，允许在其两端进行操作",
-    "options": [
-      "仅 I",
-      "仅I 、 II 、 III",
-      "仅I 、 III 、 IV",
-      "仅II 、 III 、 IV"
-    ],
-    "answer": 0,
-    "explanation": "2017年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2017-03",
-    "courseId": "data-structure",
-    "courseName": "数据结构与算法",
-    "experimentId": "tree-traversal",
-    "source": "2017年 408 统考真题 第3题",
-    "year": 2017,
-    "topic": "数据结构与经典算法",
-    "difficulty": "高频真题",
-    "question": "适用于压缩存储稀疏矩阵的两种存储结构是 。",
-    "options": [
-      "三元组表和十字链表",
-      "三元组表和邻接矩阵",
-      "十字链表和二叉链表",
-      "邻接矩阵和十字链表"
-    ],
-    "answer": 0,
-    "explanation": "2017年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2017-09",
-    "courseId": "data-structure",
-    "courseName": "数据结构与算法",
-    "experimentId": "bplus-tree",
-    "source": "2017年 408 统考真题 第9题",
-    "year": 2017,
-    "topic": "B+树多路平衡查找与外存索引",
-    "difficulty": "高频真题",
-    "question": "下列应用中，适合使用B+树的是 。 B. D.",
-    "options": [
-      "编译器中的词法分析",
-      "关系数据库系统中的索引",
-      "网络中的路由表快速查找",
-      "操作系统的磁盘空闲块管理"
-    ],
-    "answer": 0,
-    "explanation": "2017年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2017-10",
-    "courseId": "data-structure",
-    "courseName": "数据结构与算法",
-    "experimentId": "sorting",
-    "source": "2017年 408 统考真题 第10题",
-    "year": 2017,
-    "topic": "经典排序算法时空复杂度比对沙盒",
-    "difficulty": "高频真题",
-    "question": "在内部排序时，若选择了归并排序而没有选择插入排序，则可能的理由是 。 I. 归并排序的程序代码更短 II. 归并排序的占用空间更少 III. 归并排序的运行效率更高",
-    "options": [
-      "仅II",
-      "仅III",
-      "仅I、II",
-      "仅I、III"
-    ],
-    "answer": 0,
-    "explanation": "2017年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2017-11",
-    "courseId": "data-structure",
-    "courseName": "数据结构与算法",
-    "experimentId": "sorting",
-    "source": "2017年 408 统考真题 第11题",
-    "year": 2017,
-    "topic": "经典排序算法时空复杂度比对沙盒",
-    "difficulty": "高频真题",
-    "question": "下列排序方法中，若将顺序存储更换为链式存储，则算法的时间效率会降低的是 。 I. 插入排序I. 选择排序III. 起泡排序 IV. 希尔排序V. 堆排序",
-    "options": [
-      "仅I、II",
-      "仅II、III",
-      "仅III、IV",
-      "仅IV、V"
-    ],
-    "answer": 0,
-    "explanation": "2017年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2017-01",
-    "courseId": "data-structure",
-    "courseName": "数据结构与算法",
-    "experimentId": "tree-traversal",
-    "source": "2017年 408 统考真题 第1题",
-    "year": 2017,
-    "topic": "数据结构与经典算法",
-    "difficulty": "高频真题",
-    "question": "2GHz。在Ml和M2上运行某基准程序P, 若平均C PI分别为2和1, 则程序P在Ml和M2 上运行时间的比值是",
-    "options": [
-      "0.4",
-      "0.625",
-      "1.6",
-      "2.5"
-    ],
-    "answer": 0,
-    "explanation": "2017年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2017-14",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "cpu-pipeline",
-    "source": "2017年 408 统考真题 第14题",
-    "year": 2017,
-    "topic": "计算机体系结构微架构核心",
-    "difficulty": "高频真题",
-    "question": "某C语言程序段如下： for(i=O;i<=9;i++) { temp = l; for (j=O; j<=i; j++)七emp *= a[j]; sum += temp; C. 3 下列关于数组a的访问局部性的描述中，正确的是 。 D. 4",
-    "options": [
-      "时间局部性和空间局部性皆有",
-      "无时间局部性，有空间局部性",
-      "有时间局部性，无空间局部性",
-      "时间局部性和空间局部性皆无"
-    ],
-    "answer": 0,
-    "explanation": "2017年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2017-15",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "instruction-cycle",
-    "source": "2017年 408 统考真题 第15题",
-    "year": 2017,
-    "topic": "指令周期时序打拍与总线控制",
-    "difficulty": "高频真题",
-    "question": "下列寻址方式中， 最适合按下标顺序访问一维数组元素的是 。",
-    "options": [
-      "相对寻址",
-      "寄存器寻址",
-      "直接寻址",
-      "变址寻址"
-    ],
-    "answer": 0,
-    "explanation": "2017年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2017-16",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "cpu-pipeline",
-    "source": "2017年 408 统考真题 第16题",
-    "year": 2017,
-    "topic": "计算机体系结构微架构核心",
-    "difficulty": "高频真题",
-    "question": "某计算机按字节编址， 指令字长固定且只有两种指令格式，其中三地址指令29 条， 二地址指令107条， 每个地址字段为6位，则指令字长至少应该是 。",
-    "options": [
-      "24位",
-      "26位",
-      "28位",
-      "32位"
-    ],
-    "answer": 0,
-    "explanation": "2017年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2017-17",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "cpu-pipeline",
-    "source": "2017年 408 统考真题 第17题",
-    "year": 2017,
-    "topic": "CPU 五级流水线与冒险处理",
-    "difficulty": "高频真题",
-    "question": "下列关千超标量流水线特性的叙述中，正确的是 I. 能缩短流水线功能段的处理时间 II. 能在一个时钟周期内同时发射多条指令 2017年计算机408统考真题 第 2 页，共 8 页 III. 能结合动态调度技术提高指令执行并行性",
-    "options": [
-      "仅II",
-      "仅I、III",
-      "仅II、III",
-      "I、II和III"
-    ],
-    "answer": 0,
-    "explanation": "2017年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2017-18",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "cpu-pipeline",
-    "source": "2017年 408 统考真题 第18题",
-    "year": 2017,
-    "topic": "计算机体系结构微架构核心",
-    "difficulty": "高频真题",
-    "question": "下列关于主存储器(MM)和控制存储器(CS)的叙述中，错误的是 。",
-    "options": [
-      "MM在CPU外，cs 在CPU内",
-      "MM按地址访问，cs 按内容访问",
-      "MM存储指令和数据，cs 存储微指令",
-      "MM用RAM和ROM实现，cs 用ROM实现"
-    ],
-    "answer": 0,
-    "explanation": "2017年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2017-19",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "cpu-pipeline",
-    "source": "2017年 408 统考真题 第19题",
-    "year": 2017,
-    "topic": "CPU 五级流水线与冒险处理",
-    "difficulty": "高频真题",
-    "question": "下列关于指令流水线数据通路的叙述中，错误的是 。",
-    "options": [
-      "包含生成控制信号的控制部件",
-      "包含算术逻辑运算部件(ALU)",
-      "包含通用寄存器组和取指部件",
-      "由组合逻辑电路和时序逻辑电路组合而成"
-    ],
-    "answer": 0,
-    "explanation": "2017年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2017-20",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "instruction-cycle",
-    "source": "2017年 408 统考真题 第20题",
-    "year": 2017,
-    "topic": "指令周期时序打拍与总线控制",
-    "difficulty": "高频真题",
-    "question": "下列关千多总线结构的叙述中，错误的是 。",
-    "options": [
-      "靠近CPU的总线速度较快",
-      "存储器总线可支持突发传送方式",
-      "总线之间须通过桥接器相连",
-      "PC I-Expressxl6采用并行传输方式"
-    ],
-    "answer": 0,
-    "explanation": "2017年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2017-21",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "cpu-pipeline",
-    "source": "2017年 408 统考真题 第21题",
-    "year": 2017,
-    "topic": "计算机体系结构微架构核心",
-    "difficulty": "高频真题",
-    "question": "1/0指令实现的数据传送通常发生在 。",
-    "options": [
-      "1/0设备和1/0端口之间",
-      "通用寄存器和1/0设备之间",
-      "1/0端口和1/0端口之间",
-      "通用寄存器和1/0端口之间"
-    ],
-    "answer": 0,
-    "explanation": "2017年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2017-22",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "instruction-cycle",
-    "source": "2017年 408 统考真题 第22题",
-    "year": 2017,
-    "topic": "指令周期时序打拍与总线控制",
-    "difficulty": "高频真题",
-    "question": "下列关于多重中断系统的叙述中，错误的是 。",
-    "options": [
-      "在一条指令执行结束时响应中断",
-      "中断处理期间CPU处于关中断状态",
-      "中断请求的产生与当前指令的执行无关 .",
-      "CPU通过采样中断请求信号检测中断请求"
-    ],
-    "answer": 0,
-    "explanation": "2017年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2017-24",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "process-sync",
-    "source": "2017年 408 统考真题 第24题",
-    "year": 2017,
-    "topic": "操作系统核心时序机理",
-    "difficulty": "高频真题",
-    "question": "执行系统调用的过程包括如下主要操作： ＠返回用户态 ＠执行陷入(trap)指令 ＠传递系统调用参数 ＠执行相应的服务程序 正确的执行顺序是 。",
-    "options": [
-      "®-@-CD-@",
-      "®-@-®-CD",
-      "®-®-@-CD",
-      "® 一＠一＠一＠"
-    ],
-    "answer": 0,
-    "explanation": "2017年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2017-25",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "memory-partition",
-    "source": "2017年 408 统考真题 第25题",
-    "year": 2017,
-    "topic": "动态分区内存分配与碎片整理",
-    "difficulty": "高频真题",
-    "question": "某计算机按字节编址，其动态分区内存管理采用最佳适应算法，每次分配和回收内存 后都对空闲分区链重新排序。当前空闲分区信息如下表所示。 分区起始地址 分区大小 20K 40KB SOOK 80KB IOOOK 100KB 200K 200KB 回收起始地址为60K、大小为140KB的分区后，系统中空闲分区的数量、空闲分区链第一 个分区的起始地址和大小分别是 。 2017年计算机408统考真题 第 3 页，共 8 页 2017年全国硕士研究生入学统一考试计算机科学与技术学科联考计算机学科专业基础综合试题 口口哩啜醒匿墨圈固囡圉圈",
-    "options": [
-      "3、20K、380KB",
-      "3、SOOK、80KB",
-      "4、20K、180KB",
-      "4、500K、80KB"
-    ],
-    "answer": 0,
-    "explanation": "2017年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2017-26",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "process-sync",
-    "source": "2017年 408 统考真题 第26题",
-    "year": 2017,
-    "topic": "操作系统核心时序机理",
-    "difficulty": "高频真题",
-    "question": "某文件系统的簇和磁盘扇区大小分别为1KB和512B。若一个文件的大小为1026B, 则系统分配给该文件的磁盘空间大小是 。",
-    "options": [
-      "1026B",
-      "1536B",
-      "1538B",
-      "2048B"
-    ],
-    "answer": 0,
-    "explanation": "2017年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2017-27",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "scheduling",
-    "source": "2017年 408 统考真题 第27题",
-    "year": 2017,
-    "topic": "CPU 进程调度算法模拟器",
-    "difficulty": "高频真题",
-    "question": "下列有关基于时间片的进程调度的叙述中，错误的是 。",
-    "options": [
-      "时间片越短，进程切换的次数越多，系统开销也越大",
-      "当前进程的时间片用完后，该进程状态由执行态变为阻塞态",
-      "时钟中断发生后，系统会修改当前进程在时间片内的剩余时间",
-      "影响时间片大小的主要因素包括响应时间、系统开销和进程数量等"
-    ],
-    "answer": 0,
-    "explanation": "2017年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2017-29",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "process-sync",
-    "source": "2017年 408 统考真题 第29题",
-    "year": 2017,
-    "topic": "操作系统核心时序机理",
-    "difficulty": "高频真题",
-    "question": "下列选项中，磁盘逻辑格式化程序所做的工作是一。 I. 对磁盘进行分区 II. 建立文件系统的根目录 III. 确定磁盘扇区校验码所占位数 IV. 对保存空闲磁盘块信息的数据结构进行初始化 D. 仅I、III、IV",
-    "options": [
-      "仅II",
-      "仅II、IV",
-      "仅III、IV",
-      "仅I、II、IV"
-    ],
-    "answer": 0,
-    "explanation": "2017年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2017-30",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "process-sync",
-    "source": "2017年 408 统考真题 第30题",
-    "year": 2017,
-    "topic": "操作系统核心时序机理",
-    "difficulty": "高频真题",
-    "question": "某文件系统中，针对每个文件，用户类别分为4类：安全管理员、文件主、文件主的 伙伴、其他用户；访问权限分为5种：完全控制、执行、修改、读取、写入。若文件控制块中 用二进制位串表示文件权限，为表示不同类别用户对一个文件的访问权限，则描述文件权限的 位数至少应为 。",
+    "source": "考点改编练习",
+    "topic": "二叉树有10个结点",
+    "difficulty": "专项练习",
+    "question": "二叉树有10个结点，根为第一层，最少几层？",
     "options": [
       "5",
-      "9",
+      "10",
+      "3",
+      "4"
+    ],
+    "answer": 3,
+    "explanation": "三层最多7个，四层最多15个，故至少四层。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2020-06",
+    "revisionOf": "q-2020-06",
+    "courseId": "data-structures",
+    "courseName": "数据结构与算法",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "迭代实现深度优先搜索时",
+    "difficulty": "专项练习",
+    "question": "迭代实现深度优先搜索时，通常用什么保存待回溯路径？",
+    "options": [
+      "位图",
+      "散列表",
+      "栈",
+      "队列"
+    ],
+    "answer": 2,
+    "explanation": "最近进入的结点最先回退，符合后进先出。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2017-02",
+    "revisionOf": "q-2017-02",
+    "courseId": "data-structures",
+    "courseName": "数据结构与算法",
+    "experimentId": "stack-queue",
+    "source": "考点改编练习",
+    "topic": "按1、2、3顺序入栈",
+    "difficulty": "专项练习",
+    "question": "按1、2、3顺序入栈，允许交错弹出，哪种出栈序列不可能？",
+    "options": [
+      "123",
+      "213",
+      "312",
+      "321"
+    ],
+    "answer": 2,
+    "explanation": "3首先出来时2压在1上方，无法接着弹出1。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2017-03",
+    "revisionOf": "q-2017-03",
+    "courseId": "data-structures",
+    "courseName": "数据结构与算法",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "普通稀疏矩阵三元组表示中",
+    "difficulty": "专项练习",
+    "question": "普通稀疏矩阵三元组表示中，每个非零元素记录哪些信息？",
+    "options": [
+      "仅行列",
+      "行列和值",
+      "仅值",
+      "前驱和后继"
+    ],
+    "answer": 1,
+    "explanation": "两个下标定位，一个数值保存内容。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2017-09",
+    "revisionOf": "q-2017-09",
+    "courseId": "data-structures",
+    "courseName": "数据结构与算法",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "经典B+树中最适合连续范围扫描的结构是",
+    "difficulty": "专项练习",
+    "question": "经典B+树中最适合连续范围扫描的结构是？",
+    "options": [
+      "内部结点栈",
+      "随机散列表",
+      "根的父指针",
+      "相连的叶结点"
+    ],
+    "answer": 3,
+    "explanation": "定位区间起点后可沿叶链顺序读取。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2017-10",
+    "revisionOf": "q-2017-10",
+    "courseId": "data-structures",
+    "courseName": "数据结构与算法",
+    "experimentId": "sorting",
+    "source": "考点改编练习",
+    "topic": "对已升序数组",
+    "difficulty": "专项练习",
+    "question": "对已升序数组，直接插入排序从第二项开始，每项与前项比较一次，共比较多少次？",
+    "options": [
+      "2n",
+      "n",
+      "n+1",
+      "n−1"
+    ],
+    "answer": 3,
+    "explanation": "首项已在有序段中，其余每项比较一次即可结束。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2017-11",
+    "revisionOf": "q-2017-11",
+    "courseId": "data-structures",
+    "courseName": "数据结构与算法",
+    "experimentId": "sorting",
+    "source": "考点改编练习",
+    "topic": "单链表上需要稳定排序和最坏O(nlog₂n)时间",
+    "difficulty": "专项练习",
+    "question": "单链表上需要稳定排序和最坏O(nlog₂n)时间，宜选哪种排序？",
+    "options": [
+      "直接插入",
+      "归并",
+      "选择",
+      "冒泡"
+    ],
+    "answer": 1,
+    "explanation": "归并通过调整链接合并有序段，每层线性且层数对数级。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2017-01",
+    "revisionOf": "q-2017-01",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "时钟频率为2.5GHz",
+    "difficulty": "专项练习",
+    "question": "时钟频率为2.5GHz，一个时钟周期是多少纳秒？",
+    "options": [
+      "0.25",
+      "2.5",
+      "4",
+      "0.4"
+    ],
+    "answer": 3,
+    "explanation": "周期等于频率倒数，1GHz对应1纳秒。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2017-14",
+    "revisionOf": "q-2017-14",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "二维数组按行连续存放",
+    "difficulty": "专项练习",
+    "question": "二维数组按行连续存放，遍历时哪种内层循环通常空间局部性最好？",
+    "options": [
+      "固定行逐列",
+      "固定列逐行",
+      "仅跳行访问",
+      "随机选行"
+    ],
+    "answer": 0,
+    "explanation": "相邻列位于连续地址，能充分使用同一缓存块。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2017-15",
+    "revisionOf": "q-2017-15",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "变址寄存器为40",
+    "difficulty": "专项练习",
+    "question": "变址寄存器为40，指令位移为12，按相加方式计算的有效地址为？",
+    "options": [
+      "40",
+      "28",
+      "480",
+      "52"
+    ],
+    "answer": 3,
+    "explanation": "有效地址等于变址寄存器内容加位移。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2017-16",
+    "revisionOf": "q-2017-16",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": "instruction-cycle",
+    "source": "考点改编练习",
+    "topic": "按字节编址",
+    "difficulty": "专项练习",
+    "question": "按字节编址，连续执行三条32位定长指令且无转移，PC增加多少字节？",
+    "options": [
+      "96",
+      "3",
       "12",
+      "32"
+    ],
+    "answer": 2,
+    "explanation": "每条占4字节，三条共12字节。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2017-17",
+    "revisionOf": "q-2017-17",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "四发射超标量处理器每拍最多发射几条独立指令",
+    "difficulty": "专项练习",
+    "question": "四发射超标量处理器每拍最多发射几条独立指令？",
+    "options": [
+      "8",
+      "1",
+      "4",
+      "2"
+    ],
+    "answer": 2,
+    "explanation": "发射宽度给出一个时钟周期的发射上限。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2017-18",
+    "revisionOf": "q-2017-18",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "一条机器指令通常由什么序列实现微程序控制",
+    "difficulty": "专项练习",
+    "question": "一条机器指令通常由什么序列实现微程序控制？",
+    "options": [
+      "进程队列",
+      "文件目录",
+      "微指令序列",
+      "网络帧"
+    ],
+    "answer": 2,
+    "explanation": "微程序中的每条微指令发出一组控制信号。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2017-19",
+    "revisionOf": "q-2017-19",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": "cpu-pipeline",
+    "source": "考点改编练习",
+    "topic": "后条指令读取前条尚未写回的目的寄存器",
+    "difficulty": "专项练习",
+    "question": "后条指令读取前条尚未写回的目的寄存器，属于哪类相关？",
+    "options": [
+      "RAW",
+      "WAR",
+      "结构冲突",
+      "WAW"
+    ],
+    "answer": 0,
+    "explanation": "后读依赖先写结果，称写后读相关。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2017-20",
+    "revisionOf": "q-2017-20",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "将高速设备和低速设备接入不同总线",
+    "difficulty": "专项练习",
+    "question": "将高速设备和低速设备接入不同总线，主要目的是什么？",
+    "options": [
+      "减少寄存器数量",
+      "隔离不同速率的流量",
+      "增加指令长度",
+      "扩大页大小"
+    ],
+    "answer": 1,
+    "explanation": "分层总线可降低慢速设备对高速通道的占用。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2017-21",
+    "revisionOf": "q-2017-21",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "I/O统一编址时",
+    "difficulty": "专项练习",
+    "question": "I/O统一编址时，CPU通常如何访问设备寄存器？",
+    "options": [
+      "普通访存指令",
+      "只能用OUT指令",
+      "只能用IN指令",
+      "只能用中断返回"
+    ],
+    "answer": 0,
+    "explanation": "设备寄存器占用内存地址空间的一部分。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2017-22",
+    "revisionOf": "q-2017-22",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "在允许嵌套中断的系统中",
+    "difficulty": "专项练习",
+    "question": "在允许嵌套中断的系统中，低优先级服务程序允许更高级中断后会怎样？",
+    "options": [
+      "自动重启系统",
+      "可被更高级中断抢占",
+      "永远禁止中断",
+      "必然立即结束"
+    ],
+    "answer": 1,
+    "explanation": "允许响应时更高优先级请求可以打断当前服务程序。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2017-24",
+    "revisionOf": "q-2017-24",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "系统调用陷入内核的直接原因通常是什么",
+    "difficulty": "专项练习",
+    "question": "系统调用陷入内核的直接原因通常是什么？",
+    "options": [
+      "外部定时器到期",
+      "执行陷入指令",
+      "鼠标移动",
+      "网络断线"
+    ],
+    "answer": 1,
+    "explanation": "用户程序主动执行指定指令进入内核入口。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2017-25",
+    "revisionOf": "q-2017-25",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": "memory-partition",
+    "source": "考点改编练习",
+    "topic": "按地址递增排列空闲区100、60、80",
+    "difficulty": "专项练习",
+    "question": "按地址递增排列空闲区100、60、80，申请55，最佳适应选多大分区？",
+    "options": [
+      "80",
+      "60",
+      "55",
+      "100"
+    ],
+    "answer": 1,
+    "explanation": "能容纳请求且剩余最少的是60，余5。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2017-26",
+    "revisionOf": "q-2017-26",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "簇大小8KiB",
+    "difficulty": "专项练习",
+    "question": "簇大小8KiB，单个17KiB文件末簇浪费多少KiB？",
+    "options": [
+      "3",
+      "8",
+      "1",
+      "7"
+    ],
+    "answer": 3,
+    "explanation": "需3簇共24KiB，减去17KiB。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2017-27",
+    "revisionOf": "q-2017-27",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": "scheduling",
+    "source": "考点改编练习",
+    "topic": "时间片轮转中时间片远大于所有进程所需时间时",
+    "difficulty": "专项练习",
+    "question": "时间片轮转中时间片远大于所有进程所需时间时，效果接近哪种调度？",
+    "options": [
+      "FCFS",
+      "最短剩余时间",
+      "SJF",
+      "多级反馈"
+    ],
+    "answer": 0,
+    "explanation": "每个进程一次运行即可完成，无需回到队尾。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2017-29",
+    "revisionOf": "q-2017-29",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "建立文件系统根目录和空闲空间信息属于什么操作",
+    "difficulty": "专项练习",
+    "question": "建立文件系统根目录和空闲空间信息属于什么操作？",
+    "options": [
+      "磁头归零",
+      "机械寻道",
+      "页面换入",
+      "逻辑格式化"
+    ],
+    "answer": 3,
+    "explanation": "高级格式化建立文件系统的管理结构。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2017-30",
+    "revisionOf": "q-2017-30",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "Unix普通文件权限640中",
+    "difficulty": "专项练习",
+    "question": "Unix普通文件权限640中，同组非所有者拥有什么权限？",
+    "options": [
+      "读写",
+      "无权限",
+      "只读",
+      "只执行"
+    ],
+    "answer": 2,
+    "explanation": "中间数字4对应读权限，未开启写和执行位。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2017-31",
+    "revisionOf": "q-2017-31",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "普通文件有两个硬链接",
+    "difficulty": "专项练习",
+    "question": "普通文件有两个硬链接，删除一个目录项后链接计数为？",
+    "options": [
+      "0",
+      "2",
+      "1",
+      "3"
+    ],
+    "answer": 2,
+    "explanation": "删除一个名字只减少一次引用，另一个名字仍有效。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2017-32",
+    "revisionOf": "q-2017-32",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "磁盘寻道5ms、旋转等待4ms、传输1ms",
+    "difficulty": "专项练习",
+    "question": "磁盘寻道5ms、旋转等待4ms、传输1ms，无排队时总耗时多少ms？",
+    "options": [
+      "20",
+      "10",
+      "5",
+      "9"
+    ],
+    "answer": 1,
+    "explanation": "三段时间依次发生，直接相加。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2017-33",
+    "revisionOf": "q-2017-33",
+    "courseId": "networks",
+    "courseName": "计算机网络",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "应用数据960字节",
+    "difficulty": "专项练习",
+    "question": "应用数据960字节，封装后共1000字节，有效载荷占比为？",
+    "options": [
+      "90%",
+      "4%",
+      "96%",
+      "40%"
+    ],
+    "answer": 2,
+    "explanation": "应用数据长度除以总长度为0.96。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2017-34",
+    "revisionOf": "q-2017-34",
+    "courseId": "networks",
+    "courseName": "计算机网络",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "理想无噪声3kHz低通信道",
+    "difficulty": "专项练习",
+    "question": "理想无噪声3kHz低通信道，4种码元，奈奎斯特极限为多少kbit/s？",
+    "options": [
+      "6",
+      "12",
+      "24",
+      "3"
+    ],
+    "answer": 1,
+    "explanation": "每秒最多6000码元，每码元携带2比特。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2017-35",
+    "revisionOf": "q-2017-35",
+    "courseId": "networks",
+    "courseName": "计算机网络",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "用交换机划分VLAN主要划分了什么",
+    "difficulty": "专项练习",
+    "question": "用交换机划分VLAN主要划分了什么？",
+    "options": [
+      "IP报文长度",
+      "TCP窗口",
+      "时钟周期",
+      "广播域"
+    ],
+    "answer": 3,
+    "explanation": "二层广播默认在本VLAN内传播。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2017-37",
+    "revisionOf": "q-2017-37",
+    "courseId": "networks",
+    "courseName": "计算机网络",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "BGP会话使用哪种传输层协议",
+    "difficulty": "专项练习",
+    "question": "BGP会话使用哪种传输层协议？",
+    "options": [
+      "ICMP",
+      "UDP",
+      "TCP",
+      "ARP"
+    ],
+    "answer": 2,
+    "explanation": "BGP使用TCP的可靠字节流交换路由信息。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2017-38",
+    "revisionOf": "q-2017-38",
+    "courseId": "networks",
+    "courseName": "计算机网络",
+    "experimentId": "ip-subnet",
+    "source": "考点改编练习",
+    "topic": "将/16等分为128个子网",
+    "difficulty": "专项练习",
+    "question": "将/16等分为128个子网，新前缀长度为？",
+    "options": [
+      "23",
+      "25",
+      "24",
+      "22"
+    ],
+    "answer": 0,
+    "explanation": "128为2的7次方，前缀增加7位。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2017-40",
+    "revisionOf": "q-2017-40",
+    "courseId": "networks",
+    "courseName": "计算机网络",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "FTP主动与被动模式的默认控制连接服务器端口都是多少",
+    "difficulty": "专项练习",
+    "question": "FTP主动与被动模式的默认控制连接服务器端口都是多少？",
+    "options": [
+      "21",
+      "23",
+      "80",
       "20"
     ],
     "answer": 0,
-    "explanation": "2017年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
+    "explanation": "模式影响数据连接的建立，控制连接默认使用21端口。",
+    "labTip": ""
   },
   {
-    "id": "q-2017-31",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "process-sync",
-    "source": "2017年 408 统考真题 第31题",
-    "year": 2017,
-    "topic": "操作系统核心时序机理",
-    "difficulty": "高频真题",
-    "question": "若文件fl的硬链接为位，两个进程分别打开fl和位，获得对应的文件描述符为fdl 和fd2, 则下列叙述中，正确的是 I. fl和位的读写指针位置保持相同 II. fl和位共享同一个内存索引结点 III. fdl和fd2分别指向各自的用户打开文件表中的一项",
-    "options": [
-      "仅III",
-      "仅II、III",
-      "仅I、II",
-      "I、II和III"
-    ],
-    "answer": 0,
-    "explanation": "2017年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2017-32",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "process-sync",
-    "source": "2017年 408 统考真题 第32题",
-    "year": 2017,
-    "topic": "操作系统核心时序机理",
-    "difficulty": "高频真题",
-    "question": "系统将数据从磁盘读到内存的过程包括以下操作： (DDMA控制器发出中断请求 ＠初始化OMA控制器并启动磁盘 ＠从磁盘传输一块数据到内存缓冲区 ＠执行\"OMA结束 ” 中断服务程序 正确的执行顺序是",
-    "options": [
-      "@-CD-@-@",
-      "@-@-CD-@",
-      "@-CD-@-@",
-      "CD-@-@-@"
-    ],
-    "answer": 0,
-    "explanation": "2017年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2017-33",
-    "courseId": "computer-network",
-    "courseName": "计算机网络",
-    "experimentId": "dns-resolution",
-    "source": "2017年 408 统考真题 第33题",
-    "year": 2017,
-    "topic": "DNS 递归与迭代分层解析沙盒",
-    "difficulty": "高频真题",
-    "question": "假设OSI参考模型的应用层欲发送400B的数据（无拆分），除物理层和应用层之外， 其他各层在封装POU时均引入20B的额外开销，则应用层数据传输效率约为 。",
-    "options": [
-      "80%",
-      "83%",
-      "87%",
-      "91%"
-    ],
-    "answer": 0,
-    "explanation": "2017年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2017-34",
-    "courseId": "computer-network",
-    "courseName": "计算机网络",
-    "experimentId": "dns-resolution",
-    "source": "2017年 408 统考真题 第34题",
-    "year": 2017,
-    "topic": "DNS 递归与迭代分层解析沙盒",
-    "difficulty": "高频真题",
-    "question": "若信道在无噪声情况下的极限数据传输速率不小于信噪比为30dB条件下的极限数据 传输速率，则信号状态数至少是一——° 2017年计算机408统考真题 第 4 页，共 8 页",
-    "options": [
-      "4",
-      "8",
-      "16",
-      "32"
-    ],
-    "answer": 0,
-    "explanation": "2017年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2017-35",
-    "courseId": "computer-network",
-    "courseName": "计算机网络",
-    "experimentId": "dns-resolution",
-    "source": "2017年 408 统考真题 第35题",
-    "year": 2017,
-    "topic": "DNS 递归与迭代分层解析沙盒",
-    "difficulty": "高频真题",
-    "question": "在下图所示的网络中，若主机H 发送一个封装访问Internet 的IP分组的IEEE 802.11 数据帧F, 则帧F 的地址l、地址2 和地址3 分别是 。 g一二L-.G 0\u001712-34-¼-m>c 00-12-34-56-78-9a 00-12-34-56-78-9b",
-    "options": [
-      "00-12-34-56-78-9a, 00-12-34-56-78-9b, 00-12-34-56-78-9c",
-      "00-12-34-56-78-9b, 00-12-34-56-78-9a, 00-12-34-56-78-9c",
-      "00-12-34-56-78-%, 00-12-34-56-78-9c, 00-12-34-56-78-9a",
-      "00-12-34-56-78-9a, 00-12-34-56-78-9c, 00-12-34-56-78-9b"
-    ],
-    "answer": 0,
-    "explanation": "2017年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2017-37",
-    "courseId": "computer-network",
-    "courseName": "计算机网络",
-    "experimentId": "ip-subnet",
-    "source": "2017年 408 统考真题 第37题",
-    "year": 2017,
-    "topic": "IP 子网掩码与 CIDR 超网编址",
-    "difficulty": "高频真题",
-    "question": "直接封装RIP、OSPF、BGP报文的协议分别是 。 D. 255.255.255.255",
-    "options": [
-      "TCP、UDP、IP",
-      "TCP、IP、UDP",
-      "UDP、TCP、IP",
-      "UDP、IP、TCP"
-    ],
-    "answer": 0,
-    "explanation": "2017年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2017-38",
-    "courseId": "computer-network",
-    "courseName": "计算机网络",
-    "experimentId": "ip-subnet",
-    "source": "2017年 408 统考真题 第38题",
-    "year": 2017,
-    "topic": "IP 子网掩码与 CIDR 超网编址",
-    "difficulty": "高频真题",
-    "question": "若将网络21.3.0.0/16 划分为128 个规模相同的子网，则每个子网可分配的最大IP地址 个数是 。",
-    "options": [
-      "24",
-      "256",
-      "510",
-      "512"
-    ],
-    "answer": 0,
-    "explanation": "2017年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2017-40",
-    "courseId": "computer-network",
-    "courseName": "计算机网络",
-    "experimentId": "dns-resolution",
-    "source": "2017年 408 统考真题 第40题",
-    "year": 2017,
-    "topic": "DNS 递归与迭代分层解析沙盒",
-    "difficulty": "高频真题",
-    "question": "下列关于FTP协议的叙述中，错误的是",
-    "options": [
-      "数据连接在每次数据传输完毕后就关闭",
-      "控制连接在整个会话期间保持打开状态",
-      "服务器与客户端的TCP20 端口建立数据连接",
-      "客户端与服务器的TCP21 端口建立控制连接"
-    ],
-    "answer": 0,
-    "explanation": "2017年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-01",
-    "courseId": "data-structure",
+    "id": "practice-2014-01",
+    "revisionOf": "q-2014-01",
+    "courseId": "data-structures",
     "courseName": "数据结构与算法",
-    "experimentId": "tree-traversal",
-    "source": "2014年 408 统考真题 第1题",
-    "year": 2014,
-    "topic": "数据结构与经典算法",
-    "difficulty": "高频真题",
-    "question": "下列程序段的时间复杂度是 。 count=O; for (k=l; k<i=n;.k*=2) for (j=l; j<=n; j++) count++;",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "外层循环n次",
+    "difficulty": "专项练习",
+    "question": "外层循环n次，内层每次从1倍增至不小于n，总时间量级为？",
     "options": [
-      "O(log2n)",
-      "O(n)",
-      "O(nlog2n)",
-      "O(n2)"
+      "Θ(n)",
+      "Θ(n²)",
+      "Θ(log₂n)",
+      "Θ(nlog₂n)"
     ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
+    "answer": 3,
+    "explanation": "每轮倍增约log₂n次，再乘外层次数。",
+    "labTip": ""
   },
   {
-    "id": "q-2014-02",
-    "courseId": "data-structure",
+    "id": "practice-2014-02",
+    "revisionOf": "q-2014-02",
+    "courseId": "data-structures",
+    "courseName": "数据结构与算法",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "表达式a+b×c对应的后缀式是",
+    "difficulty": "专项练习",
+    "question": "表达式a+b×c对应的后缀式是？",
+    "options": [
+      "ab+c×",
+      "+a×bc",
+      "abc×+",
+      "ab×c+"
+    ],
+    "answer": 2,
+    "explanation": "乘法优先构成bc×，最后执行加法。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2014-03",
+    "revisionOf": "q-2014-03",
+    "courseId": "data-structures",
     "courseName": "数据结构与算法",
     "experimentId": "stack-queue",
-    "source": "2014年 408 统考真题 第2题",
-    "year": 2014,
-    "topic": "栈与队列微观时序操作仿真",
-    "difficulty": "高频真题",
-    "question": "假设栈初始为空，将中缀表达式 alb+(c*d-e*f)/g 转换为等价的后缀表达式的过程中， 当扫描到f 时，栈中的元素依次是 。",
-    "options": [
-      "+ (* -",
-      "+ (- *",
-      "I+ (* - *",
-      "I+ - *"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-03",
-    "courseId": "data-structure",
-    "courseName": "数据结构与算法",
-    "experimentId": "stack-queue",
-    "source": "2014年 408 统考真题 第3题",
-    "year": 2014,
-    "topic": "栈与队列微观时序操作仿真",
-    "difficulty": "高频真题",
-    "question": "循环队列放在一维数组A[O…M-1] 中， endl 指向队头元素， end2 指向队尾元素的后一 个位置假设队列两端均可进行入队和出队操作，队列中最多能容纳M-1 个元素。初始时为空。 下列判断队空和队满的条件中，平确的是 。",
-    "options": [
-      "队空：end 1 == end2; 队满：endl == (end2 + 1) mod M",
-      "队空：endl = end2; 队满：end2 = (endl + 1) mod (M- 1)",
-      "队空：erid2 = (endl + 1) mod M; 队满：endl = (end2 + 1) mod M",
-      "队空：endl = (end2 + 1) mod M; 队满：end2 = (endl + 1) mod (M-1)"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-04",
-    "courseId": "data-structure",
-    "courseName": "数据结构与算法",
-    "experimentId": "tree-traversal",
-    "source": "2014年 408 统考真题 第4题",
-    "year": 2014,
-    "topic": "二叉树多维遍历与平衡树旋转",
-    "difficulty": "高频真题",
-    "question": "若对如下的二叉树进行中序线索化，则结点x 的左、右线索指向的结点分别是 。",
-    "options": [
-      "e 、 c",
-      "e 、 a",
-      "d 、 c",
-      "b 、 a"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-05",
-    "courseId": "data-structure",
-    "courseName": "数据结构与算法",
-    "experimentId": "tree-traversal",
-    "source": "2014年 408 统考真题 第5题",
-    "year": 2014,
-    "topic": "二叉树多维遍历与平衡树旋转",
-    "difficulty": "高频真题",
-    "question": "将森林F 转换为对应的二叉树T, F 中叶结点的个数等千",
-    "options": [
-      "T 中叶结点的个数",
-      "T 中度为 l 的结点个数",
-      "T 中左孩子指针为空的结点个数",
-      "T 中右孩子指针为空的结点个数"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-06",
-    "courseId": "data-structure",
-    "courseName": "数据结构与算法",
-    "experimentId": "tree-traversal",
-    "source": "2014年 408 统考真题 第6题",
-    "year": 2014,
-    "topic": "数据结构与经典算法",
-    "difficulty": "高频真题",
-    "question": "5 个字符有如下4 种编码方案，不是前缀编码的是",
-    "options": [
-      "01 0000 0001 001 1",
-      "011, 000, 001, 010, 1",
-      "000, 001, 010, 011, 100",
-      "0, 100, 110, 1110, 1100"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-07",
-    "courseId": "data-structure",
-    "courseName": "数据结构与算法",
-    "experimentId": "dijkstra",
-    "source": "2014年 408 统考真题 第7题",
-    "year": 2014,
-    "topic": "Dijkstra 最短路径与图算法推演",
-    "difficulty": "高频真题",
-    "question": "对如下所示的有向图进行拓扑排序，得到的拓扑序列可能是 2014年计算机408统考真题 第 1 页，共 7 页",
-    "options": [
-      "3, 1, 2, 4, 5, 6",
-      "3,1,2,4,6,5",
-      "3,1,4,2,5,6",
-      "3,1,4,2,6,5"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-09",
-    "courseId": "data-structure",
-    "courseName": "数据结构与算法",
-    "experimentId": "bplus-tree",
-    "source": "2014年 408 统考真题 第9题",
-    "year": 2014,
-    "topic": "B+树多路平衡查找与外存索引",
-    "difficulty": "高频真题",
-    "question": "在一棵具有15个关键字的4阶B树中，含关键字的结点个数最多是 。",
+    "source": "考点改编练习",
+    "topic": "循环队列长10",
+    "difficulty": "专项练习",
+    "question": "循环队列长10，front指向首项为8，rear指向下一空位为3，留一空位时队长为？",
     "options": [
       "5",
-      "6",
-      "10",
-      "15"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-10",
-    "courseId": "data-structure",
-    "courseName": "数据结构与算法",
-    "experimentId": "sorting",
-    "source": "2014年 408 统考真题 第10题",
-    "year": 2014,
-    "topic": "经典排序算法时空复杂度比对沙盒",
-    "difficulty": "高频真题",
-    "question": "用希尔排序方法对一个数据序列进行排序时，若第1趟排序结果为9,1, 4, 13, 7, 8, 20, 23, 15, 则该趟排序采用的增量（间隔）可能是 。",
-    "options": [
-      "2",
-      "3",
-      "4",
-      "5"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-11",
-    "courseId": "data-structure",
-    "courseName": "数据结构与算法",
-    "experimentId": "sorting",
-    "source": "2014年 408 统考真题 第11题",
-    "year": 2014,
-    "topic": "经典排序算法时空复杂度比对沙盒",
-    "difficulty": "高频真题",
-    "question": "下列选项中，不可能是快速排序第2趟排序结果的是 。",
-    "options": [
-      "2, 3, 5, 4, 6, 7, 9",
-      "2, 7, 5, 6, 4, 3, 9",
-      "3, 2, 5, 4, 7, 6, 9",
-      "4, 2, 3, 5, 7, 6, 9"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-12",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "cpu-pipeline",
-    "source": "2014年 408 统考真题 第12题",
-    "year": 2014,
-    "topic": "计算机体系结构微架构核心",
-    "difficulty": "高频真题",
-    "question": "程序P在机器M上的执行时间是20秒，编译优化后，P 执行的指令数减少到原来的 70%, 而CPI 增加到原来的1.2倍，则P在M上的执行时间是 。",
-    "options": [
-      "8.4秒",
-      "11.7秒",
-      "14秒",
-      "16.8秒"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-13",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "number-representation",
-    "source": "2014年 408 统考真题 第13题",
-    "year": 2014,
-    "topic": "IEEE 754 浮点与数值表示",
-    "difficulty": "高频真题",
-    "question": "若X= 103, y = -25, 则下列表达式采用8位定点补码运算实现时，会发生溢出的是 。",
-    "options": [
-      "x+y",
-      "-x+y",
-      "x- y",
-      "-x-y"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-14",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "number-representation",
-    "source": "2014年 408 统考真题 第14题",
-    "year": 2014,
-    "topic": "IEEE 754 浮点与数值表示",
-    "difficulty": "高频真题",
-    "question": "float型数据常用IEEE754单精度浮点格式表示。假设两个float型变量x和y分别存 放在32位寄存器f, 和f2中，若(f1)=CC90 OOOOH, (f2)= BOCO OOOOH, 则x和y之间的关系为一。",
-    "options": [
-      "x<y且符号相同 .",
-      "x<y且符号不同",
-      "x>y且符号相同 ·",
-      "x>y且符号不同"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-15",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "number-representation",
-    "source": "2014年 408 统考真题 第15题",
-    "year": 2014,
-    "topic": "IEEE 754 浮点与数值表示",
-    "difficulty": "高频真题",
-    "question": "某容量为256MB 的存储器由若干4Mx8位的DRAM芯片构成，该DRAM芯片的地 址引脚和数据引脚总数是 。",
-    "options": [
-      "19",
-      "22",
-      "30",
-      "36"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-17",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "instruction-cycle",
-    "source": "2014年 408 统考真题 第17题",
-    "year": 2014,
-    "topic": "指令周期时序打拍与总线控制",
-    "difficulty": "高频真题",
-    "question": "某计算机有16个通用寄存器，采用32位定长指令字，操作码字段（含寻址方式位） 为8位，Store指令的源操作数和目的操作数分别采用寄存器直接寻址和基址寻址方式。若基址 寄存器可使用任一通用寄存器，且偏移量用补码表示，则Store 指令中偏移量的取值范围 定",
-    "options": [
-      "-32768-+32767",
-      "-32767-+32768",
-      "-65536-+65535",
-      "-65535-+65536"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-18",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "instruction-cycle",
-    "source": "2014年 408 统考真题 第18题",
-    "year": 2014,
-    "topic": "指令周期时序打拍与总线控制",
-    "difficulty": "高频真题",
-    "question": "某计算机采用微程序控制器，共有32条指令，公共的取指令微程序包含2条微指令， 各指令对应的微程序平均由4条微指令组成，采用断定法（下地址字段法）确定下条微指令地 2014年计算机408统考真题 第 2 页，共 7 页 址，则微指令中下地址字段的位数至少是 。",
-    "options": [
-      "5",
-      "6",
       "8",
-      "9"
+      "7",
+      "3"
     ],
     "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
+    "explanation": "按环形距离计算，(3−8+10)对10取余为5。",
+    "labTip": "可对照相关实验观察这一原理。"
   },
   {
-    "id": "q-2014-19",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "instruction-cycle",
-    "source": "2014年 408 统考真题 第19题",
-    "year": 2014,
-    "topic": "指令周期时序打拍与总线控制",
-    "difficulty": "高频真题",
-    "question": "某同步总线采用数据线和地址线复用方式，其中地址／数据线有32根，总线时钟频率 为66MHz, 每个时钟周期传送两次数据（上升沿和下降沿各传送一次数据），该总线的最大数 据传输率（总线带宽）是 。",
-    "options": [
-      "132MB/s",
-      "264MB/s",
-      "528MB/s",
-      "1056MB/s"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-20",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "instruction-cycle",
-    "source": "2014年 408 统考真题 第20题",
-    "year": 2014,
-    "topic": "指令周期时序打拍与总线控制",
-    "difficulty": "高频真题",
-    "question": "一次总线事务中，主设备只需给出一个首地址，从设备就能从首地址开始的若干连续 单元读出或写入多个数据。这种总线事务方式称为 。",
-    "options": [
-      "并行传输",
-      "串行传输",
-      "突发传输",
-      "同步传输"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-21",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "cpu-pipeline",
-    "source": "2014年 408 统考真题 第21题",
-    "year": 2014,
-    "topic": "计算机体系结构微架构核心",
-    "difficulty": "高频真题",
-    "question": "下列有关l/0接口的叙述中，错误的是 。",
-    "options": [
-      "状态端口和控制端口可以合用同一个寄存器",
-      "VO接口中CPU可访问的寄存器称为1/0端口",
-      "采用独立编址方式时，1/0端口地址和主存地址可能相同",
-      "采用统一编址方式时，CPU不能用访存指令访问VO端口"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-23",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "scheduling",
-    "source": "2014年 408 统考真题 第23题",
-    "year": 2014,
-    "topic": "CPU 进程调度算法模拟器",
-    "difficulty": "高频真题",
-    "question": "下列调度算法中，不可能导致饥饿现象的是 。",
-    "options": [
-      "时间片轮转",
-      "静态优先数调度",
-      "非抢占式短作业优先",
-      "抢占式短作业优先"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-24",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "deadlock",
-    "source": "2014年 408 统考真题 第24题",
-    "year": 2014,
-    "topic": "死锁避免与银行家算法拓扑",
-    "difficulty": "高频真题",
-    "question": "某系统有n台互斥使用的同类设备，三个并发进程分别需要3、4、5台设备，可确保 系统不发生死锁的设备数n最小为 。",
-    "options": [
-      "9",
-      "10",
-      "11",
-      "12"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-26",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "process-sync",
-    "source": "2014年 408 统考真题 第26题",
-    "year": 2014,
-    "topic": "操作系统核心时序机理",
-    "difficulty": "高频真题",
-    "question": "一个进程的读磁盘操作完成后，操作系统针对该进程必做的是 。",
-    "options": [
-      "修改进程状态为就绪态",
-      "降低进程优先级",
-      "给进程分配用户内存空间",
-      "增加进程时间片大小"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-27",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "process-sync",
-    "source": "2014年 408 统考真题 第27题",
-    "year": 2014,
-    "topic": "操作系统核心时序机理",
-    "difficulty": "高频真题",
-    "question": "现有 一个容量为10GB的磁盘分区，磁盘空间以簇(Cluster)为单位进行分配，簇的 大小为4KB, 若采用位图法管理该分区的空闲空间，即用一位(bit)标识一个簇是否被分配， 则存放该位图所需簇的个数为 。",
-    "options": [
-      "80",
-      "320",
-      "80K",
-      "320K"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-28",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "page-replacement",
-    "source": "2014年 408 统考真题 第28题",
-    "year": 2014,
-    "topic": "虚拟存储分页与页面置换算法",
-    "difficulty": "高频真题",
-    "question": "下列措施中，能加快虚实地址转换的是 。 I. 增大块表(TLB)容量 II. 让页表常驻内存 III. 增大交换区(swap)",
-    "options": [
-      "仅I",
-      "仅II",
-      "仅I、II",
-      "仅II、III"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-29",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "process-sync",
-    "source": "2014年 408 统考真题 第29题",
-    "year": 2014,
-    "topic": "操作系统核心时序机理",
-    "difficulty": "高频真题",
-    "question": "在一个文件被用户进程首次打开的过程中，操作系统需要做的是 。",
-    "options": [
-      "将文件内容读到内存中",
-      "将文件控制块读到内存中",
-      "修改文件控制块中的读写权限",
-      "将文件的数据缓冲区首指针返回给用户进程"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-30",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "page-replacement",
-    "source": "2014年 408 统考真题 第30题",
-    "year": 2014,
-    "topic": "虚拟存储分页与页面置换算法",
-    "difficulty": "高频真题",
-    "question": "在页式虚拟存储管理系统中，采用某些页面置换算法，会出现Belady异常现象，即进 程的缺页次数会随着分配给该进程的页框个数的增加而增加。下列算法中，可能出现Belady异 2014年计算机408统考真题 第 3 页，共 7 页 常现象的是 。 I. LRU算法 II. FIFO算法 III. OPT算法",
-    "options": [
-      "仅II",
-      "仅I、II",
-      "仅I、III",
-      "仅II、III"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-31",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "process-sync",
-    "source": "2014年 408 统考真题 第31题",
-    "year": 2014,
-    "topic": "操作系统核心时序机理",
-    "difficulty": "高频真题",
-    "question": "下列关于管道(Pipe)通信的叙述中，正确的是 。",
-    "options": [
-      "一个管道可实现双向数据传输",
-      "管道的容量仅受磁盘容量大小限制",
-      "进程对管道进行读操作和写操作都可能被阻塞",
-      "一个管道只能有一个读进程或一个写进程对其操作"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-32",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "page-replacement",
-    "source": "2014年 408 统考真题 第32题",
-    "year": 2014,
-    "topic": "虚拟存储分页与页面置换算法",
-    "difficulty": "高频真题",
-    "question": "下列选项中，属于多级页表优点的是 。",
-    "options": [
-      "加快地址变换速度",
-      "减少缺页中断次数",
-      "减少页表项所占字节数",
-      "减少页表所占的连续内存空间"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-33",
-    "courseId": "computer-network",
-    "courseName": "计算机网络",
-    "experimentId": "dns-resolution",
-    "source": "2014年 408 统考真题 第33题",
-    "year": 2014,
-    "topic": "DNS 递归与迭代分层解析沙盒",
-    "difficulty": "高频真题",
-    "question": "在OSI参考模型中，直接为会话层提供服务的是 。",
-    "options": [
-      "应用层",
-      "表示层",
-      "传输层",
-      "网络层"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-34",
-    "courseId": "computer-network",
-    "courseName": "计算机网络",
-    "experimentId": "tcp-connection",
-    "source": "2014年 408 统考真题 第34题",
-    "year": 2014,
-    "topic": "TCP 全双工三次握手与四次挥手时序",
-    "difficulty": "高频真题",
-    "question": "某以太网拓扑及交换机当前转发表如下图所示，主机OO-el-dS-00-23-al 向主机 00-e l -dS-00-23-c 1发送l个数据帧，主机OO-el-d5-00-23-cl收到该帧后，向主机00-e1-dS-00-23-a 1 发送1个确认帧，交换机对这两个帧的转发端口分别是 交换机 目的地址 端口 00-e l-d5-00-23-b I 2 00-e 1-dS-00-23-al OO-el-dS-00-23-bl 00-e l-dS-00-23-c 1",
-    "options": [
-      "{3}禾廿{1}",
-      "{2, 3}禾日{1}",
-      "{2,3}禾D{1, 2}",
-      "{ 1, 2, 3}禾D{l}"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-35",
-    "courseId": "computer-network",
-    "courseName": "计算机网络",
-    "experimentId": "dns-resolution",
-    "source": "2014年 408 统考真题 第35题",
-    "year": 2014,
-    "topic": "DNS 递归与迭代分层解析沙盒",
-    "difficulty": "高频真题",
-    "question": "下列因素中，不会影响信道数据传输速率的是 。",
-    "options": [
-      "信噪比",
-      "频率宽带",
-      "调制速率",
-      "信号传播速度"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-36",
-    "courseId": "computer-network",
-    "courseName": "计算机网络",
-    "experimentId": "sliding-window",
-    "source": "2014年 408 统考真题 第36题",
-    "year": 2014,
-    "topic": "滑动窗口协议与拥塞控制动态曲线",
-    "difficulty": "高频真题",
-    "question": "主机甲与主机乙之间使用后退N帧协议CGBN)传输数据，甲的发送窗口尺寸为1000, 数据帧长为1000字节，信道带宽为lOOMbps, 乙每收到一个数据帧立即利用一个短帧（忽略其 传输延迟）进行确认，若甲、乙之间的单向传播延迟是50ms, 则甲可以达到的最大平均数据传 输速率约为",
-    "options": [
-      "lOMbps",
-      "20Mbps",
-      "80Mbps",
-      "lOOMbps"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-37",
-    "courseId": "computer-network",
-    "courseName": "计算机网络",
-    "experimentId": "dns-resolution",
-    "source": "2014年 408 统考真题 第37题",
-    "year": 2014,
-    "topic": "DNS 递归与迭代分层解析沙盒",
-    "difficulty": "高频真题",
-    "question": "站点A、B、C通过CDMA共享链路，A、B、C的码片序列(chipping sequence) 分 别是(1,1, I, 1)、(1,-I, I, -1)和(1,I, -1, -1)。若C从链路上收到的序列是(2,0, 2, 0, 0, -2, 0, -2, 0, 2, 0, 2), 则C收到A发送的数据是 。",
-    "options": [
-      "000",
-      "101",
-      "110",
-      "111"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2014-40",
-    "courseId": "computer-network",
-    "courseName": "计算机网络",
-    "experimentId": "dns-resolution",
-    "source": "2014年 408 统考真题 第40题",
-    "year": 2014,
-    "topic": "DNS 递归与迭代分层解析沙盒",
-    "difficulty": "高频真题",
-    "question": "使用浏览器访问某大学Web网站主页时，不可能使用到的协议是 。",
-    "options": [
-      "PPP",
-      "ARP",
-      "UDP",
-      "SMTP"
-    ],
-    "answer": 0,
-    "explanation": "2014年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2012-09",
-    "courseId": "data-structure",
+    "id": "practice-2014-04",
+    "revisionOf": "q-2014-04",
+    "courseId": "data-structures",
     "courseName": "数据结构与算法",
-    "experimentId": "dijkstra",
-    "source": "2012年 408 统考真题 第9题",
-    "year": 2012,
-    "topic": "Dijkstra 最短路径与图算法推演",
-    "difficulty": "高频真题",
-    "question": "已知一棵3阶B-树，如下图所示。删除关键字78得到一棵新B-树，其最右叶结点中 的关键字是 。 10",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "中序线索树中",
+    "difficulty": "专项练习",
+    "question": "中序线索树中，空右指针改为指向谁的线索？",
     "options": [
-      "60",
-      "60 62",
-      "62,65",
-      "65"
+      "中序后继",
+      "根结点",
+      "左孩子",
+      "中序前驱"
     ],
     "answer": 0,
-    "explanation": "2012年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
+    "explanation": "左空指针指向前驱，右空指针指向后继。",
+    "labTip": ""
   },
   {
-    "id": "q-2012-10",
-    "courseId": "data-structure",
+    "id": "practice-2014-05",
+    "revisionOf": "q-2014-05",
+    "courseId": "data-structures",
     "courseName": "数据结构与算法",
-    "experimentId": "sorting",
-    "source": "2012年 408 统考真题 第10题",
-    "year": 2012,
-    "topic": "经典排序算法时空复杂度比对沙盒",
-    "difficulty": "高频真题",
-    "question": "在内部排序过程中，对尚未确定最终位置的所有元素进行一遍处理称为一趟排序。下 列排序方法中，每一趟排序结束都至少能够确定一个元素最终位置的方法是 。 是 I. 简单选择排序 II. 希尔排序 III. 快速排序 IV. 堆排序 v. 二路归并排序",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "森林以左孩子右兄弟表示",
+    "difficulty": "专项练习",
+    "question": "森林以左孩子右兄弟表示，原森林的叶结点一定缺少哪种指针目标？",
     "options": [
-      "仅I、III、IV",
-      "仅I 、III 、V",
-      "仅II 、III 、IV",
-      "仅III 、IV 、V"
+      "右孩子",
+      "兄弟",
+      "双亲",
+      "左孩子"
     ],
-    "answer": 0,
-    "explanation": "2012年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
+    "answer": 3,
+    "explanation": "原树无孩子就没有第一个孩子，因此左指针为空。",
+    "labTip": ""
   },
   {
-    "id": "q-2012-11",
-    "courseId": "data-structure",
+    "id": "practice-2014-06",
+    "revisionOf": "q-2014-06",
+    "courseId": "data-structures",
     "courseName": "数据结构与算法",
-    "experimentId": "sorting",
-    "source": "2012年 408 统考真题 第11题",
-    "year": 2012,
-    "topic": "经典排序算法时空复杂度比对沙盒",
-    "difficulty": "高频真题",
-    "question": "对一待排序序列分别进行折半插入排序和直接插入排序，两者之间可能的不同之处",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "已有前缀码0、10、110",
+    "difficulty": "专项练习",
+    "question": "已有前缀码0、10、110，再加入哪个码仍满足前缀条件？",
     "options": [
-      "排序的总趟数",
-      "元素的移动次数",
-      "使用辅助空间的数量",
-      "元素之间的比较次数"
+      "111",
+      "1",
+      "01",
+      "1100"
     ],
     "answer": 0,
-    "explanation": "2012年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
+    "explanation": "111既没有现有码作为前缀，也不构成现有码前缀。",
+    "labTip": ""
   },
   {
-    "id": "q-2012-12",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "cpu-pipeline",
-    "source": "2012年 408 统考真题 第12题",
-    "year": 2012,
-    "topic": "计算机体系结构微架构核心",
-    "difficulty": "高频真题",
-    "question": "假定基准程序A在某计算机上的运行时间为100秒，其中90秒为CPU时间，其余为 1/0时间。若CPU速度提高50%, 1/0速度不变，则运行基准程序A所耗费的时间是 。",
-    "options": [
-      "55s",
-      "60s",
-      "65s",
-      "70s"
-    ],
-    "answer": 0,
-    "explanation": "2012年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2012-13",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "cpu-pipeline",
-    "source": "2012年 408 统考真题 第13题",
-    "year": 2012,
-    "topic": "计算机体系结构微架构核心",
-    "difficulty": "高频真题",
-    "question": "假定编译器规定int和short型长度分别为32位和16位，执行下列C语言语句： unsigne!d sho工t x=65530; urii:i:i,gped . inl;. ·Y\": 幻 得到y的机器数为 。",
-    "options": [
-      "0000 7FFAH 气",
-      "0000 FFFAH",
-      "FFFF 7FFAH",
-      "FFFF FFFAH"
-    ],
-    "answer": 0,
-    "explanation": "2012年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2012-14",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "number-representation",
-    "source": "2012年 408 统考真题 第14题",
-    "year": 2012,
-    "topic": "IEEE 754 浮点与数值表示",
-    "difficulty": "高频真题",
-    "question": "float类型（即IEEE 754单精度浮点数格式）能表示的最大正整数是 。",
-    "options": [
-      "i126_2103",
-      "i121 i104",
-      "i121_i103",
-      "i12s i104"
-    ],
-    "answer": 0,
-    "explanation": "2012年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2012-15",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "cpu-pipeline",
-    "source": "2012年 408 统考真题 第15题",
-    "year": 2012,
-    "topic": "计算机体系结构微架构核心",
-    "difficulty": "高频真题",
-    "question": "某计算机存储器按字节编址，采用小端方式存放数据。假定编译器规定int型和short 型长度分别为32位和16位，并且数据按边界对齐存储。某C语言程序段如下： st工uct{ int a; cha工 b; sho工t c; } record; recerd.a=273; 若record变量的首地址为OxC008, 则地址OxC008中内容及record.c的地址分别为 。",
-    "options": [
-      "OxOO 、OxCOOD",
-      "OxOO、OxCOOE 2012年计算机408统考真题 第 2 页，共 8 页",
-      "Oxll、OxCOOD",
-      "Oxll、OxCOOE"
-    ],
-    "answer": 0,
-    "explanation": "2012年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2012-16",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "cpu-pipeline",
-    "source": "2012年 408 统考真题 第16题",
-    "year": 2012,
-    "topic": "计算机体系结构微架构核心",
-    "difficulty": "高频真题",
-    "question": "下列关于闪存CFlash Memory)的叙述中，错误的是 。",
-    "options": [
-      "信息可读可写，并且读、写速度一样快",
-      "存储元由MOS管组成，是一种半导体存储器",
-      "掉电后信息不丢失，是一种非易失性存储器",
-      "采用随机访问方式，可替代计算机外部存储器"
-    ],
-    "answer": 0,
-    "explanation": "2012年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2012-17",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "cache-mapping",
-    "source": "2012年 408 统考真题 第17题",
-    "year": 2012,
-    "topic": "Cache 组相联映射与颠簸冲突",
-    "difficulty": "高频真题",
-    "question": "假设某计算机按字编址，Cache有4个行，Cache和主存之间交换的块大小为1个字。 若Cache的内容初始为空，采用2路组相联映射方式和LRU替换策略。访问的主存地址依次为 0, 4, 8, 2, 0, 6, 8, 6, 4, 8 时，命中Cache的次数是 。",
+    "id": "practice-2014-07",
+    "revisionOf": "q-2014-07",
+    "courseId": "data-structures",
+    "courseName": "数据结构与算法",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "有向图仅含A→C、B→C",
+    "difficulty": "专项练习",
+    "question": "有向图仅含A→C、B→C，合法拓扑序有几个？",
     "options": [
       "1",
-      "2",
-      "3",
-      "4"
-    ],
-    "answer": 0,
-    "explanation": "2012年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2012-18",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "instruction-cycle",
-    "source": "2012年 408 统考真题 第18题",
-    "year": 2012,
-    "topic": "指令周期时序打拍与总线控制",
-    "difficulty": "高频真题",
-    "question": "某计算机的控制器采用微程序控制方式，微指令中的操作控制字段采用字段直接编码 法，共有33个微命令，构成5个互斥类，分别包含7、3、12、5 和6个微命令，则操作控制字 段至少有 。",
-    "options": [
-      "5位",
-      "6位",
-      "15位",
-      "33位"
-    ],
-    "answer": 0,
-    "explanation": "2012年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2012-19",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "instruction-cycle",
-    "source": "2012年 408 统考真题 第19题",
-    "year": 2012,
-    "topic": "指令周期时序打拍与总线控制",
-    "difficulty": "高频真题",
-    "question": "某同步总线的时钟频率为100MHz, 宽度为32位，地址／数据线复用，每传输一个地 址或数据占用一个时钟周期。若该总线支持突发（猝发）传输方式，则一次 “ 主存写 ”总线事 务传输128位数据所需要的时间至少是 。",
-    "options": [
-      "20ns",
-      "40ns",
-      "50ns",
-      "80ns"
-    ],
-    "answer": 0,
-    "explanation": "2012年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2012-20",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "instruction-cycle",
-    "source": "2012年 408 统考真题 第20题",
-    "year": 2012,
-    "topic": "指令周期时序打拍与总线控制",
-    "difficulty": "高频真题",
-    "question": "下列关于USB总线特性的描述中，错误的是 。",
-    "options": [
-      "可实现外设的即插即用和热拔插",
-      "可通过级联方式连接多台外设",
-      "是一种通信总线，连接不同外设",
-      "同时可传输2位数据，数据传输率高"
-    ],
-    "answer": 0,
-    "explanation": "2012年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2012-21",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "instruction-cycle",
-    "source": "2012年 408 统考真题 第21题",
-    "year": 2012,
-    "topic": "指令周期时序打拍与总线控制",
-    "difficulty": "高频真题",
-    "question": "下列选项中，在1/0总线的数据线上传输的信息包括 。 I. 1/0接口中的命令字 II. 1/0接口中的状态字 III. 中断类型号",
-    "options": [
-      "仅I、II",
-      "仅I、III",
-      "仅II、III",
-      "I、II、III"
-    ],
-    "answer": 0,
-    "explanation": "2012年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2012-22",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "instruction-cycle",
-    "source": "2012年 408 统考真题 第22题",
-    "year": 2012,
-    "topic": "指令周期时序打拍与总线控制",
-    "difficulty": "高频真题",
-    "question": "响应外部中断的过程中，中断隐指令完成的操作，除保护断点外，还包括 。 I. 关中断 II. 保存通用寄存器的内容 III. 形成中断服务程序入口地址并送PC",
-    "options": [
-      "仅I、II",
-      "仅I、III",
-      "仅II、III",
-      "I、II、III"
-    ],
-    "answer": 0,
-    "explanation": "2012年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2012-23",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "process-sync",
-    "source": "2012年 408 统考真题 第23题",
-    "year": 2012,
-    "topic": "操作系统核心时序机理",
-    "difficulty": "高频真题",
-    "question": "下列选项中，不可能在用户态发生的事件是 。",
-    "options": [
-      "系统调用",
-      "外部中断",
-      "进程切换",
-      "缺页"
-    ],
-    "answer": 0,
-    "explanation": "2012年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2012-25",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "process-sync",
-    "source": "2012年 408 统考真题 第25题",
-    "year": 2012,
-    "topic": "操作系统核心时序机理",
-    "difficulty": "高频真题",
-    "question": "下列关于虚拟存储器的叙述中，正确的是 。",
-    "options": [
-      "虚拟存储只能基于连续分配技术",
-      "虚拟存储只能基于非连续分配技术",
-      "虚拟存储容量只受外存容量的限制",
-      "虚拟存储容量只受内存容量的限制"
-    ],
-    "answer": 0,
-    "explanation": "2012年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2012-26",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "process-sync",
-    "source": "2012年 408 统考真题 第26题",
-    "year": 2012,
-    "topic": "操作系统核心时序机理",
-    "difficulty": "高频真题",
-    "question": "操作系统的1/0子系统通常由四个层次组成，每一层明确定义了与邻近层次的接口。 2012年计算机408统考真题 第 3 页，共 8 页 其合理的层次组织排列顺序是",
-    "options": [
-      "用户级I/0软件、设备无关软件、设备驱动程序、中断处理程序",
-      "用户级I/0软件、设备无关软件、中断处理程序、设备驱动程序",
-      "用户级I/0软件、设备驱动程序、设备无关软件、中断处理程序",
-      "用户级1/0软件、中断处理程序、设备无关软件、设备驱动程序"
-    ],
-    "answer": 0,
-    "explanation": "2012年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2012-27",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "deadlock",
-    "source": "2012年 408 统考真题 第27题",
-    "year": 2012,
-    "topic": "死锁避免与银行家算法拓扑",
-    "difficulty": "高频真题",
-    "question": "假设5 个进程P。、P 1、P2、P3、P4 共享三类资源R1、R2、R3 , 这些资源总数分别为18、 6、22。TO时刻的资源分配情况如下表所示，此时存在的一个安全序列是 。 已分配资源 资源最大需求 进程 R1 R2 R3 R, p。 3 2 3 5 P1 4 。 3 5 P2 4 。 5 4 Pi 2 。 4 4 P4 3 1 4 4",
-    "options": [
-      "Po, P2, P4, Pr, P3",
-      "P 1, Po, P3, P4, P2",
-      "P2, P1, Po, P3, P4",
-      "P3, P4, P2, P 1, P。 R2 5 3 。 2 2 R3 10 6 II 5 4"
-    ],
-    "answer": 0,
-    "explanation": "2012年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2012-28",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "process-sync",
-    "source": "2012年 408 统考真题 第28题",
-    "year": 2012,
-    "topic": "操作系统核心时序机理",
-    "difficulty": "高频真题",
-    "question": "若一个用户进程通过read系统调用读取一个磁盘文件中的数据，则下列关于此过程的 叙述中，正确的是 。 I. 若该文件的数据不在内存中，则该进程进入睡眠等待状态 II. 请求read系统调用会导致CPU从用户态切换到核心态 III. read系统调用的参数应包含文件的名称",
-    "options": [
-      "仅I、II",
-      "仅I、III",
-      "仅II、III",
-      "I、II 和III"
-    ],
-    "answer": 0,
-    "explanation": "2012年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2012-29",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "scheduling",
-    "source": "2012年 408 统考真题 第29题",
-    "year": 2012,
-    "topic": "CPU 进程调度算法模拟器",
-    "difficulty": "高频真题",
-    "question": "一个多道批处理系统中仅有P 1 和P2 两个作业，P2 比P1晚5ms到达，它们的计算和1/0 操作顺序如下： P i : 计算60ms, 1/0 80ms, 计算20ms P2: 计算120ms, 1/0 40ms, 计算40ms 若不考虑调度和切换时间，则完成两个作业需要的时间最少是",
-    "options": [
-      "240ms",
-      "260ms",
-      "340ms",
-      "360ms"
-    ],
-    "answer": 0,
-    "explanation": "2012年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2012-30",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "scheduling",
-    "source": "2012年 408 统考真题 第30题",
-    "year": 2012,
-    "topic": "CPU 进程调度算法模拟器",
-    "difficulty": "高频真题",
-    "question": "若某单处理器多进程系统中有多个就绪态进程，则下列关于处理机调度的叙述中，错 误的是",
-    "options": [
-      "在进程结束时能进行处理机调度",
-      "创建新进程后能进行处理机调度",
-      "在进程处于临界区时不能进行处理机调度",
-      "在系统调用完成并返回用户态时能进行处理机调度"
-    ],
-    "answer": 0,
-    "explanation": "2012年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2012-31",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "process-sync",
-    "source": "2012年 408 统考真题 第31题",
-    "year": 2012,
-    "topic": "操作系统核心时序机理",
-    "difficulty": "高频真题",
-    "question": "下列关于进程和线程的叙述中，正确的是 。",
-    "options": [
-      "不管系统是否支待线程，进程都是资源分配的基本单位",
-      "线程是资源分配的基本单位，进程是调度的基本单位",
-      "系统级线程和用户级线程的切换都需要内核的支持",
-      "同一进程中的各个线程拥有各自不同的地址空间"
-    ],
-    "answer": 0,
-    "explanation": "2012年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2012-32",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "process-sync",
-    "source": "2012年 408 统考真题 第32题",
-    "year": 2012,
-    "topic": "操作系统核心时序机理",
-    "difficulty": "高频真题",
-    "question": "下列选项中，不能改善磁盘设备1/0性能的是",
-    "options": [
-      "重排1/0请求次序",
-      "在一个磁盘上设置多个分区 2012年计算机408统考真题 第 4 页，共 8 页",
-      "预读和滞后写",
-      "优化文件物理块的分布"
-    ],
-    "answer": 0,
-    "explanation": "2012年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2012-33",
-    "courseId": "computer-network",
-    "courseName": "计算机网络",
-    "experimentId": "tcp-connection",
-    "source": "2012年 408 统考真题 第33题",
-    "year": 2012,
-    "topic": "TCP 全双工三次握手与四次挥手时序",
-    "difficulty": "高频真题",
-    "question": "在TCP/IP体系结构中，直接为ICMP提供服务的协议是 。",
-    "options": [
-      "PPP",
-      "IP",
-      "UDP",
-      "TCP"
-    ],
-    "answer": 0,
-    "explanation": "2012年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2012-34",
-    "courseId": "computer-network",
-    "courseName": "计算机网络",
-    "experimentId": "dns-resolution",
-    "source": "2012年 408 统考真题 第34题",
-    "year": 2012,
-    "topic": "DNS 递归与迭代分层解析沙盒",
-    "difficulty": "高频真题",
-    "question": "在物理层接口特性中，用于描述完成每种功能的事件发生顺序的是 。",
-    "options": [
-      "机械特性",
-      "功能特性",
-      "过程特性",
-      "电气特性"
-    ],
-    "answer": 0,
-    "explanation": "2012年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2012-35",
-    "courseId": "computer-network",
-    "courseName": "计算机网络",
-    "experimentId": "dns-resolution",
-    "source": "2012年 408 统考真题 第35题",
-    "year": 2012,
-    "topic": "DNS 递归与迭代分层解析沙盒",
-    "difficulty": "高频真题",
-    "question": "以太网的MAC 协议提供的是 。",
-    "options": [
-      "无连接不可靠服务",
-      "无连接可靠服务",
-      "有连接不可靠服务",
-      "有连接可靠服务"
-    ],
-    "answer": 0,
-    "explanation": "2012年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2012-36",
-    "courseId": "computer-network",
-    "courseName": "计算机网络",
-    "experimentId": "sliding-window",
-    "source": "2012年 408 统考真题 第36题",
-    "year": 2012,
-    "topic": "滑动窗口协议与拥塞控制动态曲线",
-    "difficulty": "高频真题",
-    "question": "两台主机之间的数据链路层采用后退N帧协议(GBN)传输数据， 数据传输速率为 16kbps, 单向传播时延为270ms, 数据帧长度范围是12sƟs12字节，接收方总是以与数据帧等 长的帧进行确认。为使信道利用率达到最高， 帧序号的比特数至少为 。",
-    "options": [
-      "5",
-      "4",
+      "6",
       "3",
       "2"
     ],
-    "answer": 0,
-    "explanation": "2012年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
+    "answer": 3,
+    "explanation": "C必须在最后，A与B可交换位置。",
+    "labTip": ""
   },
   {
-    "id": "q-2012-39",
-    "courseId": "computer-network",
-    "courseName": "计算机网络",
-    "experimentId": "ip-subnet",
-    "source": "2012年 408 统考真题 第39题",
-    "year": 2012,
-    "topic": "IP 子网掩码与 CIDR 超网编址",
-    "difficulty": "高频真题",
-    "question": "某主机的IP地址为180.80.77.55, 子网掩码为255.255.252.0。若该主机向其所在子网 发送广播分组，则目的地址可以是",
-    "options": [
-      "180.80.76.0",
-      "180.80.76.255",
-      "180.80.77.255",
-      "180.80.79.255"
-    ],
-    "answer": 0,
-    "explanation": "2012年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2011-01",
-    "courseId": "data-structure",
+    "id": "practice-2014-09",
+    "revisionOf": "q-2014-09",
+    "courseId": "data-structures",
     "courseName": "数据结构与算法",
-    "experimentId": "tree-traversal",
-    "source": "2011年 408 统考真题 第1题",
-    "year": 2011,
-    "topic": "数据结构与经典算法",
-    "difficulty": "高频真题",
-    "question": "设n 是描述问题规模的非负整数，下面程序片段的时间复杂度是 。 x=2; while(x<n/2) x=2,*;ip",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "6阶B树非根内部结点最少几个孩子",
+    "difficulty": "专项练习",
+    "question": "6阶B树非根内部结点最少几个孩子？",
     "options": [
-      "O(log2n)",
-      "O(n)",
-      "O(nlog2n)",
-      "O(n勺"
+      "6",
+      "4",
+      "2",
+      "3"
     ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
+    "answer": 3,
+    "explanation": "内部非根结点孩子数下限为阶数的一半向上取整。",
+    "labTip": ""
   },
   {
-    "id": "q-2011-02",
-    "courseId": "data-structure",
+    "id": "practice-2014-10",
+    "revisionOf": "q-2014-10",
+    "courseId": "data-structures",
     "courseName": "数据结构与算法",
-    "experimentId": "stack-queue",
-    "source": "2011年 408 统考真题 第2题",
-    "year": 2011,
-    "topic": "栈与队列微观时序操作仿真",
-    "difficulty": "高频真题",
-    "question": "元素a, b, c, d, e 依次进入初始为空的栈中，若元素进栈后可停留、可出栈，直到所有元素 都出栈，则在所有可能的出栈序列中，以元素d 开头的序列个数是 。",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "希尔排序的一组标准递减增量最终应取多少",
+    "difficulty": "专项练习",
+    "question": "希尔排序的一组标准递减增量最终应取多少？",
     "options": [
+      "0",
+      "2",
       "3",
+      "1"
+    ],
+    "answer": 3,
+    "explanation": "增量为1时整组元素参加最后一趟插入排序。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2014-11",
+    "revisionOf": "q-2014-11",
+    "courseId": "data-structures",
+    "courseName": "数据结构与算法",
+    "experimentId": "sorting",
+    "source": "考点改编练习",
+    "topic": "快速排序一次划分后",
+    "difficulty": "专项练习",
+    "question": "快速排序一次划分后，通常能确定谁的最终位置（键互异，枢轴归位法）？",
+    "options": [
+      "枢轴",
+      "最小值",
+      "最大值",
+      "全部元素"
+    ],
+    "answer": 0,
+    "explanation": "枢轴左小右大，两侧内部仍可能无序。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2014-12",
+    "revisionOf": "q-2014-12",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "指令数减半、CPI不变、时钟频率不变",
+    "difficulty": "专项练习",
+    "question": "指令数减半、CPI不变、时钟频率不变，CPU耗时变为原来的多少？",
+    "options": [
+      "1/4",
+      "2",
+      "1",
+      "1/2"
+    ],
+    "answer": 3,
+    "explanation": "CPU耗时为指令数乘CPI再除以频率。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2014-13",
+    "revisionOf": "q-2014-13",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": "number-representation",
+    "source": "考点改编练习",
+    "topic": "下列8位补码加法哪项发生有符号溢出",
+    "difficulty": "专项练习",
+    "question": "下列8位补码加法哪项发生有符号溢出？",
+    "options": [
+      "−90+10",
+      "60+60",
+      "−70+80",
+      "100+40"
+    ],
+    "answer": 3,
+    "explanation": "8位补码上界为127，140超出范围。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2014-14",
+    "revisionOf": "q-2014-14",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "IEEE单精度规格化数阶码字段为130",
+    "difficulty": "专项练习",
+    "question": "IEEE单精度规格化数阶码字段为130，真实指数为多少？",
+    "options": [
+      "2",
+      "130",
+      "3",
+      "4"
+    ],
+    "answer": 2,
+    "explanation": "阶码偏置为127，130减127为3。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2014-15",
+    "revisionOf": "q-2014-15",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "用2K×8位芯片构成8K×16位存储器",
+    "difficulty": "专项练习",
+    "question": "用2K×8位芯片构成8K×16位存储器，需要几片？",
+    "options": [
+      "2",
+      "8",
+      "4",
+      "16"
+    ],
+    "answer": 1,
+    "explanation": "字数扩展4倍，字长扩展2倍，合计8片。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2014-17",
+    "revisionOf": "q-2014-17",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "32个通用寄存器等长编码",
+    "difficulty": "专项练习",
+    "question": "32个通用寄存器等长编码，两个独立寄存器字段共几位？",
+    "options": [
+      "10",
+      "8",
+      "5",
+      "16"
+    ],
+    "answer": 0,
+    "explanation": "每个字段需要5位，两个字段共10位。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2014-18",
+    "revisionOf": "q-2014-18",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "微地址字段有9位",
+    "difficulty": "专项练习",
+    "question": "微地址字段有9位，直接寻址最多多少条微指令？",
+    "options": [
+      "1024",
+      "9",
+      "512",
+      "256"
+    ],
+    "answer": 2,
+    "explanation": "每一位有两种取值，2的9次方为512。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2014-19",
+    "revisionOf": "q-2014-19",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "32位总线频率50MHz",
+    "difficulty": "专项练习",
+    "question": "32位总线频率50MHz，每拍传两次，峰值多少MB/s？",
+    "options": [
+      "400",
+      "200",
+      "800",
+      "1600"
+    ],
+    "answer": 0,
+    "explanation": "每次4字节，每秒一亿次传输。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2014-20",
+    "revisionOf": "q-2014-20",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "突发读首字需5拍",
+    "difficulty": "专项练习",
+    "question": "突发读首字需5拍，此后每字1拍，读8字共需多少拍？",
+    "options": [
+      "12",
+      "40",
+      "8",
+      "13"
+    ],
+    "answer": 0,
+    "explanation": "首字5拍，剩余7字再用7拍。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2014-21",
+    "revisionOf": "q-2014-21",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "需要大批量传输并减少CPU逐字搬运时首选哪种方式",
+    "difficulty": "专项练习",
+    "question": "需要大批量传输并减少CPU逐字搬运时首选哪种方式？",
+    "options": [
+      "忙等查询",
+      "软件轮询",
+      "DMA",
+      "逐字中断"
+    ],
+    "answer": 2,
+    "explanation": "DMA控制器可直接在设备和主存之间搬运数据。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2014-23",
+    "revisionOf": "q-2014-23",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": "scheduling",
+    "source": "考点改编练习",
+    "topic": "固定优先级调度中低优先级进程长期不运行",
+    "difficulty": "专项练习",
+    "question": "固定优先级调度中低优先级进程长期不运行，哪种机制有助缓解？",
+    "options": [
+      "禁止优先级变化",
+      "提高新作业优先级",
+      "老化",
+      "缩小等待队列容量"
+    ],
+    "answer": 2,
+    "explanation": "老化机制随等待时间增长逐步提高优先级。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2014-24",
+    "revisionOf": "q-2014-24",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": "deadlock",
+    "source": "考点改编练习",
+    "topic": "三个进程各最多需3个同类资源",
+    "difficulty": "专项练习",
+    "question": "三个进程各最多需3个同类资源，允许逐个申请，保证不死锁最少共需几个？",
+    "options": [
+      "6",
+      "8",
+      "9",
+      "7"
+    ],
+    "answer": 3,
+    "explanation": "最坏各持2个后再多1个就能使某个进程完成并释放。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2014-26",
+    "revisionOf": "q-2014-26",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "等待的I/O完成后",
+    "difficulty": "专项练习",
+    "question": "等待的I/O完成后，阻塞进程通常先进入哪种状态？",
+    "options": [
+      "终止",
+      "就绪",
+      "挂起阻塞",
+      "新建"
+    ],
+    "answer": 1,
+    "explanation": "等待事件已发生，还需调度才能占用处理器。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2014-27",
+    "revisionOf": "q-2014-27",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "用位图管理8192个盘块",
+    "difficulty": "专项练习",
+    "question": "用位图管理8192个盘块，每块一位，需多少字节？",
+    "options": [
+      "2048",
+      "512",
+      "1024",
+      "8192"
+    ],
+    "answer": 2,
+    "explanation": "8192位除以每字节8位得到1024字节。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2014-28",
+    "revisionOf": "q-2014-28",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "TLB命中说明直接找到了什么",
+    "difficulty": "专项练习",
+    "question": "TLB命中说明直接找到了什么？",
+    "options": [
+      "磁盘扇区内容",
+      "地址翻译记录",
+      "数据缓存行",
+      "文件内容"
+    ],
+    "answer": 1,
+    "explanation": "快表保存近期使用的页表映射，数据仍需另行访问。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2014-29",
+    "revisionOf": "q-2014-29",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "进程成功open普通文件后",
+    "difficulty": "专项练习",
+    "question": "进程成功open普通文件后，在POSIX接口通常得到什么？",
+    "options": [
+      "文件全部内容",
+      "磁道号",
+      "内核物理地址",
+      "文件描述符"
+    ],
+    "answer": 3,
+    "explanation": "后续读写通过描述符引用已打开的文件。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2014-30",
+    "revisionOf": "q-2014-30",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": "page-replacement",
+    "source": "考点改编练习",
+    "topic": "增加页框后缺页次数反而增加",
+    "difficulty": "专项练习",
+    "question": "增加页框后缺页次数反而增加，哪种算法可能出现此现象？",
+    "options": [
+      "OPT",
+      "LRU",
+      "FIFO",
+      "栈式置换算法"
+    ],
+    "answer": 2,
+    "explanation": "先进先出不保证页框增加后驻留集合包含原集合。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2014-31",
+    "revisionOf": "q-2014-31",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "匿名管道为空且仍有写端打开",
+    "difficulty": "专项练习",
+    "question": "匿名管道为空且仍有写端打开，阻塞式读通常会怎样？",
+    "options": [
+      "等数据到达",
+      "自动写零",
+      "删除管道",
+      "立刻返回EOF"
+    ],
+    "answer": 0,
+    "explanation": "只要写端仍存在，未来仍可能有数据到来。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2014-32",
+    "revisionOf": "q-2014-32",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "4KiB分页",
+    "difficulty": "专项练习",
+    "question": "4KiB分页，逻辑地址8195的页号和页内偏移为？",
+    "options": [
+      "3和2",
+      "2和3",
+      "2和1",
+      "1和3"
+    ],
+    "answer": 1,
+    "explanation": "8195除以4096得到商2余3。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2014-33",
+    "revisionOf": "q-2014-33",
+    "courseId": "networks",
+    "courseName": "计算机网络",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "OSI中承担端到端进程通信的是哪层",
+    "difficulty": "专项练习",
+    "question": "OSI中承担端到端进程通信的是哪层？",
+    "options": [
+      "物理层",
+      "传输层",
+      "网络层",
+      "表示层"
+    ],
+    "answer": 1,
+    "explanation": "传输层通过服务访问点区分通信进程。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2014-34",
+    "revisionOf": "q-2014-34",
+    "courseId": "networks",
+    "courseName": "计算机网络",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "普通二层交换机通过入站帧的什么字段学习转发表",
+    "difficulty": "专项练习",
+    "question": "普通二层交换机通过入站帧的什么字段学习转发表？",
+    "options": [
+      "目的MAC",
+      "目的端口",
+      "源MAC",
+      "源IP"
+    ],
+    "answer": 2,
+    "explanation": "交换机记录源MAC与接收端口的对应关系。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2014-35",
+    "revisionOf": "q-2014-35",
+    "courseId": "networks",
+    "courseName": "计算机网络",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "速率100Mbit/s、单向传播时延10ms",
+    "difficulty": "专项练习",
+    "question": "速率100Mbit/s、单向传播时延10ms，单向时延带宽积是多少Mbit？",
+    "options": [
+      "0.1",
+      "1",
+      "100",
+      "10"
+    ],
+    "answer": 1,
+    "explanation": "100乘以0.01秒等于1兆比特。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2014-36",
+    "revisionOf": "q-2014-36",
+    "courseId": "networks",
+    "courseName": "计算机网络",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "GBN已发0至4号帧",
+    "difficulty": "专项练习",
+    "question": "GBN已发0至4号帧，仅2号丢失，接收端按序接收，超时后重传哪些？",
+    "options": [
+      "仅2",
+      "2至4",
+      "仅4",
+      "0至4"
+    ],
+    "answer": 1,
+    "explanation": "接收端丢弃失序帧，发送端从最早未确认帧开始回退。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2014-37",
+    "revisionOf": "q-2014-37",
+    "courseId": "networks",
+    "courseName": "计算机网络",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "CDMA中两个等长正交码片序列的内积为多少",
+    "difficulty": "专项练习",
+    "question": "CDMA中两个等长正交码片序列的内积为多少？",
+    "options": [
+      "序列长度",
+      "0",
+      "−1",
+      "1"
+    ],
+    "answer": 1,
+    "explanation": "正交意味着对应分量乘积之和为零。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2014-40",
+    "revisionOf": "q-2014-40",
+    "courseId": "networks",
+    "courseName": "计算机网络",
+    "experimentId": "dns-resolution",
+    "source": "考点改编练习",
+    "topic": "浏览器访问域名且没有任何地址缓存",
+    "difficulty": "专项练习",
+    "question": "浏览器访问域名且没有任何地址缓存，通常先用哪个协议获得IP？",
+    "options": [
+      "FTP",
+      "DNS",
+      "SMTP",
+      "HTTP"
+    ],
+    "answer": 1,
+    "explanation": "域名系统将主机名解析为地址。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2012-09",
+    "revisionOf": "q-2012-09",
+    "courseId": "data-structures",
+    "courseName": "数据结构与算法",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "按最多5个孩子定义的5阶B树",
+    "difficulty": "专项练习",
+    "question": "按最多5个孩子定义的5阶B树，每个结点最多几个关键字？",
+    "options": [
       "4",
       "5",
+      "2",
       "6"
     ],
     "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
+    "explanation": "关键字将孩子划分为比关键字多一个的区间。",
+    "labTip": ""
   },
   {
-    "id": "q-2011-03",
-    "courseId": "data-structure",
+    "id": "practice-2012-10",
+    "revisionOf": "q-2012-10",
+    "courseId": "data-structures",
+    "courseName": "数据结构与算法",
+    "experimentId": "sorting",
+    "source": "考点改编练习",
+    "topic": "经典数组排序中",
+    "difficulty": "专项练习",
+    "question": "经典数组排序中，哪种合并两个有序段并保持稳定？",
+    "options": [
+      "归并排序",
+      "堆排序",
+      "选择排序",
+      "希尔排序"
+    ],
+    "answer": 0,
+    "explanation": "归并时相等优先取左侧元素可维持原次序。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2012-11",
+    "revisionOf": "q-2012-11",
+    "courseId": "data-structures",
+    "courseName": "数据结构与算法",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "有序数组中用折半法找插入位置后",
+    "difficulty": "专项练习",
+    "question": "有序数组中用折半法找插入位置后，最坏需要移动多少个已有元素（原长n）？",
+    "options": [
+      "n/2",
+      "n",
+      "1",
+      "0"
+    ],
+    "answer": 1,
+    "explanation": "新元素最小时所有旧元素都要右移。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2012-12",
+    "revisionOf": "q-2012-12",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "程序一半耗时的模块加速为原来两倍",
+    "difficulty": "专项练习",
+    "question": "程序一半耗时的模块加速为原来两倍，总加速比为？",
+    "options": [
+      "4/3",
+      "2",
+      "1/2",
+      "3/2"
+    ],
+    "answer": 0,
+    "explanation": "新耗时为原来的0.5加0.25，取倒数。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2012-13",
+    "revisionOf": "q-2012-13",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": "number-representation",
+    "source": "考点改编练习",
+    "topic": "16位补码整数−2符号扩展至32位",
+    "difficulty": "专项练习",
+    "question": "16位补码整数−2符号扩展至32位，十六进制为？",
+    "options": [
+      "80000002",
+      "FFFFFFFE",
+      "0000FFFE",
+      "FFFF0002"
+    ],
+    "answer": 1,
+    "explanation": "高位复制符号位1，低16位保持不变。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2012-14",
+    "revisionOf": "q-2012-14",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": "number-representation",
+    "source": "考点改编练习",
+    "topic": "IEEE单精度浮点数的阶码字段占几位",
+    "difficulty": "专项练习",
+    "question": "IEEE单精度浮点数的阶码字段占几位？",
+    "options": [
+      "8",
+      "7",
+      "11",
+      "23"
+    ],
+    "answer": 0,
+    "explanation": "32位由符号1位、阶码8位和小数23位组成。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2012-15",
+    "revisionOf": "q-2012-15",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "小端机器存储0x12345678",
+    "difficulty": "专项练习",
+    "question": "小端机器存储0x12345678，最低地址处字节为？",
+    "options": [
+      "34H",
+      "78H",
+      "12H",
+      "56H"
+    ],
+    "answer": 1,
+    "explanation": "小端把最低有效字节放在最低地址。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2012-16",
+    "revisionOf": "q-2012-16",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "断电后仍能保留数据的存储器为",
+    "difficulty": "专项练习",
+    "question": "断电后仍能保留数据的存储器为？",
+    "options": [
+      "DRAM",
+      "CPU寄存器",
+      "Flash",
+      "SRAM"
+    ],
+    "answer": 2,
+    "explanation": "闪存为非易失存储器，其他三项依赖供电。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2012-17",
+    "revisionOf": "q-2012-17",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": "cache-mapping",
+    "source": "考点改编练习",
+    "topic": "直接映射Cache共8行",
+    "difficulty": "专项练习",
+    "question": "直接映射Cache共8行，主存块19映射到哪一行（从0计）？",
+    "options": [
+      "3",
+      "5",
+      "2",
+      "4"
+    ],
+    "answer": 0,
+    "explanation": "行号是19除以8的余数。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2012-18",
+    "revisionOf": "q-2012-18",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "微程序控制器从何处读取微指令",
+    "difficulty": "专项练习",
+    "question": "微程序控制器从何处读取微指令？",
+    "options": [
+      "磁盘目录",
+      "控制存储器",
+      "通用寄存器",
+      "数据栈"
+    ],
+    "answer": 1,
+    "explanation": "控制存储器按微地址保存微程序。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2012-19",
+    "revisionOf": "q-2012-19",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "64位数据总线一次完整传输多少字节",
+    "difficulty": "专项练习",
+    "question": "64位数据总线一次完整传输多少字节？",
+    "options": [
+      "16",
+      "4",
+      "8",
+      "64"
+    ],
+    "answer": 2,
+    "explanation": "每字节8位，64除以8得到8。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2012-20",
+    "revisionOf": "q-2012-20",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "USB数据通信属于哪种传输",
+    "difficulty": "专项练习",
+    "question": "USB数据通信属于哪种传输？",
+    "options": [
+      "串行传输",
+      "共享内存访问",
+      "并行打印口传输",
+      "纸带输入"
+    ],
+    "answer": 0,
+    "explanation": "USB按串行数据流在链路上传送信息。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2012-21",
+    "revisionOf": "q-2012-21",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "多个总线主设备同时申请总线",
+    "difficulty": "专项练习",
+    "question": "多个总线主设备同时申请总线，由谁决定使用权？",
+    "options": [
+      "总线仲裁器",
+      "程序计数器",
+      "算术逻辑单元",
+      "指令寄存器"
+    ],
+    "answer": 0,
+    "explanation": "仲裁器依据优先规则授予总线控制权。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2012-22",
+    "revisionOf": "q-2012-22",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "中断返回后CPU恢复执行位置主要依赖保存的什么",
+    "difficulty": "专项练习",
+    "question": "中断返回后CPU恢复执行位置主要依赖保存的什么？",
+    "options": [
+      "断点地址",
+      "文件名",
+      "设备编号",
+      "页框数"
+    ],
+    "answer": 0,
+    "explanation": "中断返回指令恢复被打断程序的执行地址。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2012-23",
+    "revisionOf": "q-2012-23",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "用户程序请求内核打开文件通常通过什么",
+    "difficulty": "专项练习",
+    "question": "用户程序请求内核打开文件通常通过什么？",
+    "options": [
+      "系统调用",
+      "修改中断向量",
+      "直接改页表",
+      "禁止中断"
+    ],
+    "answer": 0,
+    "explanation": "系统调用提供受控的内核服务入口。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2012-25",
+    "revisionOf": "q-2012-25",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "32位虚拟地址按字节编址",
+    "difficulty": "专项练习",
+    "question": "32位虚拟地址按字节编址，8KiB页共有多少虚页？",
+    "options": [
+      "2²⁰",
+      "2¹³",
+      "2³²",
+      "2¹⁹"
+    ],
+    "answer": 3,
+    "explanation": "页内偏移13位，剩余19位表示虚页。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2012-26",
+    "revisionOf": "q-2012-26",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "把通用读盘请求转换为具体设备命令的是哪层",
+    "difficulty": "专项练习",
+    "question": "把通用读盘请求转换为具体设备命令的是哪层？",
+    "options": [
+      "进程调度器",
+      "用户界面",
+      "编译器",
+      "设备驱动程序"
+    ],
+    "answer": 3,
+    "explanation": "驱动程序掌握具体控制器的寄存器与命令格式。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2012-27",
+    "revisionOf": "q-2012-27",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "单核系统5个进程",
+    "difficulty": "专项练习",
+    "question": "单核系统5个进程，无阻塞且一个运行，几个就绪？",
+    "options": [
+      "0",
+      "5",
+      "4",
+      "1"
+    ],
+    "answer": 2,
+    "explanation": "运行进程占用唯一处理器，其余都在等待调度。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2012-28",
+    "revisionOf": "q-2012-28",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "同步阻塞读在数据未到且需等待时",
+    "difficulty": "专项练习",
+    "question": "同步阻塞读在数据未到且需等待时，调用线程转入什么状态？",
+    "options": [
+      "终止",
+      "新建",
+      "就绪",
+      "阻塞"
+    ],
+    "answer": 3,
+    "explanation": "读请求尚未满足，线程暂时不具备运行条件。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2012-29",
+    "revisionOf": "q-2012-29",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": "scheduling",
+    "source": "考点改编练习",
+    "topic": "进程在时刻3到达、时刻17完成",
+    "difficulty": "专项练习",
+    "question": "进程在时刻3到达、时刻17完成，周转时间为？",
+    "options": [
+      "14",
+      "17",
+      "3",
+      "20"
+    ],
+    "answer": 0,
+    "explanation": "周转时间从到达一直计到完成。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2012-30",
+    "revisionOf": "q-2012-30",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": "scheduling",
+    "source": "考点改编练习",
+    "topic": "三个作业同时到达",
+    "difficulty": "专项练习",
+    "question": "三个作业同时到达，服务时间为8、2、5，SJF先执行哪个？",
+    "options": [
+      "2",
+      "5",
+      "8",
+      "随机"
+    ],
+    "answer": 0,
+    "explanation": "短作业优先选择预计服务时间最小的作业。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2012-31",
+    "revisionOf": "q-2012-31",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "同一进程的线程通常各自独有哪一项",
+    "difficulty": "专项练习",
+    "question": "同一进程的线程通常各自独有哪一项？",
+    "options": [
+      "代码段",
+      "用户栈",
+      "打开文件表",
+      "全局变量"
+    ],
+    "answer": 1,
+    "explanation": "每个线程需要独立保存函数调用和局部变量。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2012-32",
+    "revisionOf": "q-2012-32",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "磁头位于50号柱面",
+    "difficulty": "专项练习",
+    "question": "磁头位于50号柱面，请求为20、43、72，SSTF先选哪一个？",
+    "options": [
+      "72",
+      "43",
+      "50",
+      "20"
+    ],
+    "answer": 1,
+    "explanation": "三者寻道距离分别为30、7、22。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2012-33",
+    "revisionOf": "q-2012-33",
+    "courseId": "networks",
+    "courseName": "计算机网络",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "IPv4中ping通常使用哪个协议的回显请求",
+    "difficulty": "专项练习",
+    "question": "IPv4中ping通常使用哪个协议的回显请求？",
+    "options": [
+      "ARP",
+      "DHCP",
+      "ICMP",
+      "FTP"
+    ],
+    "answer": 2,
+    "explanation": "回显请求与应答是ICMP报文类型。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2012-34",
+    "revisionOf": "q-2012-34",
+    "courseId": "networks",
+    "courseName": "计算机网络",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "OSI模型哪一层规定信号的电气特性",
+    "difficulty": "专项练习",
+    "question": "OSI模型哪一层规定信号的电气特性？",
+    "options": [
+      "会话层",
+      "物理层",
+      "数据链路层",
+      "网络层"
+    ],
+    "answer": 1,
+    "explanation": "物理层规定比特如何在介质上表示和传送。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2012-35",
+    "revisionOf": "q-2012-35",
+    "courseId": "networks",
+    "courseName": "计算机网络",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "传统共享半双工以太网使用哪种冲突处理机制",
+    "difficulty": "专项练习",
+    "question": "传统共享半双工以太网使用哪种冲突处理机制？",
+    "options": [
+      "轮询",
+      "CSMA/CA",
+      "令牌传递",
+      "CSMA/CD"
+    ],
+    "answer": 3,
+    "explanation": "发送时检测冲突并在冲突后退避。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2012-36",
+    "revisionOf": "q-2012-36",
+    "courseId": "networks",
+    "courseName": "计算机网络",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "GBN协议有4位序号",
+    "difficulty": "专项练习",
+    "question": "GBN协议有4位序号，接收窗口为1，最大发送窗口为？",
+    "options": [
+      "8",
+      "15",
+      "4",
+      "16"
+    ],
+    "answer": 1,
+    "explanation": "16个序号至少留一个用于区分新旧帧。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2012-39",
+    "revisionOf": "q-2012-39",
+    "courseId": "networks",
+    "courseName": "计算机网络",
+    "experimentId": "ip-subnet",
+    "source": "考点改编练习",
+    "topic": "把/24等分为8个子网",
+    "difficulty": "专项练习",
+    "question": "把/24等分为8个子网，新前缀为？",
+    "options": [
+      "/25",
+      "/27",
+      "/28",
+      "/26"
+    ],
+    "answer": 1,
+    "explanation": "借用三位可编码8个子网。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2011-01",
+    "revisionOf": "q-2011-01",
+    "courseId": "data-structures",
+    "courseName": "数据结构与算法",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "规模从1024反复减半到1",
+    "difficulty": "专项练习",
+    "question": "规模从1024反复减半到1，需几次？",
+    "options": [
+      "10",
+      "512",
+      "11",
+      "9"
+    ],
+    "answer": 0,
+    "explanation": "1024等于2的10次方，每轮指数减一。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2011-02",
+    "revisionOf": "q-2011-02",
+    "courseId": "data-structures",
     "courseName": "数据结构与算法",
     "experimentId": "stack-queue",
-    "source": "2011年 408 统考真题 第3题",
-    "year": 2011,
-    "topic": "栈与队列微观时序操作仿真",
-    "difficulty": "高频真题",
-    "question": "已知循环队列存储在一维数组A[O... n-1] 中，且队列非空时front 和rear 分别指向队头元 素和队尾元素。若初始时队列为空，且要求第 1 个进入队列的元素存储在A[O]处，则初始时front 和rear 的值分别是 。",
+    "source": "考点改编练习",
+    "topic": "A、B、C依次入栈后连续弹出",
+    "difficulty": "专项练习",
+    "question": "A、B、C依次入栈后连续弹出，顺序为？",
     "options": [
-      "0,0",
-      "O,n-1",
-      "n-1,0",
-      "n-I,n-1"
+      "CBA",
+      "BAC",
+      "BCA",
+      "ABC"
     ],
     "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
+    "explanation": "栈顶先出，最后压入的C先离开。",
+    "labTip": "可对照相关实验观察这一原理。"
   },
   {
-    "id": "q-2011-05",
-    "courseId": "data-structure",
+    "id": "practice-2011-03",
+    "revisionOf": "q-2011-03",
+    "courseId": "data-structures",
+    "courseName": "数据结构与算法",
+    "experimentId": "stack-queue",
+    "source": "考点改编练习",
+    "topic": "长度8的循环队列留一空位",
+    "difficulty": "专项练习",
+    "question": "长度8的循环队列留一空位，最多存几项？",
+    "options": [
+      "7",
+      "8",
+      "6",
+      "9"
+    ],
+    "answer": 0,
+    "explanation": "留一个位置区分空队与满队。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2011-05",
+    "revisionOf": "q-2011-05",
+    "courseId": "data-structures",
     "courseName": "数据结构与算法",
     "experimentId": "tree-traversal",
-    "source": "2011年 408 统考真题 第5题",
-    "year": 2011,
-    "topic": "二叉树多维遍历与平衡树旋转",
-    "difficulty": "高频真题",
-    "question": "若一棵二叉树的前序遍历序列和后序遍历序列分别为 1, 2, 3, 4 和4, 3, 2, I, 则该二叉树的 中序遍历序列不会是 。",
+    "source": "考点改编练习",
+    "topic": "只有根A和孩子B",
+    "difficulty": "专项练习",
+    "question": "只有根A和孩子B，前序AB、后序BA，B的位置如何？",
     "options": [
-      "1, 2, 3, 4",
-      "2, 3, 4, 1",
-      "3, 2, 4, 1",
-      "4, 3, 2, 1"
+      "必在左",
+      "无解",
+      "左右均可能",
+      "必在右"
     ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
+    "answer": 2,
+    "explanation": "只有一个孩子时前后序都无法区分左右。",
+    "labTip": "可对照相关实验观察这一原理。"
   },
   {
-    "id": "q-2011-06",
-    "courseId": "data-structure",
+    "id": "practice-2011-06",
+    "revisionOf": "q-2011-06",
+    "courseId": "data-structures",
     "courseName": "数据结构与算法",
     "experimentId": "tree-traversal",
-    "source": "2011年 408 统考真题 第6题",
-    "year": 2011,
-    "topic": "二叉树多维遍历与平衡树旋转",
-    "difficulty": "高频真题",
-    "question": "已知一棵有2011 个结点的树，其叶结点个数为 116, 该树对应的二叉树中无右孩子的结 点个数是 。",
+    "source": "考点改编练习",
+    "topic": "非空二叉树有12个双孩子结点",
+    "difficulty": "专项练习",
+    "question": "非空二叉树有12个双孩子结点，叶子有几个？",
     "options": [
-      "115",
-      "116",
-      "1895",
-      "1896"
+      "11",
+      "13",
+      "24",
+      "12"
     ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
+    "answer": 1,
+    "explanation": "按边数统计可得叶子数等于双孩子结点数加一。",
+    "labTip": "可对照相关实验观察这一原理。"
   },
   {
-    "id": "q-2011-07",
-    "courseId": "data-structure",
+    "id": "practice-2011-07",
+    "revisionOf": "q-2011-07",
+    "courseId": "data-structures",
     "courseName": "数据结构与算法",
-    "experimentId": "bplus-tree",
-    "source": "2011年 408 统考真题 第7题",
-    "year": 2011,
-    "topic": "B+树多路平衡查找与外存索引",
-    "difficulty": "高频真题",
-    "question": "对于下列关键字序列，不可能构成某二叉排序树中一条查找路径的序列是 。",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "对无重复键的二叉搜索树做哪种遍历得到升序",
+    "difficulty": "专项练习",
+    "question": "对无重复键的二叉搜索树做哪种遍历得到升序？",
     "options": [
-      "95, 22, 91, 24, 94, 71",
-      "92,20,91,34,88,35",
-      "21, 89, 77, 29, 36, 38 .",
-      "12, 25, 71, 68, 33, 34"
+      "后序",
+      "中序",
+      "前序",
+      "层序"
     ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
+    "answer": 1,
+    "explanation": "左子树键小于根，右子树键大于根。",
+    "labTip": ""
   },
   {
-    "id": "q-2011-08",
-    "courseId": "data-structure",
+    "id": "practice-2011-08",
+    "revisionOf": "q-2011-08",
+    "courseId": "data-structures",
     "courseName": "数据结构与算法",
-    "experimentId": "dijkstra",
-    "source": "2011年 408 统考真题 第8题",
-    "year": 2011,
-    "topic": "Dijkstra 最短路径与图算法推演",
-    "difficulty": "高频真题",
-    "question": "下列关于图的叙述中，正确的是 。 I. 回路是简单路径 II. 存储稀疏图，用邻接矩阵比邻接表更省空间 III. 若有向图中存在拓扑序列，则该图不存在回路",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "简单无向图有6个顶点",
+    "difficulty": "专项练习",
+    "question": "简单无向图有6个顶点，最多多少条边？",
     "options": [
-      "仅II",
-      "仅I 、 II",
-      "仅III",
-      "仅1 、 III"
+      "15",
+      "36",
+      "12",
+      "30"
     ],
     "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
+    "explanation": "每对顶点至多一条边，6×5÷2。",
+    "labTip": ""
   },
   {
-    "id": "q-2011-09",
-    "courseId": "data-structure",
+    "id": "practice-2011-09",
+    "revisionOf": "q-2011-09",
+    "courseId": "data-structures",
     "courseName": "数据结构与算法",
-    "experimentId": "sorting",
-    "source": "2011年 408 统考真题 第9题",
-    "year": 2011,
-    "topic": "经典排序算法时空复杂度比对沙盒",
-    "difficulty": "高频真题",
-    "question": "为提高散列 (Hash) 表的查找效率，可以采取的正确措施是 。 I. 增大装填（载）因子 II. 设计冲突（碰撞）少的散列函数 2018年计算机408统考真题 第 1 页，共 8 页 III. 处理冲突（碰撞）时避免产生聚集（堆积）现象",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "散列表长11",
+    "difficulty": "专项练习",
+    "question": "散列表长11，h(k)=k mod 11，25与哪个键冲突？",
     "options": [
-      "仅I",
-      "仅II",
-      "仅I、II",
-      "仅II、III"
+      "35",
+      "34",
+      "36",
+      "37"
     ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
+    "answer": 2,
+    "explanation": "25与36相差11，余数均为3。",
+    "labTip": ""
   },
   {
-    "id": "q-2011-10",
-    "courseId": "data-structure",
-    "courseName": "数据结构与算法",
-    "experimentId": "sorting",
-    "source": "2011年 408 统考真题 第10题",
-    "year": 2011,
-    "topic": "经典排序算法时空复杂度比对沙盒",
-    "difficulty": "高频真题",
-    "question": "为实现快速排序算法，待排序序列宜采用的存储方式是",
-    "options": [
-      "顺序存储",
-      "散列存储",
-      "链式存储",
-      "索引存储"
-    ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2011-11",
-    "courseId": "data-structure",
+    "id": "practice-2011-10",
+    "revisionOf": "q-2011-10",
+    "courseId": "data-structures",
     "courseName": "数据结构与算法",
     "experimentId": "sorting",
-    "source": "2011年 408 统考真题 第11题",
-    "year": 2011,
-    "topic": "经典排序算法时空复杂度比对沙盒",
-    "difficulty": "高频真题",
-    "question": "已知序列25,13, 10, 12, 9 是大根堆，在序列尾部插入新元素18, 将其再调整为大根堆， 调整过程中元素之间进行的比较次数是 。",
+    "source": "考点改编练习",
+    "topic": "升序互异数组每次用首项作快速排序枢轴",
+    "difficulty": "专项练习",
+    "question": "升序互异数组每次用首项作快速排序枢轴，比较次数量级为？",
+    "options": [
+      "Θ(n²)",
+      "Θ(log₂n)",
+      "Θ(nlog₂n)",
+      "Θ(n)"
+    ],
+    "answer": 0,
+    "explanation": "每次只排定最小元素，剩余规模逐次减一。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2011-11",
+    "revisionOf": "q-2011-11",
+    "courseId": "data-structures",
+    "courseName": "数据结构与算法",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "大根堆下标从1起",
+    "difficulty": "专项练习",
+    "question": "大根堆下标从1起，结点9的父结点下标为？",
+    "options": [
+      "4",
+      "18",
+      "5",
+      "3"
+    ],
+    "answer": 0,
+    "explanation": "父下标取子下标除以二的下整。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2011-12",
+    "revisionOf": "q-2011-12",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "2秒完成6亿次浮点运算",
+    "difficulty": "专项练习",
+    "question": "2秒完成6亿次浮点运算，性能为多少MFLOPS？",
+    "options": [
+      "300",
+      "1200",
+      "3",
+      "600"
+    ],
+    "answer": 0,
+    "explanation": "每秒3亿次，按每百万次为单位换算。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2011-13",
+    "revisionOf": "q-2011-13",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": "number-representation",
+    "source": "考点改编练习",
+    "topic": "规格化二进制浮点数1.01×2³的十进制值为",
+    "difficulty": "专项练习",
+    "question": "规格化二进制浮点数1.01×2³的十进制值为？",
+    "options": [
+      "8",
+      "12",
+      "5",
+      "10"
+    ],
+    "answer": 3,
+    "explanation": "1.01是1.25，乘以8得到10。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2011-14",
+    "revisionOf": "q-2011-14",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "从磁带起点读取末尾记录",
+    "difficulty": "专项练习",
+    "question": "从磁带起点读取末尾记录，主要开销来自什么？",
+    "options": [
+      "刷新电容",
+      "地址译码",
+      "页面置换",
+      "顺序走带"
+    ],
+    "answer": 3,
+    "explanation": "磁带需要经过前面的物理位置才能抵达目标。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2011-15",
+    "revisionOf": "q-2011-15",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "按字节编址",
+    "difficulty": "专项练习",
+    "question": "按字节编址，20根地址线最多直接寻址多少KiB？",
+    "options": [
+      "512",
+      "20",
+      "2048",
+      "1024"
+    ],
+    "answer": 3,
+    "explanation": "2²⁰字节除以1024即为1024KiB。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2011-16",
+    "revisionOf": "q-2011-16",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "4KiB页按字节编址",
+    "difficulty": "专项练习",
+    "question": "4KiB页按字节编址，页内偏移多少位？",
+    "options": [
+      "14",
+      "10",
+      "16",
+      "12"
+    ],
+    "answer": 3,
+    "explanation": "4096种字节位置需要12位编码。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2011-17",
+    "revisionOf": "q-2011-17",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "8位无符号数255加1",
+    "difficulty": "专项练习",
+    "question": "8位无符号数255加1，进位和低八位分别为？",
+    "options": [
+      "0和255",
+      "1和1",
+      "0和0",
+      "1和0"
+    ],
+    "answer": 3,
+    "explanation": "和为256，唯一的1落在第九位。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2011-18",
+    "revisionOf": "q-2011-18",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": "cpu-pipeline",
+    "source": "考点改编练习",
+    "topic": "五级理想流水线完成10条指令需多少拍",
+    "difficulty": "专项练习",
+    "question": "五级理想流水线完成10条指令需多少拍？",
+    "options": [
+      "15",
+      "10",
+      "14",
+      "50"
+    ],
+    "answer": 2,
+    "explanation": "首条耗5拍，此后每拍完成一条。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2011-19",
+    "revisionOf": "q-2011-19",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "无TLB且页表常驻",
+    "difficulty": "专项练习",
+    "question": "无TLB且页表常驻，一级分页读一个不跨页的数据需访存几次？",
+    "options": [
+      "3",
+      "1",
+      "2",
+      "4"
+    ],
+    "answer": 2,
+    "explanation": "先查页表得到物理页框，再读数据。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2011-20",
+    "revisionOf": "q-2011-20",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "32位总线每秒传输1亿次",
+    "difficulty": "专项练习",
+    "question": "32位总线每秒传输1亿次，峰值多少MB/s（十进制）？",
+    "options": [
+      "100",
+      "3200",
+      "800",
+      "400"
+    ],
+    "answer": 3,
+    "explanation": "每次4字节乘以每秒传输次数。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2011-21",
+    "revisionOf": "q-2011-21",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "两个未屏蔽外设同时请求中断",
+    "difficulty": "专项练习",
+    "question": "两个未屏蔽外设同时请求中断，硬件优先响应谁？",
+    "options": [
+      "最近使用者",
+      "响应优先级较高者",
+      "处理时间较短者",
+      "设备号较小者"
+    ],
+    "answer": 1,
+    "explanation": "硬件仲裁依照响应优先级选出请求。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2011-22",
+    "revisionOf": "q-2011-22",
+    "courseId": "computer-organization",
+    "courseName": "计算机组成原理",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "CPU不断读取设备状态",
+    "difficulty": "专项练习",
+    "question": "CPU不断读取设备状态，直到就绪，属于哪种I/O方式？",
+    "options": [
+      "程序查询",
+      "DMA",
+      "通道控制",
+      "中断驱动"
+    ],
+    "answer": 0,
+    "explanation": "查询方式由CPU主动反复检查状态。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2011-23",
+    "revisionOf": "q-2011-23",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": "scheduling",
+    "source": "考点改编练习",
+    "topic": "就绪队列按到达先后调度且不抢占",
+    "difficulty": "专项练习",
+    "question": "就绪队列按到达先后调度且不抢占，采用何种策略？",
+    "options": [
+      "FCFS",
+      "HRRN",
+      "RR",
+      "SJF"
+    ],
+    "answer": 0,
+    "explanation": "先来先服务按入队时间选择进程。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2011-24",
+    "revisionOf": "q-2011-24",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "通常必须在内核态执行哪项操作",
+    "difficulty": "专项练习",
+    "question": "通常必须在内核态执行哪项操作？",
+    "options": [
+      "比较寄存器",
+      "普通跳转",
+      "整数加法",
+      "关闭硬件中断"
+    ],
+    "answer": 3,
+    "explanation": "屏蔽硬件中断影响全系统调度，属于特权操作。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2011-26",
+    "revisionOf": "q-2011-26",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "7200转/分磁盘平均旋转等待约多少毫秒",
+    "difficulty": "专项练习",
+    "question": "7200转/分磁盘平均旋转等待约多少毫秒？",
+    "options": [
+      "12",
+      "2.08",
+      "4.17",
+      "8.33"
+    ],
+    "answer": 2,
+    "explanation": "一圈需60÷7200秒，平均等待半圈。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2011-27",
+    "revisionOf": "q-2011-27",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": "deadlock",
+    "source": "考点改编练习",
+    "topic": "银行家算法中某进程最大需求9",
+    "difficulty": "专项练习",
+    "question": "银行家算法中某进程最大需求9，已分配4，剩余需求为？",
+    "options": [
+      "13",
+      "4",
+      "5",
+      "9"
+    ],
+    "answer": 2,
+    "explanation": "剩余需求等于最大需求减已分配量。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2011-28",
+    "revisionOf": "q-2011-28",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "合法虚页尚未调入内存",
+    "difficulty": "专项练习",
+    "question": "合法虚页尚未调入内存，首次访问会触发什么？",
+    "options": [
+      "缺页异常",
+      "正常命中",
+      "除零异常",
+      "时钟中断"
+    ],
+    "answer": 0,
+    "explanation": "页表中的驻留标志表明需要调页。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2011-29",
+    "revisionOf": "q-2011-29",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "系统抖动时进程大部分时间用于什么",
+    "difficulty": "专项练习",
+    "question": "系统抖动时进程大部分时间用于什么？",
+    "options": [
+      "编译链接",
+      "频繁换页",
+      "执行算术",
+      "处理键盘"
+    ],
+    "answer": 1,
+    "explanation": "工作集放不下，刚淘汰的页面又需要调入。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2011-30",
+    "revisionOf": "q-2011-30",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "两个进程共享映射同一文件页时可共享什么",
+    "difficulty": "专项练习",
+    "question": "两个进程共享映射同一文件页时可共享什么？",
+    "options": [
+      "栈指针",
+      "物理页框",
+      "进程号",
+      "程序计数器"
+    ],
+    "answer": 1,
+    "explanation": "各自的页表项可以指向同一页框。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2011-31",
+    "revisionOf": "q-2011-31",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "文件大小10KiB",
+    "difficulty": "专项练习",
+    "question": "文件大小10KiB，块长4KiB，不计索引至少占几块？",
+    "options": [
+      "4",
+      "3",
+      "10",
+      "2"
+    ],
+    "answer": 1,
+    "explanation": "末尾不足一块仍需分配整块。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2011-32",
+    "revisionOf": "q-2011-32",
+    "courseId": "operating-systems",
+    "courseName": "操作系统",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "两个线程对初值0各做一次非原子加一",
+    "difficulty": "专项练习",
+    "question": "两个线程对初值0各做一次非原子加一，均先读后写，最终值为？",
+    "options": [
+      "0",
+      "2",
+      "3",
+      "1"
+    ],
+    "answer": 3,
+    "explanation": "二者都读到0，随后都写回1，丢失一次更新。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2011-33",
+    "revisionOf": "q-2011-33",
+    "courseId": "networks",
+    "courseName": "计算机网络",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "IPv4地址由多少位组成",
+    "difficulty": "专项练习",
+    "question": "IPv4地址由多少位组成？",
+    "options": [
+      "128",
+      "16",
+      "48",
+      "32"
+    ],
+    "answer": 3,
+    "explanation": "四个八位组共32位。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2011-34",
+    "revisionOf": "q-2011-34",
+    "courseId": "networks",
+    "courseName": "计算机网络",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "忽略开销",
+    "difficulty": "专项练习",
+    "question": "忽略开销，8Mbit数据通过2Mbit/s链路需几秒发送完？",
+    "options": [
+      "2",
+      "16",
+      "8",
+      "4"
+    ],
+    "answer": 3,
+    "explanation": "发送时延等于数据位数除以速率。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2011-35",
+    "revisionOf": "q-2011-35",
+    "courseId": "networks",
+    "courseName": "计算机网络",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "选择重传协议使用3位序号",
+    "difficulty": "专项练习",
+    "question": "选择重传协议使用3位序号，收发窗口等大时最大各为多少？",
+    "options": [
+      "3",
+      "8",
+      "4",
+      "7"
+    ],
+    "answer": 2,
+    "explanation": "新旧窗口不能混淆，两窗口之和不超过8。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2011-36",
+    "revisionOf": "q-2011-36",
+    "courseId": "networks",
+    "courseName": "计算机网络",
+    "experimentId": null,
+    "source": "考点改编练习",
+    "topic": "TCP从序号100开始连续收到50字节",
+    "difficulty": "专项练习",
+    "question": "TCP从序号100开始连续收到50字节，下一期待序号为？",
+    "options": [
+      "150",
+      "50",
+      "151",
+      "149"
+    ],
+    "answer": 0,
+    "explanation": "最后一字节编号149，累计确认指向其后一个字节。",
+    "labTip": ""
+  },
+  {
+    "id": "practice-2011-37",
+    "revisionOf": "q-2011-37",
+    "courseId": "networks",
+    "courseName": "计算机网络",
+    "experimentId": "ip-subnet",
+    "source": "考点改编练习",
+    "topic": "路由表中/8、/16、/24同时匹配目的地址",
+    "difficulty": "专项练习",
+    "question": "路由表中/8、/16、/24同时匹配目的地址，优先哪项？",
+    "options": [
+      "/16",
+      "/24",
+      "/8",
+      "默认路由"
+    ],
+    "answer": 1,
+    "explanation": "最长前缀匹配选择最具体的网络。",
+    "labTip": "可对照相关实验观察这一原理。"
+  },
+  {
+    "id": "practice-2011-38",
+    "revisionOf": "q-2011-38",
+    "courseId": "networks",
+    "courseName": "计算机网络",
+    "experimentId": "ip-subnet",
+    "source": "考点改编练习",
+    "topic": "传统IPv4广播子网/30有几个可用主机地址",
+    "difficulty": "专项练习",
+    "question": "传统IPv4广播子网/30有几个可用主机地址？",
     "options": [
       "1",
       "2",
       "4",
-      "5"
+      "6"
     ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
+    "answer": 1,
+    "explanation": "两位主机号共4个地址，扣除网络和广播地址。",
+    "labTip": "可对照相关实验观察这一原理。"
   },
   {
-    "id": "q-2011-12",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "number-representation",
-    "source": "2011年 408 统考真题 第12题",
-    "year": 2011,
-    "topic": "IEEE 754 浮点与数值表示",
-    "difficulty": "高频真题",
-    "question": "下列选项中，描述浮点数操作速度指标的是",
-    "options": [
-      "MIPS",
-      "CPI",
-      "IPC",
-      "MFLOPS"
-    ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2011-13",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "number-representation",
-    "source": "2011年 408 统考真题 第13题",
-    "year": 2011,
-    "topic": "IEEE 754 浮点与数值表示",
-    "difficulty": "高频真题",
-    "question": "float型数据通常用IEEE 754单精度浮点数格式表示。若编译器将float型变量x分配到 一个32位浮点寄存器FRI中，且X = -8.25, 则FRI的内容是 。",
-    "options": [
-      "C104 OOOOH",
-      "C242 OOOOH",
-      "C184 OOOOH",
-      "C1C2 OOOOH"
-    ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2011-14",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "cpu-pipeline",
-    "source": "2011年 408 统考真题 第14题",
-    "year": 2011,
-    "topic": "计算机体系结构微架构核心",
-    "difficulty": "高频真题",
-    "question": "下列各类存储器中，不采用随机存取方式的是 。",
-    "options": [
-      "EPROM",
-      "CDROM",
-      "DRAM",
-      "SRAM"
-    ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2011-15",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "number-representation",
-    "source": "2011年 408 统考真题 第15题",
-    "year": 2011,
-    "topic": "IEEE 754 浮点与数值表示",
-    "difficulty": "高频真题",
-    "question": "某计算机存储器按字节编址，主存地址空间大小为64MB, 现用4MBx8位的RAM芯片 组成32MB的主存储器，则存储器地址寄存器MAR的位数至少是",
-    "options": [
-      "22位",
-      "23位",
-      "25位",
-      "26位"
-    ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2011-16",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "instruction-cycle",
-    "source": "2011年 408 统考真题 第16题",
-    "year": 2011,
-    "topic": "指令周期时序打拍与总线控制",
-    "difficulty": "高频真题",
-    "question": "偏移寻址通过将某个寄存器内容与一个形式地址相加而生成有效地址。下列寻址方式中， 不属于偏移寻址方式的是 。",
-    "options": [
-      "间接寻址",
-      "基址寻址",
-      "相对寻址",
-      "变址寻址"
-    ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2011-17",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "number-representation",
-    "source": "2011年 408 统考真题 第17题",
-    "year": 2011,
-    "topic": "IEEE 754 浮点与数值表示",
-    "difficulty": "高频真题",
-    "question": "某机器有一个标志寄存器，其中有进位／借位标志CF、零标志ZF、符号标志SF 和溢出 标志OF, 条件转移指令hgt (无符号整数比较大于时转移）的转移条件是 。 . \"",
-    "options": [
-      "CF+ OF=l",
-      "SF+ZF=l",
-      "CF+ZF=l",
-      "CF+SF=l"
-    ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2011-18",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "cpu-pipeline",
-    "source": "2011年 408 统考真题 第18题",
-    "year": 2011,
-    "topic": "CPU 五级流水线与冒险处理",
-    "difficulty": "高频真题",
-    "question": "下列给出的指令系统特点中，有利于实现指令流水线的是＿＿＿。 I. 指令格式规整且长度一致 II. 指令和数据按边界对齐存放 III. 只有Load/Store指令才能对操作数进行存储访问",
-    "options": [
-      "仅I、II",
-      "仅II、III",
-      "仅I、III",
-      "I、II、III"
-    ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2011-19",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "cache-mapping",
-    "source": "2011年 408 统考真题 第19题",
-    "year": 2011,
-    "topic": "Cache 组相联映射与颠簸冲突",
-    "difficulty": "高频真题",
-    "question": "假定不采用Cache和指令预取技术，且机器处于 “ 开中断 ” 状态。在下列有关指令执行 的叙述中，错误的是 。",
-    "options": [
-      "每个指令周期中CPU都至少访问内存一次",
-      "每个指令周期一定大于等于一个CPU时钟周期",
-      "空操作指令的指令周期中任何寄存器的内容都不会被改变",
-      "当前程序在每条指令执行结束时都可能被外部中断打断"
-    ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2011-20",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "instruction-cycle",
-    "source": "2011年 408 统考真题 第20题",
-    "year": 2011,
-    "topic": "指令周期时序打拍与总线控制",
-    "difficulty": "高频真题",
-    "question": "在系统总线的数据线上，不可能传输的是 。",
-    "options": [
-      "指令",
-      "操作数",
-      "握手（应答）信号",
-      "中断类型号"
-    ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2011-21",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "instruction-cycle",
-    "source": "2011年 408 统考真题 第21题",
-    "year": 2011,
-    "topic": "指令周期时序打拍与总线控制",
-    "difficulty": "高频真题",
-    "question": "某计算机有五级中断L 4-L 。， 中断屏蔽字为M 4M 3汕M 1M。, M; = 1 COƳ 尽4)表示对 L; 级中断进行屏蔽。若中断响应优先级从高到低的顺序是L 4---L 。---L2--+L尸L 3, 则L 1 的中断处理 程序中设置的中断屏蔽字是 。 2018年计算机408统考真题 第 2 页，共 8 页 2011年全国硕士研究生入学统一考试计算机科学与技术学科联考计算机学科专业基础综合试题 浓 囡函 潞颐圉囡国国回回团园",
-    "options": [
-      "11110",
-      "01101",
-      "00011 .",
-      "01010"
-    ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2011-22",
-    "courseId": "computer-organization",
-    "courseName": "计算机组成原理",
-    "experimentId": "cpu-pipeline",
-    "source": "2011年 408 统考真题 第22题",
-    "year": 2011,
-    "topic": "计算机体系结构微架构核心",
-    "difficulty": "高频真题",
-    "question": "某计算机处理器主频为50MHz, 采用定时查询方式控制设备A的I/0, 查询程序运行一 次所用的时钟周期数至少为500。在设备A工作期间，为保证数据不丢失，每秒需对其查询至少 200次，则CPU用于设备A的I/0的时间占整个CPU时间的百分比至少是 。",
-    "options": [
-      "0.02%",
-      "0.05%",
-      "0.20%",
-      "0.50%"
-    ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2011-23",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "scheduling",
-    "source": "2011年 408 统考真题 第23题",
-    "year": 2011,
-    "topic": "CPU 进程调度算法模拟器",
-    "difficulty": "高频真题",
-    "question": "下列选项中，满足短任务优先且不会发生饥饿现象的调度算法是 。",
-    "options": [
-      "先来先服务",
-      "高响应比优先",
-      "时间片轮转",
-      "非抢占式短任务优先"
-    ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2011-24",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "process-sync",
-    "source": "2011年 408 统考真题 第24题",
-    "year": 2011,
-    "topic": "操作系统核心时序机理",
-    "difficulty": "高频真题",
-    "question": "下列选项中，在用户态执行的是 。",
-    "options": [
-      "命令解释程序",
-      "缺页处理程序",
-      "进程调度程序",
-      "时钟中断处理程序"
-    ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2011-26",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "process-sync",
-    "source": "2011年 408 统考真题 第26题",
-    "year": 2011,
-    "topic": "操作系统核心时序机理",
-    "difficulty": "高频真题",
-    "question": "用户程序发出磁盘I/0请求后， 系统的正确处理流程是",
-    "options": [
-      "用户程序一系统调用处理程序--中断处理程序一设备驱动程序",
-      "用户程序一系统调用处理程序一设备驱动程序-中断处理程序",
-      "用户程序一设备驱动程序一系统调用处理程序--中断处理程序",
-      "用户程序-设备驱动程序一中断处理程序一系统调用处理程序"
-    ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2011-27",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "deadlock",
-    "source": "2011年 408 统考真题 第27题",
-    "year": 2011,
-    "topic": "死锁避免与银行家算法拓扑",
-    "difficulty": "高频真题",
-    "question": "某时刻进程的资源使用情况如下表所示。 进程 已分配资源 尚需分配 可用资源 R1 R2 R3 R1 R2 R3 R1 R2 Ra P1 2 。 P2 1 2 P3 。 I P4 。 。 此时的安全序列是 。 。 。 。 1 。 I 3 2 I I 3 I l 2 。 。",
-    "options": [
-      "P1, P2, P3, 凡",
-      "P1, P3, P2, P4",
-      "Pi, P4, P3, P2",
-      "不存在的"
-    ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2011-28",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "page-replacement",
-    "source": "2011年 408 统考真题 第28题",
-    "year": 2011,
-    "topic": "虚拟存储分页与页面置换算法",
-    "difficulty": "高频真题",
-    "question": "在缺页处理过程中，操作系统执行的操作可能是———° I. 修改页表 II. 磁盘1/0 III. 分配页框 。 2",
-    "options": [
-      "仅I、II",
-      "仅II",
-      "仅III",
-      "I、II和III"
-    ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2011-29",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "process-sync",
-    "source": "2011年 408 统考真题 第29题",
-    "year": 2011,
-    "topic": "操作系统核心时序机理",
-    "difficulty": "高频真题",
-    "question": "当系统发生抖动(thrashing)时，可以采取的有效措施是 。 I. 撤销部分进程 II. 增加磁盘交换区的容量 III. 提高用户进程的优先级",
-    "options": [
-      "仅I",
-      "仅II",
-      "仅III",
-      "仅I、II I"
-    ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2011-30",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "page-replacement",
-    "source": "2011年 408 统考真题 第30题",
-    "year": 2011,
-    "topic": "虚拟存储分页与页面置换算法",
-    "difficulty": "高频真题",
-    "question": "在虚拟内存管理中，地址变换机构将逻辑地址变换为物理地址，形成该逻辑地址的阶段 是",
-    "options": [
-      "编辑",
-      "编译",
-      "链接",
-      "装载 2018年计算机408统考真题 第 3 页，共 8 页"
-    ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2011-31",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "process-sync",
-    "source": "2011年 408 统考真题 第31题",
-    "year": 2011,
-    "topic": "操作系统核心时序机理",
-    "difficulty": "高频真题",
-    "question": "某文件占10个磁盘块， 现要把该文件磁盘块逐个读入主存缓冲区 ，并送用户区进行分 析，假设一个缓冲区与一个磁盘块大小相同，把一个磁盘块读入缓冲区的时间 为 lOOµs, 将缓冲 区的数据传送到用户区的时间是SOµs, CPU对一块数据进行分析的时间 为SOµs。在单缓冲区和 双缓冲区结构下， 读入并分析完该文件的时间分别是 。",
-    "options": [
-      "l_SOOµs、lOOOµs",
-      "1550µs、llOOµs",
-      "1550µs、1550µs",
-      "2000µs、2000µs"
-    ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2011-32",
-    "courseId": "operating-system",
-    "courseName": "操作系统",
-    "experimentId": "process-sync",
-    "source": "2011年 408 统考真题 第32题",
-    "year": 2011,
-    "topic": "操作系统核心时序机理",
-    "difficulty": "高频真题",
-    "question": "有两个并发执行的进程P1和P2, 共享初值为1的变量x。P1 对x 加1, P2对x减l。加1 和减l操作的指令序列分别如下所示。 ／／加1操作 _ II减1操作 load R1,. x / /取x到寄存器Rl 中 load R2, x dei::: \u00042 inc Rl. 玩ore x, Rl //将Rl的内容存入又 两个操作完成后，x的值 。 ··.:.、归， ｝ s氐re x,",
-    "options": [
-      "可能为-1或3",
-      "只能为1",
-      "可能为0、1或2",
-      "可能为-1、0、1或2"
-    ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2011-33",
-    "courseId": "computer-network",
+    "id": "practice-2011-39",
+    "revisionOf": "q-2011-39",
+    "courseId": "networks",
     "courseName": "计算机网络",
     "experimentId": "tcp-connection",
-    "source": "2011年 408 统考真题 第33题",
-    "year": 2011,
-    "topic": "TCP 全双工三次握手与四次挥手时序",
-    "difficulty": "高频真题",
-    "question": "TCP/IP参考模型的网络层提供的是 。",
+    "source": "考点改编练习",
+    "topic": "TCP初始SYN序号为80",
+    "difficulty": "专项练习",
+    "question": "TCP初始SYN序号为80，不带数据，对端确认号为？",
     "options": [
-      "无连接不可靠的数据报服务",
-      "无连接可靠的数据报服务",
-      "有连接不可靠的虚电路服务",
-      "有连接可靠的虚电路服务"
+      "82",
+      "79",
+      "80",
+      "81"
     ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2011-34",
-    "courseId": "computer-network",
-    "courseName": "计算机网络",
-    "experimentId": "dns-resolution",
-    "source": "2011年 408 统考真题 第34题",
-    "year": 2011,
-    "topic": "DNS 递归与迭代分层解析沙盒",
-    "difficulty": "高频真题",
-    "question": "若某通信链路的数据传输速率为2400bps, 采用四相位调制，则该链路的波特率是 。",
-    "options": [
-      "600波特",
-      "1200波特",
-      "4800波特",
-      "9600波特"
-    ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2011-35",
-    "courseId": "computer-network",
-    "courseName": "计算机网络",
-    "experimentId": "sliding-window",
-    "source": "2011年 408 统考真题 第35题",
-    "year": 2011,
-    "topic": "滑动窗口协议与拥塞控制动态曲线",
-    "difficulty": "高频真题",
-    "question": "数据链路层采用选择重传协议(SR) 传输数据，发送方已发送了0-3号数据帧，现已 收到1号帧的确认，而O、2号帧依次超时，则此时需要重传的帧数是 。",
-    "options": [
-      "1",
-      "2",
-      "3",
-      "4"
-    ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2011-36",
-    "courseId": "computer-network",
-    "courseName": "计算机网络",
-    "experimentId": "dns-resolution",
-    "source": "2011年 408 统考真题 第36题",
-    "year": 2011,
-    "topic": "DNS 递归与迭代分层解析沙盒",
-    "difficulty": "高频真题",
-    "question": "下列选项中，对正确接收到的数据帧进行确认的MAC协议是 。",
-    "options": [
-      "CSMA",
-      "CDMA",
-      "CSMA/CD",
-      "CSMA/CA"
-    ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2011-37",
-    "courseId": "computer-network",
-    "courseName": "计算机网络",
-    "experimentId": "ip-subnet",
-    "source": "2011年 408 统考真题 第37题",
-    "year": 2011,
-    "topic": "IP 子网掩码与 CIDR 超网编址",
-    "difficulty": "高频真题",
-    "question": "某网络拓扑如下图所示，路由器Rl只有到达子网192.168.1.0/24的路由。为使Rl可以 将1P分组正确地路由到图中所有的子网，则在Rl中需要增加的一条路由（目的网络，子网掩码， 下一跳）是 。",
-    "options": [
-      "192.168.2.0",
-      "192.168.2.0 255.255.255.128 192.168.1.1 255.255.255.0 192.168.1.1",
-      "192.168.2.0 255.255.255.128 192.168.1.2",
-      "192.168.2.0 255.255.255.0 192.1Ʀ8.l.2"
-    ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2011-38",
-    "courseId": "computer-network",
-    "courseName": "计算机网络",
-    "experimentId": "ip-subnet",
-    "source": "2011年 408 统考真题 第38题",
-    "year": 2011,
-    "topic": "IP 子网掩码与 CIDR 超网编址",
-    "difficulty": "高频真题",
-    "question": "在子网192.168.4.0/30中能接收目的地址为192.168.4.3的IP分组的最大主机数是 。",
-    "options": [
-      "0",
-      "1",
-      "2",
-      "4"
-    ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
-  },
-  {
-    "id": "q-2011-39",
-    "courseId": "computer-network",
-    "courseName": "计算机网络",
-    "experimentId": "tcp-connection",
-    "source": "2011年 408 统考真题 第39题",
-    "year": 2011,
-    "topic": "TCP 全双工三次握手与四次挥手时序",
-    "difficulty": "高频真题",
-    "question": "主机甲向主机乙发送一个(SYN= 1, seq= 11220)的TCP段，期望与主机乙建立TCP 2018年计算机408统考真题 第 4 页，共 8 页 2011年全国硕士研究生入学统—考试计算机科学与技术学科联考计算机学科专业基础综合试题 园蓝面图匿回回囡囡园 连接，若主机乙接受该连接请求，则主机乙向主机甲发送的正确的TCP段可能是 。",
-    "options": [
-      "(SYN= 0, ACK= 0, seq= 11221, ack = 11221)",
-      "(SYN= 1, ACK= 1, seq= 11220, ack = 11220)",
-      "(SYN= 1, ACK= 1, seq= 11221, ack = 11221)",
-      "(SYN= 0, ACK= 0, seq= 11220, ack = 11220)"
-    ],
-    "answer": 0,
-    "explanation": "2011年 408 统考真题标准官方解析。",
-    "labTip": "可在对应微观实验中进行单步推演以加深理解。"
+    "answer": 3,
+    "explanation": "SYN占用一个序号。",
+    "labTip": "可对照相关实验观察这一原理。"
   }
 ];
 
@@ -6319,23 +6213,21 @@ const courseAliases = {
 }
 export const canonicalCourse = id => courseAliases[id] || id
 export const canonicalLab = id => id === 'process-sync' ? 'sync' : id
-const sources = new Map()
-for (const q of rawQuestions) sources.set(q.source, (sources.get(q.source) || 0) + 1)
-
 export const EXAM_QUESTIONS = rawQuestions.map(q => {
-  const pending = (/^20[0-9]{2}/.test(q.source) && sources.get(q.source) > 1) || q.explanation.includes('统考真题标准官方解析')
-  const extension = !/^20[0-9]{2}/.test(q.source)
   const ai = q.id.startsWith('q-ai-')
   return {
-    ...q, pending,
+    ...q,
+    pending: !!q.pending || !q.question?.trim() || !q.source?.trim() ||
+      !q.explanation?.trim() || /待核验|统考真题标准官方解析/.test(q.explanation) ||
+      q.options?.length !== 4 || new Set(q.options).size !== 4 ||
+      !Number.isInteger(q.answer) || !q.options[q.answer]?.trim(),
     courseId: ai ? 'ai' : canonicalCourse(q.courseId),
     courseName: ai ? '人工智能' : q.courseName,
-    experimentId: q.id === 'q-2026-01' ? null : canonicalLab(q.experimentId),
-    source: pending ? '待核验练习' : extension ? '扩展练习 · ' + q.source : q.year + ' 年考点练习',
-    explanation: pending ? '来源或解析待核验，暂不参与组卷。' : q.explanation
+    experimentId: canonicalLab(q.experimentId)
   }
 })
 export const practiceQuestions = EXAM_QUESTIONS.filter(q => !q.pending)
+export const EXAM_YEARS = [...new Set(practiceQuestions.filter(q => q.year).map(q => String(q.year)))]
 export const examKey = id => '408_exam_records_v2:' + id
 export const cacheQuestion = 'q-cache-01'
 

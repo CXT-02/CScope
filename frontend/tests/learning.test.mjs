@@ -47,3 +47,19 @@ test('account-specific exam and chat storage', () => {
     assert.equal(loadChatSessions('two')[0].id, 'second')
   } finally { delete globalThis.localStorage }
 })
+
+test('practice revisions do not reuse historical grades or claim exam provenance', () => {
+  const ids = new Set(practiceQuestions.map(q => q.id))
+  assert.equal(ids.size, practiceQuestions.length)
+  assert.equal(new Set(practiceQuestions.map(q => q.question)).size, ids.size)
+  const revisions = practiceQuestions.filter(q => q.revisionOf)
+  assert.equal(new Set(revisions.map(q => q.revisionOf)).size, 177)
+  for (const q of revisions) {
+    assert.ok(!ids.has(q.revisionOf))
+    assert.equal(q.source, '考点改编练习')
+    assert.equal(q.year, undefined)
+  }
+  const rr = practiceQuestions.find(q => q.id === 'q-2024-30')
+  assert.equal(rr.options[rr.answer], '250ms')
+  assert.equal(subjectResults([{questions:[{...rr, answer:0, userAnswer:0}]}])[1].total, 0)
+})

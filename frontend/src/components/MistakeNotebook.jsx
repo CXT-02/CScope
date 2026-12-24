@@ -16,7 +16,7 @@ function collectMistakes(records, flags) {
     for (const q of rec.questions) {
       if (!q?.id || q.isCorrect || latest.has(q.id) || !Array.isArray(q.options)) continue
       const current = EXAM_QUESTIONS.find(entry => entry.id === q.id)
-      if (current?.pending || (current && current.answer !== q.answer)) continue
+      if (!current || current.pending || current.answer !== q.answer) continue
       const labId = current ? current.experimentId : canonicalLab(q.experimentId || q.labId)
       const lab = experiments.find(entry => entry.id === labId)
       const state = flags[q.id]
