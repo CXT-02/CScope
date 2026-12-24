@@ -106,7 +106,7 @@ function ConvolutionStory({ image, kernel, feature, pooled, position, calculatio
 
   useEffect(() => {
     if (!playing) return undefined
-    const duration = step === 2 ? 6800 / speed : 2800 / speed
+    const duration = step === 2 ? 8400 / speed : 4200 / speed
     const timer = window.setTimeout(() => setStep((current) => {
       if (current === STEPS.length - 1) {
         setPlaying(false)

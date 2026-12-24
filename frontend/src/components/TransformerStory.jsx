@@ -133,7 +133,7 @@ export default function TransformerStory({ tokens = [], weights = [], text = '',
         <label className="story-input">
           <span>
             <b>贯穿整个动画的句子</b>
-            <small style={{ color: '#ffb340' }}>实时响应切分与推演</small>
+            <small style={{ color: '#ffad99' }}>实时响应切分与推演</small>
           </span>
           <input
             value={text}
@@ -297,11 +297,11 @@ function ArchitectureMap({ complete, subPhase }) {
                   <span>{b.num}</span>
                   <strong>{b.title}</strong>
                   {complete ? (
-                    <i>✓ 已透彻理解</i>
+                    <i>✓ 已完成</i>
                   ) : activeIdx === index ? (
                     <i style={{ color: '#ff8a69' }}>数据包推进中</i>
                   ) : (
-                    <span style={{ fontSize: '10px', color: '#687892' }}>{b.desc}</span>
+                    <span style={{ fontSize: '14px', color: '#b6c5da' }}>{b.desc}</span>
                   )}
                 </div>
                 {index < blocks.length - 1 && (
@@ -318,7 +318,7 @@ function ArchitectureMap({ complete, subPhase }) {
         <strong>
           {complete
             ? '🎉 恭喜！你已经完整走完了 Transformer 编码器全部 7 个核心步骤！'
-            : '橙色数据流包正在从 01 文本输入 向右贯穿整个编码器管线'}
+            : '橙色数据流包正在从 01 文本输入 依序通过编码器各层'}
         </strong>
       </div>
     </div>
@@ -389,13 +389,13 @@ function EmbeddingStage({ tokens, focus, onFocus, subPhase }) {
           <small>第 {focus + 1} 个字</small>
         </div>
 
-        <span className="operator-icon" style={{ color: '#8d7cff' }}>➔</span>
+        <span className="operator-icon" style={{ color: '#c0cee1' }}>➔</span>
 
         {/* 词向量 Embedding 查表 */}
         <div className="embed-card word-vec">
           <span className="embed-card-title">① 语义词向量</span>
           <span className="embed-card-desc">描述“它是谁”</span>
-          <VectorBars seed={focus * 17 + 1} color="#8d7cff" subPhase={subPhase} />
+          <VectorBars seed={focus * 17 + 1} color="#c0cee1" subPhase={subPhase} />
         </div>
 
         <span className="operator-icon">＋</span>
@@ -409,18 +409,18 @@ function EmbeddingStage({ tokens, focus, onFocus, subPhase }) {
               d="M 5 24 Q 30 5, 55 24 T 105 24"
               className="sin-wave-path"
             />
-            <circle cx="55" cy="24" r="4" fill="#ffb340" />
+            <circle cx="55" cy="24" r="4" fill="#ffad99" />
           </svg>
-          <VectorBars seed={focus * 7 + 13} color="#ffb340" subPhase={subPhase} />
+          <VectorBars seed={focus * 7 + 13} color="#ffad99" subPhase={subPhase} />
         </div>
 
-        <span className="operator-icon" style={{ color: '#1ed4aa' }}>➔</span>
+        <span className="operator-icon" style={{ color: '#f8fafc' }}>➔</span>
 
         {/* 最终相加结果 */}
         <div className="embed-card final-vec">
           <span className="embed-card-title">③ 带位置输入向量</span>
           <span className="embed-card-desc">既懂语义又有顺序</span>
-          <VectorBars seed={focus * 23 + 29} color="#1ed4aa" subPhase={subPhase} />
+          <VectorBars seed={focus * 23 + 29} color="#f8fafc" subPhase={subPhase} />
         </div>
       </div>
 

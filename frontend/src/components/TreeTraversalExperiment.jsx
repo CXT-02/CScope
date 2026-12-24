@@ -687,7 +687,7 @@ function TreeCanvas({ tree, step, draggingNode, onNodeMouseDown, onMouseMove, on
   )
 }
 
-function TreeStory({tree}){const [step,setStep]=useState(0);const [playing,setPlaying]=useState(false);const [speed,setSpeed]=useState(1);useEffect(()=>{if(!playing)return undefined;const timer=window.setTimeout(()=>setStep((v)=>{if(v===STORY.length-1){setPlaying(false);return v}return v+1}),2700/speed);return()=>window.clearTimeout(timer)},[playing,speed,step]);function choose(v){setStep(v);setPlaying(false)}return <section className="transformer-story tree-story"><header className="story-intro"><div><span className="story-kicker">动画导学 · 约 3 分钟</span><h2>根节点什么时候被访问，决定遍历的名字</h2><p>用同一棵树贯穿四种算法，重点观察根、左子树和右子树的先后关系。</p></div><div className="tree-story-rules">{Object.values(MODES).map((item)=><span key={item.name}><i style={{background:item.color}}/>{item.name}<b>{item.rule}</b></span>)}</div></header><nav className="story-timeline" style={{'--story-steps':STORY.length}}>{STORY.map((item,index)=><button type="button" key={item.short} className={`${index===step?'active':''} ${index<step?'passed':''}`} onClick={()=>choose(index)}><i>{index<step?'✓':index+1}</i><span>{item.short}</span></button>)}</nav><div className="story-stage" key={step}><div className="story-copy"><span>{STORY[step].eyebrow}</span><h3>{STORY[step].title}</h3><p>{storyText(step)}</p><aside><strong>为什么需要它？</strong><p>{STORY[step].why}</p></aside></div><div className="story-visual"><TreeStoryVisual step={step} tree={tree}/></div></div><footer className="story-controls"><button type="button" disabled={step===0} onClick={()=>choose(step-1)}>← 上一步</button><button className="story-play" type="button" onClick={()=>{if(step===STORY.length-1)setStep(0);setPlaying((v)=>!v)}}>{playing?'暂停讲解':step===STORY.length-1?'重新播放':'▶ 自动播放'}</button><button type="button" disabled={step===STORY.length-1} onClick={()=>choose(step+1)}>下一步 →</button><label>速度<select value={speed} onChange={(e)=>setSpeed(Number(e.target.value))}><option value={.75}>0.75×</option><option value={1}>1×</option><option value={1.5}>1.5×</option></select></label></footer></section>}
+function TreeStory({tree}){const [step,setStep]=useState(0);const [playing,setPlaying]=useState(false);const [speed,setSpeed]=useState(1);useEffect(()=>{if(!playing)return undefined;const timer=window.setTimeout(()=>setStep((v)=>{if(v===STORY.length-1){setPlaying(false);return v}return v+1}),([8100,12000,19500,19500,19500,14800,24200][step])/speed);return()=>window.clearTimeout(timer)},[playing,speed,step]);function choose(v){setStep(v);setPlaying(false)}return <section className="transformer-story tree-story"><header className="story-intro"><div><span className="story-kicker">动画导学 · 约 3 分钟</span><h2>根节点什么时候被访问，决定遍历的名字</h2><p>用同一棵树贯穿四种算法，重点观察根、左子树和右子树的先后关系。</p></div><div className="tree-story-rules">{Object.values(MODES).map((item)=><span key={item.name}><i style={{background:item.color}}/>{item.name}<b>{item.rule}</b></span>)}</div></header><nav className="story-timeline" style={{'--story-steps':STORY.length}}>{STORY.map((item,index)=><button type="button" key={item.short} className={`${index===step?'active':''} ${index<step?'passed':''}`} onClick={()=>choose(index)}><i>{index<step?'✓':index+1}</i><span>{item.short}</span></button>)}</nav><div className="story-stage" key={step}><div className="story-copy"><span>{STORY[step].eyebrow}</span><h3>{STORY[step].title}</h3><p>{storyText(step)}</p><aside><strong>为什么需要它？</strong><p>{STORY[step].why}</p></aside></div><div className="story-visual"><TreeStoryVisual step={step} tree={tree} speed={speed}/></div></div><footer className="story-controls"><button type="button" disabled={step===0} onClick={()=>choose(step-1)}>← 上一步</button><button className="story-play" type="button" onClick={()=>{if(step===STORY.length-1)setStep(0);setPlaying((v)=>!v)}}>{playing?'暂停讲解':step===STORY.length-1?'重新播放':'▶ 自动播放'}</button><button type="button" disabled={step===STORY.length-1} onClick={()=>choose(step+1)}>下一步 →</button><label>速度<select value={speed} onChange={(e)=>setSpeed(Number(e.target.value))}><option value={.75}>0.75×</option><option value={1}>1×</option><option value={1.5}>1.5×</option></select></label></footer></section>}
 const RECURSION_STEPS = [
   {
     title: '初始状态',
@@ -805,7 +805,7 @@ const RECURSION_STEPS = [
   }
 ]
 
-function TreeStoryVisual({ step, tree }) {
+function TreeStoryVisual({ step, tree, speed }) {
   const mode = ['', '', 'preorder', 'inorder', 'postorder', 'levelorder'][step]
   const traversal = useMemo(() => (mode ? buildTraversal(tree, mode) : []), [tree, mode])
   const compareRuns = useMemo(
@@ -814,15 +814,15 @@ function TreeStoryVisual({ step, tree }) {
   )
 
   const frameCount =
-    step === 0 ? tree.nodes.length + 1 : step === 1 ? RECURSION_STEPS.length : mode ? traversal.length : step === 6 ? 28 : 6
+    step === 0 ? tree.nodes.length : step === 1 ? RECURSION_STEPS.length : mode ? traversal.length : step === 6 ? 28 : 6
 
   const [frame, setFrame] = useState(0)
   const [autoPlaying, setAutoPlaying] = useState(false)
 
-  // 当切换故事 step 时，重置帧为 0 且暂停自动重复
+  // 当切换故事 step 时，重置帧为 0 ，尊重减少动态效果设置
   useEffect(() => {
     setFrame(0)
-    setAutoPlaying(false)
+    setAutoPlaying(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   }, [step])
 
   // 可控自动播放逻辑：播放到最后一帧时自动停止，绝不循环重复
@@ -836,9 +836,9 @@ function TreeStoryVisual({ step, tree }) {
         }
         return curr + 1
       })
-    }, 1100)
+    }, 820 / speed)
     return () => window.clearInterval(timer)
-  }, [autoPlaying, frameCount])
+  }, [autoPlaying, frameCount, speed])
 
   // 控制条组件
   const renderControls = (hint) => (
@@ -880,7 +880,7 @@ function TreeStoryVisual({ step, tree }) {
 
   // 第一步：树结构展开
   if (step === 0) {
-    const visibleCount = Math.min(frame, tree.nodes.length)
+    const visibleCount = Math.min(frame+1, tree.nodes.length)
     const activeNode = visibleCount > 0 ? tree.nodes[visibleCount - 1]?.id : null
     return (
       <div className="tree-step0-stage">
@@ -907,7 +907,7 @@ function TreeStoryVisual({ step, tree }) {
       <div className="recursion-deep-stage">
         {/* 上部：二叉树拓扑与调用链指示 */}
         <div className="recursion-tree-canvas-wrap">
-          <svg viewBox="0 0 720 250" className="recursion-mini-svg">
+          <svg viewBox="0 -16 720 275" className="recursion-mini-svg">
             {tree.nodes.flatMap((p) =>
               ['left', 'right'].map((side) => {
                 const c = tree.nodes.find((n) => n.id === p[side])
@@ -935,9 +935,9 @@ function TreeStoryVisual({ step, tree }) {
                   transform={`translate(${n.x},${n.y * 0.75})`}
                 >
                   <circle r="26" />
-                  <text y="7">{n.id}</text>
-                  {isCurrent && <text className="rec-badge-text" y="-36">当前活跃</text>}
-                  {!isCurrent && inStack && <text className="rec-badge-text wait" y="-36">栈中挂起</text>}
+                  <text y="0">{n.id}</text>
+                  {isCurrent && <text className="rec-badge-text" x={n.x<360 ? -69 : 69} y="0">执行</text>}
+                  {!isCurrent && inStack && <text className="rec-badge-text wait" x={n.x<360 ? -69 : 69} y="0">挂起</text>}
                 </g>
               )
             })}
@@ -999,7 +999,7 @@ function TreeStoryVisual({ step, tree }) {
             </header>
             <p>{current.message}</p>
             <div className="story-tree-output">
-              <span>已经输出序列</span>
+              <span>输出序列</span>
               {current.visited.map((id, index) => (
                 <i key={`${id}-${index}`}>{id}</i>
               ))}
@@ -1037,7 +1037,7 @@ function TreeStoryVisual({ step, tree }) {
     </div>
   )
 }
-function MiniTree({tree,visibleCount=tree.nodes.length,visited=[],current=null}){const visible=new Set(tree.nodes.slice(0,visibleCount).map((node)=>node.id));return <svg viewBox="0 0 720 330">{tree.nodes.flatMap((p)=>['left','right'].map((side)=>{const c=tree.nodes.find((n)=>n.id===p[side]);return c&&visible.has(p.id)&&visible.has(c.id)?<line className={visited.includes(p.id)&&visited.includes(c.id)?'visited':''} key={`${p.id}-${c.id}`} x1={p.x} y1={p.y} x2={c.x} y2={c.y}/>:null}))}{tree.nodes.map((n)=>visible.has(n.id)?<g className={`${visited.includes(n.id)?'visited':''} ${current===n.id?'current':''}`} key={n.id} transform={`translate(${n.x},${n.y})`}><circle r="31"/><text y="7">{n.id}</text></g>:null)}</svg>}
+function MiniTree({tree,visibleCount=tree.nodes.length,visited=[],current=null}){const visible=new Set(tree.nodes.slice(0,visibleCount).map((node)=>node.id));return <svg viewBox="0 0 720 330">{tree.nodes.flatMap((p)=>['left','right'].map((side)=>{const c=tree.nodes.find((n)=>n.id===p[side]);return c&&visible.has(p.id)&&visible.has(c.id)?<line className={visited.includes(p.id)&&visited.includes(c.id)?'visited':''} key={`${p.id}-${c.id}`} x1={p.x} y1={p.y} x2={c.x} y2={c.y}/>:null}))}{tree.nodes.map((n)=>visible.has(n.id)?<g className={`${visited.includes(n.id)?'visited':''} ${current===n.id?'current':''}`} key={n.id} transform={`translate(${n.x},${n.y})`}><circle r="31"/><text y="0" dominantBaseline="central">{n.id}</text></g>:null)}</svg>}
 
 const TREE_CODE = {
   preorder: {

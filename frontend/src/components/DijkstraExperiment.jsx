@@ -554,7 +554,7 @@ const STORY_STATES = [
     activeEdges: ['B-C', 'C-D', 'C-E'],
     relaxEdge: null,
     distances: { A: 0, B: 4, C: 2, D: 10, E: 12, F: '∞' },
-    note: '在所有未确定节点中，C 的候选距离 2 最小，确定 C；将边 A-C 加入最短路径树。',
+    note: 'C 的候选距离 2 最小。确定 C 后，先更新 D 和 E，再检查 C 到 B 的路径。',
   },
   {
     phase: '松弛成功！',
@@ -584,7 +584,7 @@ const STORY_STATES = [
     activeEdges: [],
     relaxEdge: null,
     distances: { A: 0, B: 3, C: 2, D: 8, E: 10, F: 13 },
-    note: '终点 F 到达！绿色高亮边连接成完整最短路径树，到达 F 的最优总距离为 13。',
+    note: '终点 F 到达！亮色实线连接成完整最短路径树，到达 F 的最优总距离为 13。',
   },
 ]
 
@@ -608,7 +608,7 @@ function DijkstraStory() {
         return value
       }
       return value + 1
-    }), 2600)
+    }), 5200)
     return () => window.clearTimeout(timer)
   }, [playing, step, items.length])
 
@@ -638,7 +638,7 @@ function DijkstraStory() {
           </button>
         ))}
       </nav>
-      <div className="story-stage">
+      <div className="story-stage" key={step}>
         <div className="story-copy">
           <span>0{step + 1} · 最短路径形成过程</span>
           <h3>{items[step][1]}</h3>
@@ -658,7 +658,7 @@ function DijkstraStory() {
         </div>
         <div className="story-visual">
           <div className="dijkstra-story-container">
-            <svg className="dijkstra-story-svg" viewBox="0 0 640 320" role="img" aria-label="Dijkstra 完整带权图">
+            <svg className="dijkstra-story-svg" viewBox="10 0 620 314" role="img" aria-label="Dijkstra 完整带权图">
               {/* 绘制所有边及权重 */}
               {STORY_EDGES.map(([u, v, w]) => {
                 const fromNode = STORY_NODES.find((n) => n.id === u)
@@ -679,7 +679,7 @@ function DijkstraStory() {
                       y2={toNode.y}
                       className={isRelax ? 'relax-edge' : isTree ? 'tree-edge' : isActive ? 'active-edge' : ''}
                     />
-                    <rect x={midX - 14} y={midY - 12} width="28" height="24" rx="6" className="edge-weight-bg" />
+                    <rect x={midX - 16} y={midY - 14} width="32" height="28" rx="6" className="edge-weight-bg" />
                     <text x={midX} y={midY} className="edge-weight-text">
                       {w}
                     </text>
@@ -701,8 +701,8 @@ function DijkstraStory() {
                   >
                     <circle r="22" className="main-circle" />
                     <text className="node-id" y="1">{node.id}</text>
-                    <g transform="translate(0, 36)">
-                      <rect x="-24" y="-10" width="48" height="20" rx="5" className="dist-badge" />
+                    <g transform={node.y < 100 ? "translate(0,-39)" : "translate(0,39)"}>
+                      <rect x="-26" y="-12" width="52" height="24" rx="5" className="dist-badge" />
                       <text className="dist-text" y="1">
                         {distVal === '∞' ? '∞' : `d:${distVal}`}
                       </text>

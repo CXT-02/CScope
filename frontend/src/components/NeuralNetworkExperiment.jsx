@@ -1,3 +1,4 @@
+import { Frames, Scene } from './StoryFrames'
 import React, { useEffect, useMemo, useState } from 'react'
 import { ExperimentHeader } from './AttentionExperiment'
 import LearningCycle from './LearningCycle'
@@ -91,7 +92,7 @@ function NeuralNetworkStory({ inputs, model, activation, focus, setFocus }) {
     const timer = window.setTimeout(() => setStep((current) => {
       if (current === STORY_STEPS.length - 1) { setPlaying(false); return current }
       return current + 1
-    }), 2700 / speed)
+    }), 5100 / speed)
     return () => window.clearTimeout(timer)
   }, [playing, speed, step])
 
@@ -112,7 +113,21 @@ function NnStoryVisual({ step, inputs, model, activation, focus, setFocus }) {
   const focused = model.hidden[focus]
   if (step === 0) return <div className="nn-overview"><NnFlowBox label="输入层" value="2 个特征" /><b>→</b><NnFlowBox label="隐藏层" value="3 个神经元" hot /><b>→</b><NnFlowBox label="输出层" value="1 个概率" /></div>
   if (step === 1) return <div className="nn-feature-stage"><FeatureCard icon="时" label="学习投入 x₁" value={inputs[0]} /><FeatureCard icon="练" label="练习完成度 x₂" value={inputs[1]} /></div>
-  if (step === 2) return <div className="nn-weight-stage"><div className="nn-input-pair"><span>x₁ = {inputs[0].toFixed(2)}</span><span>x₂ = {inputs[1].toFixed(2)}</span></div><div className="nn-weight-lines"><i style={{ '--line-weight': Math.abs(focused.w1), '--line-color': focused.w1 >= 0 ? '#7568e7' : '#ee6c4d' }}><b>w₁ = {focused.w1.toFixed(1)}</b></i><i style={{ '--line-weight': Math.abs(focused.w2), '--line-color': focused.w2 >= 0 ? '#7568e7' : '#ee6c4d' }}><b>w₂ = {focused.w2.toFixed(1)}</b></i></div><button type="button" className="nn-story-neuron">H{focus + 1}</button></div>
+  if (step === 2) return <Frames count={2} delay={1650}>{i=>{
+    const weight = i ? focused.w2 : focused.w1
+    return <Scene title={'输入 '+(i+1)+' → H'+(focus+1)} value={inputs[i].toFixed(2)+' × '+weight.toFixed(2)}
+      note={'该输入的贡献为 '+(inputs[i]*weight).toFixed(3)+'。两个输入的贡献相加，再加偏置。'}>
+      <svg className="weight-diagram" viewBox="0 0 340 206">
+        {[43,163].map((y,k)=><g key={k}>
+          <line x1="75" y1={y} x2="285" y2="103" stroke={i===k?'#ff795a':'#53647b'} strokeWidth="4"/>
+          <circle cx="41" cy={y} r="34" className={i===k?'lit':''}/>
+          <text x="41" y={y}>{inputs[k].toFixed(2)}</text>
+          <text x="163" y={k?172:34}>{'w'+(k+1)+' = '+(k?focused.w2:focused.w1).toFixed(2)}</text>
+        </g>)}
+        <circle cx="285" cy="103" r="38"/><text x="285" y="103">H{focus+1}</text>
+      </svg>
+    </Scene>
+  }}</Frames>
   if (step === 3) return <div className="nn-sum-stage"><div><span>x₁ × w₁</span><strong>{(inputs[0] * focused.w1).toFixed(3)}</strong></div><b>＋</b><div><span>x₂ × w₂</span><strong>{(inputs[1] * focused.w2).toFixed(3)}</strong></div><b>＋</b><div><span>偏置 b</span><strong>{focused.bias.toFixed(3)}</strong></div><b>＝</b><div className="sum-result"><span>加权和 z</span><strong>{focused.z.toFixed(3)}</strong></div></div>
   if (step === 4) return <div className="nn-activation-stage"><div className="activation-axis"><i style={{ left: `${Math.max(4, Math.min(96, 50 + focused.z * 18))}%` }} /><span>z = {focused.z.toFixed(3)}</span></div><div className="activation-gate"><span>{activationLabel(activation)}</span><b>{activationFormula(activation)}</b></div><div className="activation-output"><span>激活值 a</span><strong>{focused.value.toFixed(3)}</strong></div></div>
   if (step === 5) return <div className="nn-hidden-stage">{model.hidden.map((neuron, index) => <button type="button" key={index} className={focus === index ? 'active' : ''} onClick={() => setFocus(index)}><span>H{index + 1}</span><strong>{neuron.value.toFixed(3)}</strong><i style={{ height: `${Math.min(100, Math.abs(neuron.value) * 75 + 12)}%` }} /></button>)}</div>

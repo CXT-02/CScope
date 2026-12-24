@@ -1,3 +1,4 @@
+import { Frames, Scene } from './StoryFrames'
 import React, { useEffect, useMemo, useState } from 'react'
 import { ExperimentHeader } from './AttentionExperiment'
 import LearningCycle from './LearningCycle'
@@ -111,7 +112,7 @@ function GradientStory({ params, metrics, learningRate, nextParams }) {
     const timer = window.setTimeout(() => setStep((current) => {
       if (current === STEPS.length - 1) { setPlaying(false); return current }
       return current + 1
-    }), 2700 / speed)
+    }), 7600 / speed)
     return () => window.clearTimeout(timer)
   }, [playing, speed, step])
   function selectStep(value) { setStep(value); setPlaying(false) }
@@ -128,10 +129,47 @@ function GdStoryVisual({ step, params, metrics, learningRate, nextParams }) {
   if (step === 0) return <div className="gd-loop">{['预测 ŷ', '计算损失 L', '反向求梯度', '更新 w、b'].map((label, index) => <React.Fragment key={label}><div><i>{index + 1}</i><strong>{label}</strong></div>{index < 3 && <b>→</b>}</React.Fragment>)}<span>重复</span></div>
   if (step === 1) return <div className="gd-predict-stage"><div><span>输入 x</span><strong>{sample.x.toFixed(2)}</strong></div><b>× w {params.w.toFixed(2)}<br />＋ b {params.b.toFixed(2)}</b><div className="hot"><span>预测 ŷ</span><strong>{sample.prediction.toFixed(3)}</strong></div><i>真实 y = {sample.y.toFixed(2)}</i></div>
   if (step === 2) return <div className="gd-loss-stage"><div className="loss-pair"><span>预测 {sample.prediction.toFixed(3)}</span><b>−</b><span>真实 {sample.y.toFixed(3)}</span></div><div className="loss-square">平方误差<strong>{sample.error.toFixed(3)}² = {(sample.error ** 2).toFixed(4)}</strong></div><div className="loss-mean">全部样本取平均<strong>MSE = {metrics.loss.toFixed(5)}</strong></div></div>
-  if (step === 3) return <div className="gd-slope-stage"><div className="slope-curve"><i style={{ left: `${Math.max(8, Math.min(92, 50 + params.w * 16))}%` }} /><span>当前位置 w={params.w.toFixed(2)}</span></div><div className="slope-value"><span>坡度 ∂L/∂w</span><strong>{signed(metrics.dw)}</strong><small>{metrics.dw > 0 ? '向左走可下降' : '向右走可下降'}</small></div></div>
+  if (step === 3) {
+    // Hold b fixed so the marker and curve describe the same loss function.
+    const points=Array.from({length:41},(_,k)=>{
+      const w=params.w+(k-20)/20
+      return { w, ...evaluate({ ...params,w }) }
+    })
+    const high = Math.max(...points.map(p=>p.loss))
+    const low = Math.min(...points.map(p=>p.loss))
+    const y = k => 174-148*(points[k].loss-low)/(high-low || 1)
+    return <Frames count={5}>{i=>{
+      const k=[12,16,20,24,28][i], p=points[k]
+      return <Scene title={'固定 b · w = '+p.w.toFixed(2)} value={'∂L/∂w = '+signed(p.dw)}
+        note={Math.abs(p.dw)<1e-6 ? '这里的斜率接近零。' : '斜率为'+(p.dw>0?'正，向左':'负，向右')+'移动一小步可以减小损失。'}>
+        <svg viewBox="0 0 340 200" width="100%">
+          <path d="M15 10 V184 H330" stroke="#65738a" fill="none" strokeWidth="2"/>
+          <polyline points={points.map((_,j)=>(22+7.5*j)+','+y(j)).join(' ')} stroke="#dde6f2" strokeWidth="3" fill="none"/>
+          <circle cx={22+7.5*k} cy={y(k)} r="8" fill="#ff795a"/>
+        </svg>
+      </Scene>
+    }}</Frames>
+  }
   if (step === 4) return <div className="gd-chain-stage"><div><span>损失</span><strong>L</strong></div><b>∂L/∂ŷ</b><div><span>预测</span><strong>ŷ</strong></div><b>∂ŷ/∂w</b><div><span>权重</span><strong>w</strong></div><i>相乘得到 ∂L/∂w = {metrics.dw.toFixed(3)}</i></div>
   if (step === 5) return <div className="gd-update-stage"><div><span>旧参数</span><strong>w = {params.w.toFixed(3)}</strong><strong>b = {params.b.toFixed(3)}</strong></div><b>− η × 梯度<br /><em>η = {learningRate.toFixed(2)}</em></b><div className="new"><span>新参数</span><strong>w = {nextParams.w.toFixed(3)}</strong><strong>b = {nextParams.b.toFixed(3)}</strong></div></div>
-  return <div className="gd-converge-stage"><svg viewBox="0 0 430 230"><path d="M 25 25 C 80 190, 130 45, 210 170 S 350 205, 405 205" /><circle cx="36" cy="55" r="8"><animate attributeName="cx" values="36;118;205;300;395" dur="3s" repeatCount="indefinite" /><animate attributeName="cy" values="55;112;170;194;204" dur="3s" repeatCount="indefinite" /></circle></svg><div><span>每轮训练</span><strong>参数更接近低损失区域</strong><small>直到收敛或达到停止条件</small></div></div>
+  const losses = [metrics.loss]
+  let point = params
+  for (let k=0;k<8;k++) {
+    point=updateParams(point,evaluate(point),learningRate)
+    losses.push(evaluate(point).loss)
+  }
+  const max = Math.max(...losses,1e-12)
+  const y = k => 170-140*losses[k]/max
+  return <Frames count={losses.length} delay={740}>{i=>
+    <Scene title={'第 '+i+' 轮 · 学习率 '+learningRate} value={'MSE '+losses[i].toFixed(5)}
+      note="保持当前学习率，预演八轮更新。改变参数，观察曲线与损失如何变化。">
+      <svg viewBox="0 0 340 200" width="100%">
+        <path d="M18 12 V178 H330" stroke="#65738a" fill="none" strokeWidth="2"/>
+        <polyline points={losses.slice(0,i+1).map((_,k)=>(26+k*37)+','+y(k)).join(' ')} fill="none" stroke="#ff957b" strokeWidth="4"/>
+        {losses.slice(0,i+1).map((_,k)=><circle key={k} cx={26+37*k} cy={y(k)} r={k===i?8:4} fill={k===i?'#ff795a':'white'}/>)}
+      </svg>
+    </Scene>
+  }</Frames>
 }
 
 function RegressionChart({ params, metrics }) {
