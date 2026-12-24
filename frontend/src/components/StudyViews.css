@@ -95,3 +95,13 @@ body[data-theme] .sidebar-nav-item.active:is([data-section=console],[data-sectio
 }
 
 .study-view .study-empty {padding-block:28px;color:var(--text-body)}
+
+.study-view .study-entry {padding-right:clamp(18px,2vw,28px)}
+.study-entry img {
+  width:100%; height:clamp(84px,8vw,114px); object-fit:cover;
+  border-radius:12px; margin-bottom:4px;
+}
+.study-entry img[src*="1455390582262"] {object-position:center 64%}
+.study-entry strong {padding-right:28px}
+.study-entry i {top:auto;bottom:18px}
+.study-entry small {padding-right:24px}

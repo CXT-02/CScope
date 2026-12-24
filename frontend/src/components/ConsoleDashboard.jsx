@@ -1,3 +1,6 @@
+import libraryCover from '../covers/1507842217343-583bb7270b66.jpg'
+import boardCover from '../covers/1518770660439-4636190af475.jpg'
+import penCover from '../covers/1455390582262-044cdead277a.jpg'
 import { practiceQuestions, examKey, recommendedReview, questionPreset, subjectResults } from '../lib/examRegistry'
 import React, { useState, useMemo } from 'react'
 import { useLearningProfile, calculateStreak } from './LearningProfileContext'
@@ -80,8 +83,10 @@ export default function ConsoleDashboard({
         <button className="study-go" onClick={() => onOpenExperiment(lastActiveExperiment.id)}>{recent ? '继续学习' : '开始实验'} →</button>
       </section>
       <div className="study-grid">
-        {[[onOpenCourses,'课程知识中心',courses.length + ' 门课程'],[onOpenWorkshop,'微观仿真工坊','已探索 ' + expStats.visitedExpCount + ' / ' + experiments.length + ' 个实验'],[onOpenExam,'专项测评',examStats.count ? '最近一次 ' + examStats.latestScore + ' 分' : practiceQuestions.length + ' 道练习']].map(([open,title,info]) =>
-          <button key={title} className="study-box study-tile" onClick={open}><strong>{title}</strong><small>{info}</small><i>→</i></button>)}
+        {[[libraryCover, onOpenCourses,'课程知识中心',courses.length + ' 门课程'],[boardCover, onOpenWorkshop,'微观仿真工坊','已探索 ' + expStats.visitedExpCount + ' / ' + experiments.length + ' 个实验'],[penCover, onOpenExam,'专项测评',examStats.count ? '最近一次 ' + examStats.latestScore + ' 分' : practiceQuestions.length + ' 道练习']].map(([cover,open,title,info]) =>
+          <button key={title} className="study-box study-tile study-entry" onClick={open}>
+            <img src={cover} alt="" decoding="async" />
+            <strong>{title}</strong><small>{info}</small><i>→</i></button>)}
       </div>
       <div className="study-options">
         <button onClick={onOpenCheckin}>学习记录 · 连续 {expStats.streak} 天</button>
