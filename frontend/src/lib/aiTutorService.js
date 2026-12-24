@@ -189,9 +189,22 @@ export async function testLlmConnection(config) {
   return { success: true, reply, elapsed }
 }
 
-// 智能匹配对应的微观仿真实验（高精度多维权重算法：优先匹配提问核心考点，避免通用词盲目抢占）
+// 只过滤明确放弃的话题，保留“为什么不是…”和“是不是…”等知识性提问。
+function requestedTopic(question) {
+  return (question || '').toLowerCase()
+    .split(/[，,。；;！？!?\n]+/)
+    .map(part => part.trim())
+    .flatMap(part => {
+      const correction = part.match(/^(?:我(?:问的|说的|想问的)?|请)?(?:不是|不要(?:再)?(?:讲|说|推荐|介绍)|别(?:再)?(?:讲|说|推荐|介绍)|不想(?:学|看|听|了解))(.+)$/)
+      if (!correction || /^不是.*[吗么呢吧]$/.test(part)) return [part]
+      const target = correction[1].split(/而是|我想(?:学|看|问|了解)|改讲|换成/).at(1)
+      return target ? [target] : []
+    })
+    .join(' ')
+}
+
 export function detectRecommendedExperiment(question = '', content = '') {
-  const qLower = (question || '').toLowerCase()
+  const qLower = requestedTopic(question)
   const matches = key => /^[a-z]+$/.test(key)
     ? new RegExp('(^|[^a-z])' + key + '([^a-z]|$)').test(qLower)
     : qLower.includes(key)
@@ -396,7 +409,7 @@ export function detectRecommendedExperiment(question = '', content = '') {
 
 // 离线知识库高阶解答生成器（当未填入 Key 或完全离线时自动接管，保障核心考点完整体验）
 export function generateLocalFallbackResponse(question) {
-  const q = question.toLowerCase()
+  const q = requestedTopic(question)
   const labJump = detectRecommendedExperiment(question)
   const topic = labJump?.id
   let thought = ''

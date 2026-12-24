@@ -34,6 +34,19 @@ test('offline tutor follows intent and declines unknown topics', () => {
   assert.doesNotMatch(ask('为什么要重复两次').content, /TCP/)
 })
 
+test('explicit corrections change both the suggested lab and offline explanation', () => {
+  const tree = ask('不是银行家算法，我想看二叉树遍历')
+  assert.equal(tree.labJump?.id, 'tree-traversal')
+  assert.doesNotMatch(tree.content, /银行家算法/)
+  assert.equal(ask('我问的不是二叉树而是银行家算法').labJump?.id, 'deadlock')
+  assert.equal(ask('请不要再推荐银行家算法').labJump, null)
+  assert.equal(ask('讲二叉树，别讲银行家算法').labJump?.id, 'tree-traversal')
+  assert.equal(ask('为什么不是银行家算法？').labJump?.id, 'deadlock')
+  assert.equal(ask('不是银行家算法吗？').labJump?.id, 'deadlock')
+  assert.equal(ask('不是所有死锁都能避免吗').labJump?.id, 'deadlock')
+  assert.equal(ask('TCP 握手是不是三次？').labJump?.id, 'tcp-connection')
+})
+
 test('account-specific exam and chat storage', () => {
   assert.notEqual(examKey('one'), examKey('two'))
   const rows = new Map()
