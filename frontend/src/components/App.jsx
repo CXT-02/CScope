@@ -1,5 +1,5 @@
 import './StudyViews.css'
-import { canonicalLab, questionPreset } from '../lib/examRegistry'
+import { canonicalLab, practiceQuestions, questionPreset } from '../lib/examRegistry'
 import React, { useEffect, useLayoutEffect, useState } from 'react'
 import AttentionExperiment from './AttentionExperiment'
 import ConvolutionExperiment from './ConvolutionExperiment'
@@ -95,6 +95,7 @@ export default function App() {
   const activeExperiment = route.kind === 'lab' ? route.id : null
   const activeCourseId = route.kind === 'course' ? route.id : null
   const activeCourse = courses.find((item) => item.id === activeCourseId)
+  const linked = practiceQuestions.find(q => q.id === route.from && q.experimentId === activeExperiment)
   const input = questionPreset(route.from, activeExperiment)
   const [revision, setRevision] = useState(0)
   const experiment = experiments.find((item) => item.id === activeExperiment)
@@ -149,12 +150,13 @@ export default function App() {
   const openCourses = () => navigate('#/courses')
   const openExperiment = (id, question) => {
     const lab = canonicalLab(id)
-    const preset = questionPreset(question, lab)
+    const preset = practiceQuestions.find(q => q.id === question && q.experimentId === lab)
     navigate('#/lab/' + lab + (preset ? '?from=' + encodeURIComponent(preset.id) : ''))
   }
   const openCourse = (courseId) => navigate(`#/course/${courseId}`)
   const openProfile = () => navigate('#/profile')
   const openAnalytics = () => navigate('#/analytics')
+  const onRetry = id => navigate('#/exam?retry=' + encodeURIComponent(id))
   const openExam = () => navigate('#/exam')
 
   // 1. 若用户未登录，展示登录/建档迎宾门户（满足个性化学习服务门槛要求）
@@ -279,7 +281,7 @@ export default function App() {
         <div className="workspace-body-container">
           {route.kind === 'console' ? (
             /* 1. 控制台主页面 */
-            <ConsoleDashboard
+            <ConsoleDashboard onRetry={onRetry}
               onOpenCourses={openCourses}
               onOpenWorkshop={() => navigate('#/workshop')}
               onOpenExam={openExam}
@@ -320,13 +322,13 @@ export default function App() {
             />
           ) : route.kind === 'exam' ? (
             /* 6. 408 专项测评中心 */
-            <ExamArena
+            <ExamArena key={route.retry || 'exam'} retryId={route.retry}
               onOpenExperiment={openExperiment}
               onBackHome={goConsole}
             />
           ) : route.kind === 'mistakes' ? (
             /* 7. 靶向错题本与消错实验 */
-            <MistakeNotebook
+            <MistakeNotebook onRetry={onRetry}
               onOpenExperiment={openExperiment}
             />
           ) : route.kind === 'cheatsheet' ? (
@@ -357,6 +359,10 @@ export default function App() {
           ) : Experiment && experiment ? (
             /* 13. 具体的微观仿真实验页面：左侧侧边栏依然固定存在，随时一键跳转其他模块 */
             <main className="experiment-page" key={activeExperiment + (route.from || '')}>
+              {linked && <div className="study-view"><div className="study-options">
+                <button onClick={() => onRetry(linked.id)}>重做这道题</button>
+                {!input && <details><summary>查看原题 · 本实验使用默认参数</summary>{linked.question}</details>}
+              </div></div>}
               <Experiment key={revision} experiment={experiment} input={input}
                 review={input && <QuestionReview input={input} reset={() => setRevision(v => v + 1)} />} />
             </main>
@@ -369,7 +375,7 @@ export default function App() {
               </button>
             </div>
           ) : (
-            <ConsoleDashboard
+            <ConsoleDashboard onRetry={onRetry}
               onOpenCourses={openCourses}
               onOpenWorkshop={() => navigate('#/workshop')}
               onOpenExam={openExam}
@@ -403,6 +409,7 @@ function readRouteFromHash() {
   if (window.location.hash === '#/courses') return { kind: 'courses', id: null }
   if (window.location.hash === '#/console') return { kind: 'console', id: null }
   const [path, search] = window.location.hash.split('?')
+  if (path === '#/exam') return { kind: 'exam', retry: new URLSearchParams(search).get('retry') }
   const id = canonicalLab(path.match(/^#\/lab\/([a-z-]+)$/)?.[1])
   if (experiments.some(item => item.id === id)) {
     return { kind: 'lab', id, from: new URLSearchParams(search).get('from') }

@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react'
 import { useLearningProfile } from './LearningProfileContext'
-import { canonicalCourse, canonicalLab, examKey, questionPreset, EXAM_QUESTIONS } from '../lib/examRegistry'
+import { reviewItems, examKey, questionPreset } from '../lib/examRegistry'
 import { experiments } from '../lib/experimentRegistry'
 
 function readSaved(key, fallback) {
@@ -9,35 +9,17 @@ function readSaved(key, fallback) {
 }
 
 function collectMistakes(records, flags) {
-  const latest = new Map()
-  if (!Array.isArray(records)) return []
-  for (const rec of records) {
-    if (!Array.isArray(rec?.questions)) continue
-    for (const q of rec.questions) {
-      if (!q?.id || q.isCorrect || latest.has(q.id) || !Array.isArray(q.options)) continue
-      const current = EXAM_QUESTIONS.find(entry => entry.id === q.id)
-      if (!current || current.pending || current.answer !== q.answer) continue
-      const labId = current ? current.experimentId : canonicalLab(q.experimentId || q.labId)
-      const lab = experiments.find(entry => entry.id === labId)
-      const state = flags[q.id]
-      latest.set(q.id, {
-        id: q.id, recordId: rec.id,
-        subject: current?.courseName || q.courseName || '课程练习',
-        courseId: current?.courseId || canonicalCourse(q.courseId),
-        year: current?.source || q.source || '历史练习',
-        title: q.question || q.title || '历史题目',
-        options: q.options, userAnswer: q.userAnswer, correctAnswer: q.answer,
-        analysis: current?.explanation || q.explanation || q.analysis || '暂未提供解析',
-        labId: lab?.id, labTitle: lab?.title,
-        isMastered: state?.recordId === rec.id && !!state?.isMastered,
-        isStarred: !!state?.isStarred
-      })
+  return reviewItems(records, flags).map(({ question: q, ...item }) => {
+    const lab = experiments.find(entry => entry.id === q.experimentId)
+    return {
+      ...item, id: q.id, subject: q.courseName, courseId: q.courseId,
+      year: q.source, title: q.question, options: q.options, correctAnswer: q.answer,
+      analysis: q.explanation || '暂未提供解析', labId: lab?.id, labTitle: lab?.title
     }
-  }
-  return [...latest.values()]
+  })
 }
 
-export default function MistakeNotebook({ onOpenExperiment }) {
+export default function MistakeNotebook({ onOpenExperiment, onRetry }) {
   const [subjectFilter, setSubjectFilter] = useState('all') // 'all' | 'arch' | 'os' | 'net' | 'ds'
   const [tabFilter, setTabFilter] = useState('all') // 'all' | 'unmastered' | 'starred'
   const [searchWord, setSearchWord] = useState('')
@@ -192,6 +174,7 @@ export default function MistakeNotebook({ onOpenExperiment }) {
                   {item.isMastered && <span className="mastered-badge">✓ 已攻克</span>}
                 </div>
                 <div className="card-actions">
+                  <button type="button" className="star-btn" onClick={() => onRetry(item.id)}>重新作答</button>
                   <button
                     type="button"
                     className={`star-btn ${item.isStarred ? 'starred' : ''}`}

@@ -6279,3 +6279,43 @@ export function subjectResults(records) {
   }
   return subjects
 }
+
+
+// 历史按新到旧。最新有效作答决定掌握状态，最近一次错选用于复盘。
+export function reviewItems(records, flags = {}) {
+  const pool = new Map(practiceQuestions.map(q => [q.id, q]))
+  const items = new Map()
+  for (const record of Array.isArray(records) ? records : []) {
+    if (!Array.isArray(record?.questions)) continue
+    for (const attempt of record.questions) {
+      const q = pool.get(attempt?.id)
+      if (!q || q.answer !== attempt.answer || !Number.isInteger(attempt.userAnswer) ||
+          !q.options[attempt.userAnswer]) continue
+      if (!items.has(q.id)) {
+        const state = flags?.[q.id]
+        items.set(q.id, {
+          question: q, recordId: record.id, wrongCount: 0,
+          isStarred: !!state?.isStarred,
+          isMastered: state && state.recordId === record.id
+            ? !!state.isMastered : attempt.userAnswer === q.answer
+        })
+      }
+      const item = items.get(q.id)
+      if (attempt.userAnswer !== q.answer) {
+        if (!item.wrongCount) item.userAnswer = attempt.userAnswer
+        item.wrongCount++
+      }
+    }
+  }
+  return [...items.values()].filter(item => item.wrongCount)
+}
+
+export function recommendedReview(records, flags, subjects = subjectResults(records)) {
+  const pending = reviewItems(records, flags).filter(item => !item.isMastered)
+  const accuracy = item => {
+    const s = subjects.find(s => s.id === item.question.courseId)
+    return s?.total ? s.correct / s.total : 1
+  }
+  return pending.sort((a, b) => b.wrongCount - a.wrongCount ||
+    accuracy(a) - accuracy(b) || Number(b.isStarred) - Number(a.isStarred))[0]
+}

@@ -63,3 +63,23 @@ test('practice revisions do not reuse historical grades or claim exam provenance
   assert.equal(rr.options[rr.answer], '250ms')
   assert.equal(subjectResults([{questions:[{...rr, answer:0, userAnswer:0}]}])[1].total, 0)
 })
+
+import { reviewItems, recommendedReview } from '../src/lib/examRegistry.js'
+
+test('错题重测保留原错选，跳过空答，复错重新推荐', () => {
+  const [q, other] = practiceQuestions
+  const wrong = (q.answer + 1) % 4
+  const record = (id, question, userAnswer) => ({ id, questions: [{ ...question, userAnswer }] })
+  const history = [record(1, q, wrong)]
+  const flags = { [q.id]: { recordId: 1, isMastered: true, isStarred: true } }
+  assert.equal(recommendedReview(history, flags), undefined)
+  history.unshift(record(2, q, q.answer), record(3, q, undefined))
+  assert.equal(recommendedReview(history, {}), undefined)
+  assert.equal(reviewItems(history)[0].userAnswer, wrong)
+  history.unshift(record(5, other, (other.answer + 1) % 4), record(4, q, wrong))
+  const next = recommendedReview(history, flags)
+  assert.equal(next.question.id, q.id)
+  assert.equal(next.wrongCount, 2)
+  assert.equal(next.isStarred, true)
+  assert.deepEqual(reviewItems([record(6, q, undefined)]), [])
+})

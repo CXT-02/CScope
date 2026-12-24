@@ -1,9 +1,10 @@
-import { practiceQuestions, examKey, subjectResults } from '../lib/examRegistry'
+import { practiceQuestions, examKey, recommendedReview, questionPreset, subjectResults } from '../lib/examRegistry'
 import React, { useState, useMemo } from 'react'
 import { useLearningProfile, calculateStreak } from './LearningProfileContext'
 import { courses, experiments } from '../lib/experimentRegistry'
 
 export default function ConsoleDashboard({
+  onRetry,
   onOpenCourses,
   onOpenWorkshop,
   onOpenExam,
@@ -20,7 +21,8 @@ export default function ConsoleDashboard({
   const examRecords = useMemo(() => {
     try {
       const saved = localStorage.getItem(examKey(user.id))
-      return saved ? JSON.parse(saved) : []
+      const history = JSON.parse(saved)
+      return Array.isArray(history) ? history : []
     } catch {
       return []
     }
@@ -38,6 +40,14 @@ export default function ConsoleDashboard({
   }, [records])
   const lastActiveExperiment = recent || experiments.find(e => e.id === 'cpu-pipeline')
   const subjects = useMemo(() => subjectResults(examRecords), [examRecords])
+  const review = useMemo(() => {
+    let flags
+    try { flags = JSON.parse(localStorage.getItem(examKey(user.id) + ':review')) }
+    catch { flags = {} }
+    return recommendedReview(examRecords, flags, subjects)
+  }, [examRecords, subjects, user.id])
+  const q = review?.question
+  const subject = subjects.find(s => s.id === q?.courseId)
   const weakest = subjects.filter(s => s.total && s.correct < s.total)
     .sort((a, b) => a.correct / a.total - b.correct / b.total)[0]
 
@@ -49,6 +59,20 @@ export default function ConsoleDashboard({
         <button key={p} aria-pressed={panel === p} onClick={() => setPanel(p)}>{p}</button>)}</div>
     </header>
     {panel === '学习概览' && <>
+      {q && <section className="study-box study-spot">
+        <div><small>优先复习 · {q.courseName} · 近期答错 {review.wrongCount} 次
+          {subject?.total > 0 && ` · 本科目答对 ${subject.correct}/${subject.total} 题`}
+          {review.isStarred && ' · 已收藏'}</small>
+          <details><summary style={{cursor: 'pointer'}}>{q.topic || '查看题目'}</summary>{q.question}</details>
+        </div>
+        <div className="study-options">
+          {experiments.some(e => e.id === q.experimentId) &&
+            <button onClick={() => onOpenExperiment(q.experimentId, q.id)}>
+              {questionPreset(q.id, q.experimentId) ? '带入题目验证' : '相关实验'}
+            </button>}
+          <button onClick={() => onRetry(q.id)}>重新作答</button>
+        </div>
+      </section>}
       <section className="study-box study-spot">
         <div><small>{recent ? '继续上次的实验' : '推荐入门实验'}</small>
           <h2>{lastActiveExperiment.title}</h2>

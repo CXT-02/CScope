@@ -14,11 +14,13 @@ function shuffleArray(array) {
   return arr
 }
 
-export default function ExamArena({ onOpenExperiment, onBackHome }) {
+export default function ExamArena({ onOpenExperiment, onBackHome, retryId }) {
+  const retry = practiceQuestions.find(q => q.id === retryId)
+  const [isRetry, setIsRetry] = useState(!!retry)
   const { user } = useLearningProfile()
   const STORAGE_KEY = examKey(user.id)
   // 视图模式: 'config' (组卷配置) | 'testing' (答题中) | 'result' (成绩结果) | 'history' (历史档案)
-  const [viewState, setViewState] = useState('config')
+  const [viewState, setViewState] = useState(retry ? 'testing' : 'config')
 
   // ====== 组卷配置项 ======
   const [configCourse, setConfigCourse] = useState('all') // 'all' 或 具体 courseId
@@ -27,12 +29,12 @@ export default function ExamArena({ onOpenExperiment, onBackHome }) {
   const [autoDuration, setAutoDuration] = useState(true) // 是否自动根据题数联动时长
 
   // ====== 考试运行状态 ======
-  const [quizQuestions, setQuizQuestions] = useState([]) // 当前抽出的考题数组
+  const [quizQuestions, setQuizQuestions] = useState(retry ? [retry] : []) // 当前抽出的考题数组
   const [currentIndex, setCurrentIndex] = useState(0)
   const [userAnswers, setUserAnswers] = useState({}) // { [qId]: optionIdx }
-  const [timeLeft, setTimeLeft] = useState(600) // 剩余秒数
-  const [totalTimeSec, setTotalTimeSec] = useState(600) // 总时长秒数
-  const [examStartTime, setExamStartTime] = useState(null)
+  const [timeLeft, setTimeLeft] = useState(retry ? 180 : 600) // 剩余秒数
+  const [totalTimeSec, setTotalTimeSec] = useState(retry ? 180 : 600) // 总时长秒数
+  const [examStartTime, setExamStartTime] = useState(() => retry ? Date.now() : null)
 
   // ====== 历史记录与持久化 ======
   const [examHistory, setExamHistory] = useState(() => {
@@ -104,6 +106,7 @@ export default function ExamArena({ onOpenExperiment, onBackHome }) {
 
   // ====== 开始生成试卷并进入测试 ======
   const handleStartExam = () => {
+    setIsRetry(false)
     let pool = practiceQuestions
     if (configCourse !== 'all') {
       pool = pool.filter(q => q.courseId === configCourse)
@@ -172,7 +175,8 @@ export default function ExamArena({ onOpenExperiment, onBackHome }) {
     const newRecord = {
       id: 'rec_' + Date.now(),
       dateStr: new Date().toLocaleString('zh-CN', { hour12: false }),
-      courseScope: courseScopeName,
+      courseScope: isRetry ? '单题重测 · ' + retry.courseName : courseScopeName,
+      isRetry,
       questionCount: quizQuestions.length,
       score,
       correctCount,
@@ -185,10 +189,10 @@ export default function ExamArena({ onOpenExperiment, onBackHome }) {
     // 保存至本地存储
     try {
       const updatedHistory = [newRecord, ...examHistory].slice(0, 30) // 最多保留最近 30 条
-      setExamHistory(updatedHistory)
       localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedHistory))
+      setExamHistory(updatedHistory)
     } catch (e) {
-      console.error('Failed to save exam record', e)
+      newRecord.saveFailed = true
     }
 
     setViewingRecord(newRecord)
@@ -461,7 +465,7 @@ export default function ExamArena({ onOpenExperiment, onBackHome }) {
           <div className="exam-status-bar arena-panel">
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span style={{ background: '#eff6ff', color: '#1d4ed8', border: '1px solid #bfdbfe', padding: '3px 10px', borderRadius: '6px', fontSize: '0.82rem', fontWeight: 800 }}>
-                {configCourse === 'all' ? '全科综合模考' : currentQ.courseName}
+                {isRetry ? '单题重测' : configCourse === 'all' ? '全科综合模考' : currentQ.courseName}
               </span>
               <span className="exam-status-text">
                 随机抽题 · 第 <strong>{currentIndex + 1}</strong> / {quizQuestions.length} 题
@@ -640,7 +644,12 @@ export default function ExamArena({ onOpenExperiment, onBackHome }) {
                 </span>
               </div>
               <p style={{ margin: '8px 0 0', color: '#cbd5e1', fontSize: '0.88rem', lineHeight: '1.5' }}>
-                ✅ <strong>本次测评已自动存入成长档案！</strong>系统已为您标记错题并定位底层硬件/网络实验。点击下方各题的“仿真实验验证”按钮，可直达微观推演！
+                {viewingRecord.saveFailed ? '保存失败，本次作答未更新学习记录。'
+                  : !viewingRecord.isRetry ? '已保存测评。可从下方解析进入相关实验。'
+                  : viewingRecord.correctCount ? '重测答对，已更新学习记录。'
+                  : viewingRecord.questions[0].userAnswer == null ? '未作答，掌握状态不变。'
+                  : '这道题仍待复习，建议对照解析再做一次实验。'}
+                {viewingRecord.isRetry && <button className="mini-reset-btn" style={{color:'inherit'}} onClick={onBackHome}>返回控制台看推荐</button>}
               </p>
             </div>
 
