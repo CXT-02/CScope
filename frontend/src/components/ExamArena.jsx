@@ -1,4 +1,4 @@
-import { practiceQuestions, examKey, questionPreset } from '../lib/examRegistry'
+import { practiceQuestions, examKey, questionPreset, retryTarget, retryFeedback } from '../lib/examRegistry'
 import React, { useState, useEffect, useMemo } from 'react'
 import { useLearningProfile } from './LearningProfileContext'
 
@@ -62,6 +62,7 @@ export default function ExamArena({ onOpenExperiment, onBackHome, retryId }) {
     } catch { window.alert('导入失败，原记录未修改。') }
   }
   const [viewingRecord, setViewingRecord] = useState(null) // 正在复盘的历史记录
+  const repeatQuestion = viewingRecord?.isRetry && retryTarget(viewingRecord.questions[0])
 
   // 当题数变化且开启自动时长时，自动推算考试时长（按每题 2 分钟计算，最少 3 分钟）
   useEffect(() => {
@@ -116,10 +117,13 @@ export default function ExamArena({ onOpenExperiment, onBackHome, retryId }) {
     const shuffled = shuffleArray(pool)
     const selected = shuffled.slice(0, Math.min(questionCount, pool.length))
 
+    beginQuiz(selected, durationMinutes * 60)
+  }
+
+  function beginQuiz(selected, totalSec) {
     setQuizQuestions(selected)
     setCurrentIndex(0)
     setUserAnswers({})
-    const totalSec = durationMinutes * 60
     setTimeLeft(totalSec)
     setTotalTimeSec(totalSec)
     setExamStartTime(Date.now())
@@ -175,7 +179,8 @@ export default function ExamArena({ onOpenExperiment, onBackHome, retryId }) {
     const newRecord = {
       id: 'rec_' + Date.now(),
       dateStr: new Date().toLocaleString('zh-CN', { hour12: false }),
-      courseScope: isRetry ? '单题重测 · ' + retry.courseName : courseScopeName,
+      courseScope: isRetry ? '单题重测 · ' + quizQuestions[0].courseName : courseScopeName,
+      retrySummary: isRetry ? retryFeedback(snapshot[0], examHistory) : undefined,
       isRetry,
       questionCount: quizQuestions.length,
       score,
@@ -634,7 +639,8 @@ export default function ExamArena({ onOpenExperiment, onBackHome, retryId }) {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                 <h3 style={{ margin: 0, fontSize: '1.3rem', color: '#f8fafc' }}>
-                  {viewingRecord.score >= 80 ? '🎉 表现极其优异！408 核心考点掌握扎实' : viewingRecord.score >= 60 ? '👍 良好通过，部分考点细节仍需巩固' : '⚠️ 存在明显考点盲区，建议针对性补强'}
+                  {viewingRecord.isRetry ? viewingRecord.retrySummary || '单题重测结果'
+                    : viewingRecord.score >= 80 ? '本次测评表现良好' : '建议对照解析复习本次错题'}
                 </h3>
                 <span style={{ background: '#3b82f6', color: '#fff', padding: '2px 8px', borderRadius: '4px', fontSize: '0.78rem' }}>
                   答对 {viewingRecord.correctCount} / {viewingRecord.questionCount} 题
@@ -655,7 +661,10 @@ export default function ExamArena({ onOpenExperiment, onBackHome, retryId }) {
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <button
-                onClick={handleStartExam}
+                onClick={repeatQuestion ? () => {
+                  setIsRetry(true)
+                  beginQuiz([repeatQuestion], 180)
+                } : handleStartExam}
                 style={{
                   background: '#2563eb',
                   color: '#fff',
@@ -668,7 +677,7 @@ export default function ExamArena({ onOpenExperiment, onBackHome, retryId }) {
                   whiteSpace: 'nowrap'
                 }}
               >
-                🔄 换一批题 · 重新模考
+                {repeatQuestion ? '再做这道题' : '换一批题 · 重新模考'}
               </button>
               <button
                 onClick={() => setViewState('config')}
@@ -694,9 +703,9 @@ export default function ExamArena({ onOpenExperiment, onBackHome, retryId }) {
               <h3 className="exam-review-heading">
                 试题解析与实验验证
               </h3>
-              <span style={{ fontSize: '0.85rem', color: '#64748b' }}>
+              {!viewingRecord.isRetry && <span style={{ fontSize: '0.85rem', color: '#64748b' }}>
                 错题率：<strong style={{ color: '#ef4444' }}>{Math.round(((viewingRecord.questionCount - viewingRecord.correctCount) / viewingRecord.questionCount) * 100)}%</strong>
-              </span>
+              </span>}
             </div>
 
             {viewingRecord.questions.map((q, idx) => {
@@ -713,7 +722,7 @@ export default function ExamArena({ onOpenExperiment, onBackHome, retryId }) {
                         fontSize: '0.8rem',
                         fontWeight: 800
                       }}>
-                        第 {idx + 1} 题 · {isCorrect ? '回答正确 ✔' : '回答错误 ✖'}
+                        第 {idx + 1} 题 · {q.userAnswer == null ? '未作答' : isCorrect ? '回答正确 ✔' : '回答错误 ✖'}
                       </span>
                       <span style={{ fontSize: '0.8rem', color: '#64748b' }}>{q.source}</span>
                     </div>

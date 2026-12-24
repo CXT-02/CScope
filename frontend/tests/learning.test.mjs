@@ -93,7 +93,23 @@ test('practice revisions do not reuse historical grades or claim exam provenance
   assert.equal(subjectResults([{questions:[{...rr, answer:0, userAnswer:0}]}])[1].total, 0)
 })
 
-import { reviewItems, recommendedReview } from '../src/lib/examRegistry.js'
+import { reviewItems, recommendedReview, retryTarget, retryFeedback } from '../src/lib/examRegistry.js'
+
+test('重测只比较同一版本的有效作答，保留重复错选反馈', () => {
+  const q = practiceQuestions[0]
+  const wrong = { ...q, userAnswer: (q.answer + 1) % q.options.length }
+  const correct = { ...q, userAnswer: q.answer }
+  const changed = { ...correct, options: [...q.options].reverse() }
+  const records = (...questions) => questions.map(item => ({ questions: [item] }))
+  assert.equal(retryTarget(wrong), q)
+  assert.equal(retryTarget(changed), null)
+  assert.equal(retryTarget({ ...q, question: '新题' }), null)
+  assert.equal(retryTarget({ ...q, id: 'removed' }), null)
+  assert.match(retryFeedback(wrong, records(q, changed, wrong)), /同一个错误选项/)
+  assert.match(retryFeedback(correct, records(wrong)), /上次选 .*答对了/)
+  assert.doesNotMatch(retryFeedback(correct, records(changed)), /上次/)
+  assert.equal(retryFeedback(q, records(wrong)), '本次未作答')
+})
 
 test('错题重测保留原错选，跳过空答，复错重新推荐', () => {
   const [q, other] = practiceQuestions

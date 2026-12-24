@@ -6281,6 +6281,26 @@ export function subjectResults(records) {
 }
 
 
+// 旧题即使 ID 相同，选项换序后也不能按字母比较。
+export function retryTarget(attempt) {
+  const q = practiceQuestions.find(item => item.id === attempt?.id)
+  return q && q.answer === attempt.answer && q.question === attempt.question &&
+    q.options.length === attempt.options?.length &&
+    q.options.every((option, index) => option === attempt.options[index]) ? q : null
+}
+
+export function retryFeedback(attempt, history) {
+  if (attempt.userAnswer == null) return '本次未作答'
+  const prior = history.map(record => record?.questions?.find?.(item => item?.id === attempt.id))
+    .find(item => item && Number.isInteger(item.userAnswer) && retryTarget(item)?.options[item.userAnswer])
+  const choice = index => String.fromCharCode(65 + index)
+  const result = attempt.userAnswer === attempt.answer ? '答对了' : '还需复习'
+  if (!prior) return '本次选 ' + choice(attempt.userAnswer) + '，' + result
+  const comparison = '上次选 ' + choice(prior.userAnswer) + '，本次选 ' + choice(attempt.userAnswer)
+  return comparison + ' · ' + (prior.userAnswer === attempt.userAnswer && attempt.userAnswer !== attempt.answer
+    ? '两次选了同一个错误选项' : result)
+}
+
 // 历史按新到旧。最新有效作答决定掌握状态，最近一次错选用于复盘。
 export function reviewItems(records, flags = {}) {
   const pool = new Map(practiceQuestions.map(q => [q.id, q]))
